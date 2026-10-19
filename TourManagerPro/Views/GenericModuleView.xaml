@@ -1,0 +1,49 @@
+<UserControl x:Class="TourManagerPro.Views.GenericModuleView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="1100"
+             Background="Transparent">
+
+    <Grid Margin="24">
+        <Border Background="{StaticResource CardBackgroundBrush}"
+                BorderBrush="{StaticResource CardBorderBrush}"
+                BorderThickness="1"
+                CornerRadius="14"
+                Padding="24"
+                Effect="{StaticResource CardDropShadow}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Top Header -->
+                <Grid Grid.Row="0" Margin="0,0,0,20">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0">
+                        <TextBlock x:Name="txtTitle" Text="TIÊU ĐỀ PHÂN HỆ" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock x:Name="txtSubtitle" Text="Mô tả chức năng điều hành và chi tiết dữ liệu phân hệ" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="btnExport" Content="Xuất Báo Cáo" Style="{StaticResource BtnUpdate}" Width="130" Margin="0,0,10,0"/>
+                        <Button x:Name="btnThemNhanh" Content="+ Thêm Mới" Style="{StaticResource BtnPrimary}" Width="130"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- DataGrid -->
+                <DataGrid x:Name="dgvModuleData"
+                          Grid.Row="1"
+                          Style="{StaticResource ModernDataGridStyle}"
+                          AutoGenerateColumns="True"/>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
