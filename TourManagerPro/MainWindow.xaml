@@ -1,4 +1,4 @@
-<Window x:Class="TourManagerPro.MainWindow"
+﻿<Window x:Class="TourManagerPro.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -6,7 +6,7 @@
         mc:Ignorable="d"
         Title="TOUR MANAGER PRO - Hệ Thống Quản Lý Điều Hành Tour Du Lịch Bạc Liêu" 
         Height="820" Width="1380"
-        MinHeight="720" MinWidth="1100"
+        MinHeight="600" MinWidth="880"
         WindowStartupLocation="CenterScreen"
         Background="{StaticResource WorkspaceBackgroundBrush}"
         FontFamily="Segoe UI">
@@ -152,12 +152,12 @@
 
                             <!-- Avatar Circle -->
                             <Border Grid.Column="0" Width="38" Height="38" CornerRadius="19" Background="#334155" HorizontalAlignment="Left">
-                                <TextBlock Text="AD" FontSize="13" FontWeight="Bold" Foreground="#38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="txtAvatarInitials" Text="AD" FontSize="13" FontWeight="Bold" Foreground="#38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
 
                             <StackPanel x:Name="pnlUserInfo" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="Admin Điều Hành" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFFFFF"/>
-                                <TextBlock Text="admin@baclieu.travel" FontSize="10.5" Foreground="{StaticResource Slate400}"/>
+                                <TextBlock x:Name="txtDisplayName" Text="Admin Điều Hành" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFFFFF"/>
+                                <TextBlock x:Name="txtUserRole" Text="admin@baclieu.travel" FontSize="10.5" Foreground="{StaticResource Slate400}"/>
                             </StackPanel>
                         </Grid>
 

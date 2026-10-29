@@ -5,6 +5,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using TourManagerPro.Models;
 using TourManagerPro.Views;
 
 namespace TourManagerPro
@@ -13,14 +14,42 @@ namespace TourManagerPro
     {
         private bool _isSidebarCollapsed = false;
         private readonly Dictionary<string, UserControl> _viewCache = new();
+        private readonly UserModel _currentUser;
 
-        public MainWindow()
+        public MainWindow() : this(new UserModel { FullName = "Admin Điều Hành", Email = "admin@baclieu.travel", Role = "Admin" })
         {
+        }
+
+        public MainWindow(UserModel currentUser)
+        {
+            _currentUser = currentUser;
             InitializeComponent();
+            ApplyUserRole();
             RegisterEvents();
 
             // Mở đầu vào màn hình Dashboard Tổng quan điều hành
             NavigateTo("Dashboard", "TỔNG QUAN ĐIỀU HÀNH DOANH NGHIỆP", "Trang chủ > Tổng quan điều hành", () => new DashboardView());
+        }
+
+        private void ApplyUserRole()
+        {
+            if (FindName("txtAvatarInitials") is TextBlock txtAvatar)
+            {
+                txtAvatar.Text = _currentUser.Initials;
+            }
+            if (FindName("txtDisplayName") is TextBlock txtName)
+            {
+                txtName.Text = _currentUser.FullName;
+            }
+            if (FindName("txtUserRole") is TextBlock txtRole)
+            {
+                txtRole.Text = _currentUser.RoleDisplayName;
+            }
+
+            if (_currentUser.Role != "Admin")
+            {
+                btnMenuBaoCao.ToolTip = "Phân hệ chỉ dành cho Quản Trị Viên (Admin)";
+            }
         }
 
         private void RegisterEvents()
@@ -48,7 +77,21 @@ namespace TourManagerPro
                 NavigateTo("ThangCanh", "DANH LAM THẮNG CẢNH & DI TÍCH LỊCH SỬ BẠC LIÊU", "Khám phá > Danh lam thắng cảnh", CreateThangCanhModule);
 
             btnMenuBaoCao.Click += (s, e) =>
+            {
+                if (_currentUser.Role != "Admin")
+                {
+                    MessageBox.Show(
+                        $"Tài khoản [{_currentUser.FullName}] thuộc nhóm Nhân Viên Điều Hành.\n\nPhân hệ [Báo Biểu Thống Kê Doanh Thu] chỉ được phép truy cập bởi Quản Trị Viên (Admin).",
+                        "Giới hạn quyền truy cập",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Warning
+                    );
+                    btnMenuDashboard.IsChecked = true;
+                    NavigateTo("Dashboard", "TỔNG QUAN ĐIỀU HÀNH DOANH NGHIỆP", "Trang chủ > Tổng quan điều hành", () => new DashboardView());
+                    return;
+                }
                 NavigateTo("BaoCao", "BÁO BIỂU THỐNG KÊ DOANH THU & HIỆU SUẤT", "Báo cáo thống kê > Doanh thu", CreateBaoCaoModule);
+            };
 
             // Placeholder Search
             txtGlobalSearch.GotFocus += (s, e) =>
@@ -70,7 +113,7 @@ namespace TourManagerPro
             btnDangXuat.Click += (s, e) =>
             {
                 var result = MessageBox.Show(
-                    "Bạn có muốn kết thúc phiên làm việc và đăng xuất khỏi phần mềm Tour Manager Pro?",
+                    $"Bạn có muốn kết thúc phiên làm việc của tài khoản [{_currentUser.FullName}] và đăng xuất khỏi hệ thống?",
                     "Xác nhận đăng xuất",
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question
@@ -78,7 +121,9 @@ namespace TourManagerPro
 
                 if (result == MessageBoxResult.Yes)
                 {
-                    Application.Current.Shutdown();
+                    var loginWin = new Views.LoginWindow();
+                    loginWin.Show();
+                    this.Close();
                 }
             };
         }
