@@ -1,0 +1,270 @@
+<UserControl x:Class="TourManagerPro.Views.HuongDanVienView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="1150" d:DesignWidth="1100"
+             Background="Transparent">
+
+    <ScrollViewer x:Name="scrollViewerMain" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" SnapsToDevicePixels="True">
+        <Grid Margin="24">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <!-- TOAST BANNER -->
+            <Border x:Name="pnlToast" Grid.Row="0" Panel.ZIndex="999" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,0,0,14" CornerRadius="10" Background="#ECFDF5" BorderBrush="#10B981" BorderThickness="1" Padding="18,10,22,10" Opacity="0" Visibility="Collapsed" Effect="{StaticResource CardDropShadow}">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="toastTransform" Y="-20"/>
+                </Border.RenderTransform>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Path x:Name="toastIcon" Width="16" Height="16" Stretch="Uniform" Fill="#059669" Data="{StaticResource IconCheckCircle}" Margin="0,0,10,0"/>
+                    <TextBlock x:Name="toastMessage" Text="Thông báo tác vụ thành công!" FontSize="13" FontWeight="SemiBold" Foreground="#065F46" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+
+            <!-- 1. TOP CARD: FORM PHÂN CÔNG HƯỚNG DẪN VIÊN DẪN ĐOÀN -->
+            <Border x:Name="cardInput" Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
+                <Border.RenderTransform>
+                    <TranslateTransform x:Name="cardShakeTransform" X="0"/>
+                </Border.RenderTransform>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,18">
+                        <StackPanel Orientation="Vertical">
+                            <TextBlock Text="ĐIỀU PHỐI &amp; PHÂN CÔNG HƯỚNG DẪN VIÊN" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Phân công HDV dẫn đoàn thực địa tại Bạc Liêu (Tự động kích hoạt Trigger chống trùng lịch)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="1" Margin="0,0,0,20">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="28"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Cột Trái -->
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="MÃ PHÂN CÔNG *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBox x:Name="txtMaPhanCong" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: PC004" Margin="0,0,0,14"/>
+
+                            <TextBlock Text="CHỌN ĐOÀN TOUR CẦN DẪN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="cboDangKyTour" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,14"/>
+
+                            <TextBlock Text="CHỌN HƯỚNG DẪN VIÊN PHỤ TRÁCH *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <ComboBox x:Name="cboHDV" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,14"/>
+                        </StackPanel>
+
+                        <!-- Cột Phải -->
+                        <StackPanel Grid.Column="2">
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="NGÀY BẮT ĐẦU *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <DatePicker x:Name="dpNgayBatDau" Style="{StaticResource ModernDatePickerStyle}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="NGÀY KẾT THÚC *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <DatePicker x:Name="dpNgayKetThuc" Style="{StaticResource ModernDatePickerStyle}"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="160"/>
+                                    <ColumnDefinition Width="14"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="VAI TRÒ TRONG ĐOÀN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <ComboBox x:Name="cboVaiTro" Style="{StaticResource ModernComboBoxStyle}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="THÙ LAO DỰ KIẾN (VNĐ) *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBox x:Name="txtThuLao" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: 1,500,000"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="GHI CHÚ NHIỆM VỤ THUYẾT MINH" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBox x:Name="txtGhiChu" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: Thuyết minh Dinh thự Công tử &amp; Chùa Xiêm Cán"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid Grid.Row="2">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="lblModeHint" Text="Gợi ý: Chọn đoàn tour và HDV phù hợp để phân công" FontSize="12" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button x:Name="btnLamMoi" Content="Làm mới" Style="{StaticResource BtnReset}" Width="110" Margin="0,0,10,0"/>
+                            <Button x:Name="btnXoa" Content="Xóa phân công" Style="{StaticResource BtnDanger}" Width="130" Margin="0,0,10,0"/>
+                            <Button x:Name="btnThem" Content="Xác nhận phân công" Style="{StaticResource BtnPrimary}" Width="160"/>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- 2. BOTTOM CARD: BẢNG LỊCH SỬ PHÂN CÔNG THỰC ĐỊA -->
+            <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                        <TextBlock Text="DANH SÁCH LỊCH TRÌNH PHÂN CÔNG HƯỚNG DẪN VIÊN" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                    </Grid>
+
+                    <DataGrid x:Name="dgvPhanCong" 
+                              Grid.Row="1" 
+                              Height="460"
+                              ScrollViewer.HorizontalScrollBarVisibility="Visible" 
+                              ScrollViewer.VerticalScrollBarVisibility="Auto"
+                              ScrollViewer.CanContentScroll="True"
+                              HorizontalScrollBarVisibility="Visible"
+                              VerticalScrollBarVisibility="Auto"
+                              GridLinesVisibility="All"
+                              VerticalGridLinesBrush="#E2E8F0"
+                              HorizontalGridLinesBrush="#F1F5F9"
+                              CanUserResizeColumns="True" 
+                              Style="{StaticResource ModernDataGridStyle}">
+                        <DataGrid.RowStyle>
+                            <Style TargetType="DataGridRow" BasedOn="{StaticResource ModernDataGridRowStyle}">
+                                <Setter Property="Height" Value="Auto"/>
+                                <Setter Property="MinHeight" Value="44"/>
+                            </Style>
+                        </DataGrid.RowStyle>
+                        <DataGrid.Columns>
+                            <!-- 1. Mã Phân Công -->
+                            <DataGridTextColumn Header="Mã PC" Binding="{Binding MaPhanCong}" Width="100" MinWidth="95" CanUserResize="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="Padding" Value="6,4,6,4"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <!-- 2. Mã Phiếu ĐK -->
+                            <DataGridTextColumn Header="Mã Phiếu ĐK" Binding="{Binding MaDK}" Width="125" MinWidth="115" CanUserResize="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="Padding" Value="6,4,6,4"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <!-- 3. Đoàn Du Lịch -->
+                            <DataGridTextColumn Header="Đoàn Du Lịch Phục Vụ" Binding="{Binding TenDoan}" Width="260" MinWidth="220" CanUserResize="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="Padding" Value="8,6,8,6"/>
+                                        <Setter Property="ToolTip" Value="{Binding TenDoan}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <!-- 4. Hướng Dẫn Viên -->
+                            <DataGridTextColumn Header="Hướng Dẫn Viên" Binding="{Binding TenHDV}" Width="200" MinWidth="180" CanUserResize="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="Foreground" Value="#0284C7"/>
+                                        <Setter Property="Padding" Value="8,4,8,4"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <!-- 5. Từ Ngày -->
+                            <DataGridTextColumn Header="Từ Ngày" Binding="{Binding NgayBatDauFormatted}" Width="115" MinWidth="110" CanUserResize="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <!-- 6. Đến Ngày -->
+                            <DataGridTextColumn Header="Đến Ngày" Binding="{Binding NgayKetThucFormatted}" Width="120" MinWidth="110" CanUserResize="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <!-- 7. Vai Trò Trong Đoàn (Tiếng Việt có dấu + Badge đẹp mắt) -->
+                            <DataGridTemplateColumn Header="Vai Trò Trong Đoàn" Width="180" MinWidth="165" CanUserResize="True">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Border CornerRadius="10" 
+                                                Background="{Binding VaiTroBgColor}" 
+                                                Padding="10,4,10,4" 
+                                                Margin="6,4,6,4"
+                                                HorizontalAlignment="Center" 
+                                                VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding VaiTroDisplay}" 
+                                                       FontSize="11.5" 
+                                                       FontWeight="SemiBold" 
+                                                       Foreground="{Binding VaiTroTextColor}"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+
+                            <!-- 8. Thù Lao Dự Kiến -->
+                            <DataGridTextColumn Header="Thù Lao Dự Kiến" Binding="{Binding ThuLaoFormatted}" Width="160" MinWidth="145" CanUserResize="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Right"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="Foreground" Value="#059669"/>
+                                        <Setter Property="Padding" Value="6,4,8,4"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+
+                            <!-- 9. Ghi Chú Phân Công -->
+                            <DataGridTextColumn Header="Ghi Chú Phân Công" Binding="{Binding GhiChu}" Width="450" MinWidth="400" CanUserResize="True">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="Padding" Value="8,6,8,6"/>
+                                        <Setter Property="ToolTip" Value="{Binding GhiChu}"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

@@ -10,4 +10,8 @@
     <AssemblyName>TourManagerPro</AssemblyName>
   </PropertyGroup>
 
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
+  </ItemGroup>
+
 </Project>

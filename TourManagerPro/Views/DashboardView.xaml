@@ -28,9 +28,10 @@
             </Grid.ColumnDefinitions>
 
             <!-- Card 1: Tổng số Tour -->
-            <Border Grid.Column="0" Style="{StaticResource KpiCardStyle}">
+            <Border x:Name="cardKpiTour" Grid.Column="0" Style="{StaticResource KpiCardStyle}" Cursor="Hand" ToolTip="Nhấn để xem biểu đồ sóng &amp; chi tiết danh mục Tour">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -52,13 +53,16 @@
                         <Path Width="12" Height="12" Stretch="Uniform" Fill="#10B981" Data="{StaticResource IconTrendUp}" Margin="0,0,4,0"/>
                         <TextBlock Text="+12.4% so với tháng trước" FontSize="11.5" FontWeight="SemiBold" Foreground="#10B981"/>
                     </StackPanel>
+
+                    <TextBlock Grid.Row="3" Text="Xem phân tích sóng chi tiết →" FontSize="10.5" Foreground="#0284C7" Margin="0,8,0,0"/>
                 </Grid>
             </Border>
 
             <!-- Card 2: Lượng Khách Đăng Ký -->
-            <Border Grid.Column="2" Style="{StaticResource KpiCardStyle}">
+            <Border x:Name="cardKpiKhach" Grid.Column="2" Style="{StaticResource KpiCardStyle}" Cursor="Hand" ToolTip="Nhấn để xem biểu đồ sóng &amp; chi tiết lượng khách">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -80,13 +84,16 @@
                         <Path Width="12" Height="12" Stretch="Uniform" Fill="#10B981" Data="{StaticResource IconTrendUp}" Margin="0,0,4,0"/>
                         <TextBlock Text="+18.5% Tăng trưởng đặt tour" FontSize="11.5" FontWeight="SemiBold" Foreground="#10B981"/>
                     </StackPanel>
+
+                    <TextBlock Grid.Row="3" Text="Xem phân tích sóng chi tiết →" FontSize="10.5" Foreground="#059669" Margin="0,8,0,0"/>
                 </Grid>
             </Border>
 
             <!-- Card 3: Doanh Thu Tháng -->
-            <Border Grid.Column="4" Style="{StaticResource KpiCardStyle}">
+            <Border x:Name="cardKpiDoanhThu" Grid.Column="4" Style="{StaticResource KpiCardStyle}" Cursor="Hand" ToolTip="Nhấn để xem biểu đồ sóng &amp; chi tiết doanh thu">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -108,13 +115,16 @@
                         <Path Width="12" Height="12" Stretch="Uniform" Fill="#10B981" Data="{StaticResource IconTrendUp}" Margin="0,0,4,0"/>
                         <TextBlock Text="+22.0% So với cùng kỳ" FontSize="11.5" FontWeight="SemiBold" Foreground="#10B981"/>
                     </StackPanel>
+
+                    <TextBlock Grid.Row="3" Text="Xem phân tích sóng chi tiết →" FontSize="10.5" Foreground="#D97706" Margin="0,8,0,0"/>
                 </Grid>
             </Border>
 
             <!-- Card 4: HDV Đang Dẫn Đoàn -->
-            <Border Grid.Column="6" Style="{StaticResource KpiCardStyle}">
+            <Border x:Name="cardKpiHDV" Grid.Column="6" Style="{StaticResource KpiCardStyle}" Cursor="Hand" ToolTip="Nhấn để xem biểu đồ sóng &amp; điều phối HDV">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
@@ -135,6 +145,8 @@
                     <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock Text="★ 100% Đánh giá xuất sắc" FontSize="11.5" FontWeight="SemiBold" Foreground="#7C3AED"/>
                     </StackPanel>
+
+                    <TextBlock Grid.Row="3" Text="Xem phân tích sóng chi tiết →" FontSize="10.5" Foreground="#7C3AED" Margin="0,8,0,0"/>
                 </Grid>
             </Border>
         </Grid>

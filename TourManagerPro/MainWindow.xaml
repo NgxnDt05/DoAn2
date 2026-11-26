@@ -11,12 +11,49 @@
         Background="{StaticResource WorkspaceBackgroundBrush}"
         FontFamily="Segoe UI">
 
+    <Window.Resources>
+        <Style x:Key="ModalPasswordBoxStyle" TargetType="PasswordBox">
+            <Setter Property="Height" Value="38"/>
+            <Setter Property="FontFamily" Value="Segoe UI"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+            <Setter Property="Background" Value="#FFFFFF"/>
+            <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="12,0,12,0"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="PasswordBox">
+                        <Border x:Name="Border"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8"
+                                SnapsToDevicePixels="True">
+                            <ScrollViewer x:Name="PART_ContentHost" Focusable="False" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource AccentSkyBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsFocused" Value="True">
+                                <Setter TargetName="Border" Property="BorderBrush" Value="{StaticResource AccentTealBrush}"/>
+                                <Setter TargetName="Border" Property="BorderThickness" Value="1.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
     <Grid>
         <Grid.ColumnDefinitions>
             <!-- Collapsible Sidebar Column (250px <-> 65px) -->
             <ColumnDefinition x:Name="colSidebar" Width="250"/>
             <!-- Main Content Area Column -->
-            <ColumnDefinition Width="*"/>
+            <ColumnDefinition/>
         </Grid.ColumnDefinitions>
 
         <!-- ==================== CỘT BÊN TRÁI: SIDEBAR NAVIGATION ==================== -->
@@ -33,7 +70,7 @@
                     <!-- Navigation Menu Items -->
                     <RowDefinition Height="*"/>
                     <!-- User Profile & Logout -->
-                    <RowDefinition Height="130"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- 1. Sidebar Header: Logo & Toggle Button -->
@@ -45,7 +82,7 @@
                         </Grid.ColumnDefinitions>
 
                         <!-- Brand Logo + Name -->
-                        <StackPanel x:Name="pnlBrand" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <StackPanel x:Name="pnlBrand" Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
                             <Border Width="38" Height="38" CornerRadius="10" Background="{StaticResource AccentTealBrush}" Margin="0,0,10,0">
                                 <Path Width="18" Height="18" Stretch="Uniform" Fill="#FFFFFF" Data="{StaticResource IconTour}"/>
                             </Border>
@@ -80,7 +117,7 @@
                     </Grid>
                 </Border>
 
-                <!-- 2. Sidebar Navigation Items (7 Tabs with Vector Icon + Indicator) -->
+                <!-- 2. Sidebar Navigation Items (8 Tabs with Vector Icon + Indicator) -->
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="0,12,0,12">
                     <StackPanel x:Name="pnlMenuContainer">
                         <!-- Menu 1: Tổng quan điều hành -->
@@ -91,42 +128,49 @@
                                      IsChecked="True"
                                      Style="{StaticResource SidebarMenuItemStyle}"/>
 
-                        <!-- Menu 2: Đăng ký Tour & Khách -->
-                        <RadioButton x:Name="btnMenuDangKyTour"
-                                     Content="Đăng ký Tour &amp; Khách"
+                        <!-- Menu 2: Đăng ký Tour của Khách (Cá nhân/Đoàn) -->
+                        <RadioButton x:Name="btnMenuDangKyKhach"
+                                     Content="Đăng ký Tour của Khách"
+                                     Tag="{StaticResource IconBooking}"
+                                     GroupName="SidebarMenu"
+                                     Style="{StaticResource SidebarMenuItemStyle}"/>
+
+                        <!-- Menu 3: Quản lý các Tour du lịch -->
+                        <RadioButton x:Name="btnMenuTour"
+                                     Content="Quản lý các Tour du lịch"
                                      Tag="{StaticResource IconTour}"
                                      GroupName="SidebarMenu"
                                      Style="{StaticResource SidebarMenuItemStyle}"/>
 
-                        <!-- Menu 3: Quản lý & Phân công HDV -->
+                        <!-- Menu 4: Quản lý & Phân công HDV -->
                         <RadioButton x:Name="btnMenuHDV"
                                      Content="Phân công hướng dẫn viên"
                                      Tag="{StaticResource IconHDV}"
                                      GroupName="SidebarMenu"
                                      Style="{StaticResource SidebarMenuItemStyle}"/>
 
-                        <!-- Menu 4: Đặt phòng khách sạn -->
+                        <!-- Menu 5: Đặt phòng khách sạn -->
                         <RadioButton x:Name="btnMenuKhachSan"
                                      Content="Đặt phòng khách sạn"
                                      Tag="{StaticResource IconHotel}"
                                      GroupName="SidebarMenu"
                                      Style="{StaticResource SidebarMenuItemStyle}"/>
 
-                        <!-- Menu 5: Đặt bàn nhà hàng -->
+                        <!-- Menu 6: Đặt bàn nhà hàng -->
                         <RadioButton x:Name="btnMenuNhaHang"
                                      Content="Đặt bàn nhà hàng"
                                      Tag="{StaticResource IconRestaurant}"
                                      GroupName="SidebarMenu"
                                      Style="{StaticResource SidebarMenuItemStyle}"/>
 
-                        <!-- Menu 6: Di tích & Thắng cảnh -->
+                        <!-- Menu 7: Di tích & Thắng cảnh -->
                         <RadioButton x:Name="btnMenuThangCanh"
                                      Content="Di tích &amp; Thắng cảnh"
                                      Tag="{StaticResource IconMonument}"
                                      GroupName="SidebarMenu"
                                      Style="{StaticResource SidebarMenuItemStyle}"/>
 
-                        <!-- Menu 7: Báo biểu & Doanh thu -->
+                        <!-- Menu 8: Báo biểu & Doanh thu -->
                         <RadioButton x:Name="btnMenuBaoCao"
                                      Content="Báo biểu &amp; Doanh thu"
                                      Tag="{StaticResource IconChart}"
@@ -135,31 +179,55 @@
                     </StackPanel>
                 </ScrollViewer>
 
-                <!-- 3. Sidebar Footer: User Profile & Logout -->
-                <Border Grid.Row="2" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="14,12,14,12">
+                <!-- 3. Sidebar Footer: User Profile & Logout (Phương án 1) -->
+                <Border Grid.Row="2" BorderBrush="#1E293B" BorderThickness="0,1,0,0" Padding="12,12,12,12">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
 
-                        <!-- User Profile Card -->
-                        <Grid Grid.Row="0" Margin="0,0,0,10">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="40"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
+                        <!-- Clickable User Profile Card -->
+                        <Button x:Name="btnUserProfile"
+                                Grid.Row="0"
+                                Margin="0,0,0,10"
+                                Background="Transparent"
+                                BorderThickness="0"
+                                HorizontalContentAlignment="Stretch"
+                                Cursor="Hand"
+                                ToolTip="Xem thông tin tài khoản &amp; Đổi mật khẩu">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="ProfileBorder" Background="Transparent" CornerRadius="10" Padding="2,6">
+                                        <ContentPresenter/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="ProfileBorder" Property="Background" Value="#1E293B"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="38"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
 
-                            <!-- Avatar Circle -->
-                            <Border Grid.Column="0" Width="38" Height="38" CornerRadius="19" Background="#334155" HorizontalAlignment="Left">
-                                <TextBlock Text="AD" FontSize="13" FontWeight="Bold" Foreground="#38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
+                                <!-- Avatar Circle -->
+                                <Border Grid.Column="0" Width="38" Height="38" CornerRadius="19" Background="#334155" HorizontalAlignment="Left" VerticalAlignment="Center">
+                                    <TextBlock x:Name="lblAvatarInitials" Text="AD" FontSize="13" FontWeight="Bold" Foreground="#38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
 
-                            <StackPanel x:Name="pnlUserInfo" Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center">
-                                <TextBlock Text="Admin Điều Hành" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFFFFF"/>
-                                <TextBlock Text="admin@baclieu.travel" FontSize="10.5" Foreground="{StaticResource Slate400}"/>
-                            </StackPanel>
-                        </Grid>
+                                <StackPanel x:Name="pnlUserInfo" Grid.Column="1" Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="lblUserFullName" Text="Admin Điều Hành" FontSize="12.5" FontWeight="SemiBold" Foreground="#FFFFFF" TextTrimming="CharacterEllipsis"/>
+                                    <Border x:Name="badgeUserRole" Background="#1D4ED8" CornerRadius="6" Padding="7,2" HorizontalAlignment="Left" Margin="0,3,0,2">
+                                        <TextBlock x:Name="lblUserRole" Text="Quản trị viên" FontSize="10" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                    </Border>
+                                    <TextBlock x:Name="lblUserEmail" Text="admin@baclieutour.vn" FontSize="10.5" Foreground="{StaticResource Slate400}" TextTrimming="CharacterEllipsis"/>
+                                </StackPanel>
+                            </Grid>
+                        </Button>
 
                         <!-- Logout Button -->
                         <Button x:Name="btnDangXuat"
@@ -167,13 +235,14 @@
                                 Height="36"
                                 Background="Transparent"
                                 BorderThickness="0"
-                                Cursor="Hand">
+                                Cursor="Hand"
+                                ToolTip="Đăng xuất khỏi phiên làm việc">
                             <Button.Template>
                                 <ControlTemplate TargetType="Button">
                                     <Border x:Name="LogoutBorder" Background="#1E293B" CornerRadius="8">
                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Path Width="14" Height="14" Stretch="Uniform" Fill="#EF4444" Data="{StaticResource IconLogout}" Margin="0,0,8,0"/>
-                                            <TextBlock x:Name="txtLogout" Text="Đăng xuất hệ thống" FontSize="12" FontWeight="SemiBold" Foreground="#EF4444"/>
+                                            <Path Width="14" Height="14" Stretch="Uniform" Fill="#EF4444" Data="{StaticResource IconLogout}"/>
+                                            <TextBlock x:Name="txtLogout" Text="Đăng xuất hệ thống" FontSize="12" FontWeight="SemiBold" Foreground="#EF4444" Margin="8,0,0,0"/>
                                         </StackPanel>
                                     </Border>
                                     <ControlTemplate.Triggers>
@@ -267,6 +336,78 @@
                     </ContentControl.RenderTransform>
                 </ContentControl>
             </Grid>
+        </Grid>
+
+        <!-- ==================== MODAL HỒ SƠ TÀI KHOẢN & ĐỔI MẬT KHẨU ==================== -->
+        <Grid x:Name="pnlProfileModal" Grid.Column="0" Grid.ColumnSpan="2" Background="#800F172A" Visibility="Collapsed" Panel.ZIndex="1000">
+            <Border Background="#FFFFFF" CornerRadius="16" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Width="480" Padding="24" VerticalAlignment="Center" HorizontalAlignment="Center" Effect="{StaticResource CardHoverDropShadow}">
+                <StackPanel>
+                    <!-- Header -->
+                    <Grid Margin="0,0,0,16">
+                        <StackPanel Orientation="Horizontal">
+                            <Border Width="48" Height="48" CornerRadius="24" Background="#0F172A" Margin="0,0,14,0">
+                                <TextBlock x:Name="lblProfileAvatar" Text="AD" FontSize="16" FontWeight="Bold" Foreground="#38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock x:Name="lblProfileHoTen" Text="Quản Trị Viên" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <Border x:Name="badgeProfileRole" Background="#1D4ED8" CornerRadius="6" Padding="8,2" Margin="0,0,8,0">
+                                        <TextBlock x:Name="lblProfileRole" Text="Quản trị viên" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF"/>
+                                    </Border>
+                                    <TextBlock x:Name="lblProfileUsername" Text="@admin" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Contact info -->
+                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,16">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="EMAIL CÔNG TÁC" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="lblProfileEmail" Text="admin@baclieutour.vn" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1">
+                                <TextBlock Text="SỐ ĐIỆN THOẠI" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="lblProfilePhone" Text="0912.000.111" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,3,0,0"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Change password section -->
+                    <TextBlock Text="ĐỔI MẬT KHẨU ĐĂNG NHẬP" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+
+                    <Border x:Name="pnlProfileMsg" Visibility="Collapsed" Background="#FEF2F2" BorderBrush="#FCA5A5" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
+                        <TextBlock x:Name="lblProfileMsg" Text="" FontSize="12" FontWeight="SemiBold" Foreground="#991B1B" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <TextBlock Text="MẬT KHẨU HIỆN TẠI" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <PasswordBox x:Name="pwdOldPass" Style="{StaticResource ModalPasswordBoxStyle}" Margin="0,0,0,10"/>
+
+                    <TextBlock Text="MẬT KHẨU MỚI (TỐI THIỂU 6 KÝ TỰ)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <PasswordBox x:Name="pwdNewPass" Style="{StaticResource ModalPasswordBoxStyle}" Margin="0,0,0,10"/>
+
+                    <TextBlock Text="XÁC NHẬN MẬT KHẨU MỚI" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <PasswordBox x:Name="pwdConfirmPass" Style="{StaticResource ModalPasswordBoxStyle}" Margin="0,0,0,16"/>
+
+                    <!-- Footer buttons -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button x:Name="btnModalLogout" Grid.Column="0" Content="Đăng xuất" Style="{StaticResource BtnDanger}" Height="38" Padding="14,0" Tag="{x:Null}"/>
+                        <Button x:Name="btnCloseProfileModal" Grid.Column="2" Content="Đóng" Style="{StaticResource BtnReset}" Height="38" Width="88" Tag="{x:Null}" Margin="0,0,10,0"/>
+                        <Button x:Name="btnSaveNewPassword" Grid.Column="3" Content="Lưu mật khẩu" Style="{StaticResource BtnPrimary}" Height="38" Padding="14,0" Tag="{x:Null}"/>
+                    </Grid>
+                </StackPanel>
+            </Border>
         </Grid>
     </Grid>
 </Window>
