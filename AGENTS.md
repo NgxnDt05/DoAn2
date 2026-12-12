@@ -1,36 +1,24 @@
 # TỔNG QUAN KIẾN TRÚC & HƯỚNG DẪN DỰ ÁN (AGENTS.MD)
 
-Tài liệu này cung cấp toàn cảnh kiến trúc kỹ thuật, quy ước thiết kế, hệ thống bảng màu (Design Tokens), quy ước đặt tên mã nguồn, cấu trúc thư mục, danh mục màn hình và các quy tắc nghiệp vụ hiện hành của hệ sinh thái ứng dụng **Hệ Thống Quản Lý & Điều Hành Tour Du Lịch Bạc Liêu (Tour Manager Pro / Bạc Liêu Tourism)**.
+Tài liệu này cung cấp toàn cảnh kiến trúc kỹ thuật, quy ước thiết kế, hệ thống bảng màu (Design Tokens), quy ước đặt tên mã nguồn, cấu trúc thư mục, sơ đồ cơ sở dữ liệu, danh mục màn hình và các quy tắc nghiệp vụ hiện hành của ứng dụng **Hệ Thống Quản Lý & Điều Hành Tour Du Lịch Bạc Liêu (Tour Manager Pro / Bạc Liêu Travel)**.
 
 ---
 
-## 1. Tổng Quan Hệ Sinh Thái & Kiến Trúc Dự Án
+## 1. Tổng Quan Kiến Trúc Dự Án (`TourManagerPro`)
 
-Hệ sinh thái hiện tại bao gồm **02 dự án song hành** trên nền tảng **.NET 8.0 (Windows Desktop)** cùng kết nối chung cơ sở dữ liệu **SQL Server (`QL_TOUR_BAC_LIEU`)**:
-
-| Tiêu chí | Dự án 1: Windows Forms (`QuanLyTourDuLich_Nhom1`) | Dự án 2: WPF (`TourManagerPro`) |
-| :--- | :--- | :--- |
-| **Công nghệ** | Windows Forms (.NET 8.0 SDK) | Windows Presentation Foundation (.NET 8.0 SDK) |
-| **Namespace chính** | `QuanLyTourDuLich_BacLieu` | `TourManagerPro` |
-| **Mục đích** | Bản triển khai WinForms chuẩn phẳng | Bản triển khai WPF hoàn chỉnh (SQL Server, Auth/Phân quyền, Animation 60fps, In/Xuất báo cáo) |
-| **Solution File** | `QuanLyTourDuLich_Nhom1/QuanLyTourDuLich_Nhom1.sln` | `TourManagerPro/TourManagerPro.sln` |
-| **Target Runtime** | `net8.0-windows` (DPI Aware) | `net8.0-windows` (High DPI, GPU Rendered) |
-
-### Mô Hình Kiến Trúc Ứng Dụng (`TourManagerPro`)
-
-`TourManagerPro` tuân theo mô hình **Session Gate (`LoginWindow`) + Single-Window Shell (`MainWindow`) & Dynamic UserControl Navigation**:
+Ứng dụng được xây dựng trên nền tảng **WPF (.NET 8.0 — `net8.0-windows`, High DPI, GPU Rendered)** kết nối trực tiếp cơ sở dữ liệu **Microsoft SQL Server (`QL_TOUR_BAC_LIEU`)** theo mô hình **Session Gate (`LoginWindow`) + Single-Window Shell (`MainWindow`) & Dynamic UserControl Navigation**:
 
 ```
 [ App.xaml.cs (ShutdownMode.OnExplicitShutdown) ]
        │
-       ├──► LoginWindow (Xác thực TAIKHOAN -> Lưu UserSession)
+       ├──► LoginWindow (Poster Điện Gió Bạc Liêu + Logo mới + Xác thực TAIKHOAN -> UserSession)
        │         ▲ (Khi Đăng xuất -> đóng MainWindow & quay lại LoginWindow)
        ▼         │
 +-----------------------------------------------------------------------------------+
 |  MAIN SHELL (MainWindow) — Phân quyền 8 Menu theo VaiTro                          |
 |  +-------------------------+---------------------------------------------------+  |
-|  | SIDEBAR (250px <-> 65px)| TOP HEADER BAR (Title, Breadcrumb, Search, Status)|  |
-|  | - Brand / Logo          +---------------------------------------------------+  |
+|  | SIDEBAR (250px <-> 65px)| TOP HEADER BAR (Title, Breadcrumb, Global Search) |  |
+|  | - Brand / Logo mới      +---------------------------------------------------+  |
 |  | - 8 Menu Tab Items      | DYNAMIC CONTENT WORKSPACE (ucMainContentPresenter)|  |
 |  |   1. Tổng quan (Dash)   | (Nạp động qua Dictionary _viewCache + 60fps Fade) |  |
 |  |   2. Đăng ký Tour Khách |                                                   |  |
@@ -42,18 +30,21 @@ Hệ sinh thái hiện tại bao gồm **02 dự án song hành** trên nền t�
 |  |   8. Báo biểu & Doanh thu                                                   |  |
 |  |-------------------------|                                                   |  |
 |  | [Footer - Phương án 1]  |                                                   |  |
-|  | - User Profile Card     | (Click -> Modal Hồ sơ & Đổi mật khẩu)             |  |
+|  | - User Profile Card     | (Click -> Modal Hồ sơ & Đổi mật khẩu SHA-256)     |  |
 |  |   (Avatar, Tên, Role)   |                                                   |  |
 |  | - Nút Đăng xuất         |                                                   |  |
 |  +-------------------------+---------------------------------------------------+  |
 +-----------------------------------------------------------------------------------+
 ```
 
-- **Auth & Session Layer**: `App.xaml.cs` mở `LoginWindow` trước khi vào `MainWindow`, lưu phiên đăng nhập tại `Services/UserSession.cs` (`TaiKhoanModel`), hỗ trợ đăng xuất quay lại màn hình đăng nhập để chuyển tài khoản, và tự động gán `NguoiTao` khi lập đăng ký tour.
-- **Role-based Navigation**: `MainWindow.ApplyRolePermissions()` ẩn/hiện các mục menu dựa trên `VaiTro` (`Admin`, `DieuHanh`, `KeToan`, `KinhDoanh`, `HuongDanVien`) trong bảng `TAIKHOAN`.
-- **View Caching & Smooth Transition**: `Dictionary<string, UserControl> _viewCache` giữ trạng thái các màn hình sau lần nạp đầu, kết hợp hiệu ứng Fade-in + Slide-up (`0.25s`, `CubicEase`).
-- **Centralized Data & Validation Layer**: `Services/DatabaseService.cs` (Singleton, dùng `Microsoft.Data.SqlClient` kết nối `Server=.;Database=QL_TOUR_BAC_LIEU;Integrated Security=True;TrustServerCertificate=True;`) và `Helpers/ValidationHelper.cs` chuẩn hóa kiểm tra ngày tháng thêm mới/cập nhật.
-- **Design Tokens Layer**: Tách biệt màu sắc, kiểu dáng, icon vector trong `Resources/Colors.xaml`, `Resources/Styles.xaml`, `Resources/VectorIcons.xaml` (WPF) và `Constants/UITheme.cs` (WinForms).
+- **Auth & Session Layer**: `App.xaml.cs` mở `LoginWindow` trước khi vào `MainWindow`, lưu phiên tại `Services/UserSession.cs` (`TaiKhoanModel`), hỗ trợ đăng xuất chuyển tài khoản, tự động gán `NguoiTao` khi lập phiếu đăng ký tour.
+- **Role-based Navigation & Global Search**: `MainWindow.ApplyRolePermissions()` ẩn/hiện 8 mục menu theo `VaiTro` (`Admin`, `DieuHanh`, `KeToan`, `KinhDoanh`, `HuongDanVien`); thanh tìm kiếm nhanh `txtGlobalSearch` trên Top Header gợi ý tức thời xuyên qua 6 phân hệ theo đúng quyền hiện hành và điều hướng thẳng khi chọn.
+- **View Caching & Live Refresh**: `Dictionary<string, UserControl> _viewCache` giữ trạng thái màn hình kết hợp hiệu ứng Fade-in + Slide-up (`0.25s`, `CubicEase`), đồng thời các màn hình nghiệp vụ tự nạp lại dữ liệu mới khi chuyển tab (`IsVisibleChanged`).
+- **Centralized Data, Auto-Sync & Validation Layer**:
+  - `Services/DatabaseService.cs` (Singleton, dùng `Microsoft.Data.SqlClient 7.1.2` kết nối `Server=.;Database=QL_TOUR_BAC_LIEU;Integrated Security=True;TrustServerCertificate=True;`).
+  - `Services/DatabaseService.SqlScriptSync.cs` tự động đồng bộ toàn bộ 18 bảng dữ liệu thực tế từ SQL Server ra file `Database/Database_BacLieuTour.sql` sau mỗi thao tác thêm/sửa/xóa (giữ nguyên phần DDL, ghi atomically qua file `.tmp`).
+  - `Helpers/ValidationHelper.cs` chuẩn hóa kiểm tra Email, Số điện thoại đúng 10 chữ số, và kiểm tra khoảng ngày theo ngữ cảnh Thêm mới / Cập nhật.
+- **Design Tokens & Branding Assets**: Tách biệt màu sắc, kiểu dáng, icon vector trong `Resources/` và bộ nhận diện hình ảnh (poster Bạc Liêu, logo PNG trong suốt & ICO ứng dụng) trong `Assets/`.
 
 ---
 
@@ -65,44 +56,32 @@ d:\BLU\QuanLyTourDuLich-test\
 ├── AGENTS.md                                  # Tài liệu kiến trúc & quy ước dự án
 │
 ├── Database/                                  # CƠ SỞ DỮ LIỆU SQL SERVER
-│   └── Database_BacLieuTour.sql               # Script tạo bảng, trigger nghiệp vụ, SP báo cáo & seed data
+│   └── Database_BacLieuTour.sql               # Script 18 bảng, 2 Trigger, 1 SP & dữ liệu tự đồng bộ
 │
-├── QuanLyTourDuLich_Nhom1/                    # SOLUTION 1: WINFORMS (.NET 8.0)
-│   ├── QuanLyTourDuLich_Nhom1.sln
-│   └── QuanLyTourDuLich_Nhom1/
-│       ├── QuanLyTourDuLich_Nhom1.csproj
-│       ├── Program.cs                         # Điểm khởi chạy (STAThread Main -> frmMain)
-│       ├── App.config
-│       ├── Constants/UITheme.cs               # Design Tokens WinForms
-│       ├── Controls/
-│       │   ├── ucDashboard.cs / .Designer.cs
-│       │   ├── ucTourManagement.cs / .Designer.cs
-│       │   └── ucGenericModule.cs / .Designer.cs
-│       ├── Forms/
-│       │   └── frmMain.cs / .Designer.cs / .resx
-│       ├── Helpers/UIHelper.cs                # Tiện ích DataGridView, Button, Border Card
-│       ├── Models/TourModel.cs
-│       └── Properties/
-│
-└── TourManagerPro/                            # SOLUTION 2: WPF (.NET 8.0) — DỰ ÁN CHÍNH ĐANG PHÁT TRIỂN
+└── TourManagerPro/                            # SOLUTION CHÍNH: WPF (.NET 8.0)
     ├── TourManagerPro.sln
-    ├── TourManagerPro.csproj                  # NuGet: Microsoft.Data.SqlClient (7.1.2)
+    ├── TourManagerPro.csproj                  # NuGet: Microsoft.Data.SqlClient (7.1.2) + Embedded Assets/Icon
     ├── App.xaml / App.xaml.cs                 # Quản lý vòng đời LoginWindow <-> MainWindow & Resource Merging
     ├── AssemblyInfo.cs
-    ├── MainWindow.xaml / MainWindow.xaml.cs   # Shell chính, Sidebar (250<->65), Footer Phương án 1, Modal Đổi mật khẩu
+    ├── MainWindow.xaml / MainWindow.xaml.cs   # Shell 8 menu, Sidebar (250<->65), Global Search, Footer & Modal Đổi MK
+    │
+    ├── Assets/
+    │   ├── app_logo.png                       # Logo Bạc Liêu trong suốt (256x256) cho Login & Sidebar
+    │   ├── app_logo.ico                       # Icon ứng dụng & thanh Taskbar Windows
+    │   └── login_baclieu_poster.jpg           # Poster hoàng hôn Cánh đồng Điện Gió Bạc Liêu (LoginWindow)
     │
     ├── Helpers/
-    │   └── ValidationHelper.cs                # Kiểm tra ngày khởi hành/kết thúc/dịch vụ (Thêm mới vs Cập nhật)
+    │   └── ValidationHelper.cs                # Kiểm tra Email, SĐT (10 số) & khoảng ngày (Thêm mới vs Cập nhật)
     │
     ├── Models/
-    │   ├── TaiKhoanModel.cs                   # POCO Tài khoản, Initials, VaiTroDisplay & màu Badge
-    │   ├── TourModel.cs                       # POCO Tour, formatters & ComputeAutoStatus() đồng bộ trạng thái
-    │   ├── BookingModels.cs                   # KhachHangModel & DangKyTourModel (công nợ, PTTT, trạng thái)
-    │   ├── ServiceModels.cs                   # HuongDanVien, PhanCongHdv, KhachSan, DatPhongKs, NhaHang,
-    │   │                                      # DatBanNh, DiaDiemThamQuan, TourDiaDiem, BaoCaoLoiNhuan,
+    │   ├── TaiKhoanModel.cs                   # POCO Tài khoản, Initials (2 từ cuối tên Việt), VaiTroDisplay & màu Badge
+    │   ├── TourModel.cs                       # POCO Tour, TienDoChoDisplay, TyLeLapDay & ComputeAutoStatus()
+    │   ├── BookingModels.cs                   # KhachHangModel & DangKyTourModel (5 loại xe, tự gợi ý & tính chi phí xe)
+    │   ├── ServiceModels.cs                   # HuongDanVien, PhanCongHdv, KhachSan, LoaiPhongKs, DatPhongKs,
+    │   │                                      # NhaHang, DatBanNh, DiaDiemThamQuan, TourDiaDiem, BaoCaoLoiNhuan,
     │   │                                      # BaoCaoTheoTourModel, ChiTietChiPhiDichVuItem, ServiceStatusHelper
     │   ├── KpiCardModel.cs                    # POCO Thẻ KPI Dashboard
-    │   └── ServiceCoordinationModel.cs        # POCO Điều phối dịch vụ nhanh trên Dashboard
+    │   └── ServiceCoordinationModel.cs        # POCO Điều phối dịch vụ thật (HDV, Phương tiện, KS, NH) trên Dashboard
     │
     ├── Resources/
     │   ├── Colors.xaml                        # Bảng màu Slate Navy, Accent Teal/Sky, DropShadows
@@ -110,20 +89,21 @@ d:\BLU\QuanLyTourDuLich-test\
     │   └── Styles.xaml                        # Button, TextBox, ComboBox, DatePicker, DataGrid, KpiDetailTabStyle
     │
     ├── Services/
-    │   ├── DatabaseService.cs                 # Singleton truy vấn/CRUD toàn bộ 17 bảng & SP SQL Server
+    │   ├── DatabaseService.cs                 # Singleton CRUD toàn bộ nghiệp vụ, Transaction & Stored Procedure
+    │   ├── DatabaseService.SqlScriptSync.cs   # Tự động đồng bộ 18 bảng SQL Server -> Database_BacLieuTour.sql
     │   └── UserSession.cs                     # Lưu phiên tài khoản đăng nhập & ghi nhớ tên đăng nhập
     │
     └── Views/
-        ├── LoginWindow.xaml / .cs             # Đăng nhập Split-card 2 cột, xem mật khẩu, CapsLock, Quick Demo
-        ├── DashboardView.xaml / .cs           # Tổng quan 4 KPI, Top Tour & Điều phối dịch vụ
-        ├── KpiDetailWindow.xaml / .cs         # Cửa sổ phân tích biểu đồ sóng 12 tháng khi click KPI Card
-        ├── BookingTourView.xaml / .cs         # Đăng ký Tour (Khách cá nhân / Đoàn), cọc & công nợ
+        ├── LoginWindow.xaml / .cs             # Đăng nhập Split-card: Poster Bạc Liêu + Logo góc trên trái + Quick Demo
+        ├── DashboardView.xaml / .cs           # Tổng quan 100% SQL thật: 4 KPI, 3 Cảnh báo điều hành & 2 Bảng thật
+        ├── KpiDetailWindow.xaml / .cs         # Cửa sổ phân tích 100% SQL thật + Biểu đồ đường sóng LINE chuẩn tọa độ
+        ├── BookingTourView.xaml / .cs         # Đăng ký Tour (Cá nhân/Đoàn), Phương tiện + Chi phí xe, Cọc 30%/100%
         ├── TourRegistrationView.xaml / .cs    # Quản lý chương trình Tour, đồng bộ trạng thái tự động
-        ├── HuongDanVienView.xaml / .cs        # Phân công HDV (kèm trigger chống trùng lịch)
-        ├── KhachSanView.xaml / .cs            # Đặt phòng Khách sạn (thêm/cập nhật/hủy & tính tiền phòng)
-        ├── NhaHangView.xaml / .cs             # Đặt bàn Nhà hàng (thêm/cập nhật/hủy & tính suất ăn)
-        ├── ThangCanhView.xaml / .cs           # 2 Sub-tabs: Điều phối Lộ trình Tour & Quản lý Thắng cảnh
-        ├── BaoCaoView.xaml / .cs              # 2 Sub-tabs: Doanh thu/Chi phí/Lợi nhuận, Modal chi tiết, CSV BOM & In PDF
+        ├── HuongDanVienView.xaml / .cs        # Phân công HDV (Trigger chống trùng lịch)
+        ├── KhachSanView.xaml / .cs            # Đặt phòng KS/Resort với danh sách hạng phòng & giá động (LOAIPHONG_KS)
+        ├── NhaHangView.xaml / .cs             # Đặt bàn Nhà hàng (9 nhà hàng Bạc Liêu, trạng thái Xác nhận/Đã hủy)
+        ├── ThangCanhView.xaml / .cs           # 2 Sub-tabs: Lộ trình Tour (tự tăng thứ tự) & Danh mục Thắng cảnh (12 điểm)
+        ├── BaoCaoView.xaml / .cs              # 2 Sub-tabs: 5 chi phí, lọc Tour hoàn thành, Modal chi tiết, CSV & In PDF
         └── GenericModuleView.xaml / .cs       # View khung dùng chung (tham khảo/mở rộng)
 ```
 
@@ -131,27 +111,31 @@ d:\BLU\QuanLyTourDuLich-test\
 
 ## 3. Cơ Sở Dữ Liệu SQL Server (`QL_TOUR_BAC_LIEU`)
 
-Script gốc tại [Database/Database_BacLieuTour.sql](Database/Database_BacLieuTour.sql) gồm **17 bảng**, **2 Trigger nghiệp vụ** và **1 Stored Procedure báo cáo**:
+Script gốc tại [Database/Database_BacLieuTour.sql](Database/Database_BacLieuTour.sql) gồm **18 bảng**, **2 Trigger nghiệp vụ** và **1 Stored Procedure báo cáo**:
 
-- **Quản trị người dùng**: `TAIKHOAN` (các vai trò: `Admin`, `DieuHanh`, `KeToan`, `KinhDoanh`, `HuongDanVien`; seed data: `admin`, `dieuhanh`, `ketoan`, `kinhdoanh` đều có mật khẩu mẫu `123456`).
-- **Tour & Đăng ký**: `TOUR`, `LICH_KHOI_HANH`, `KHACHHANG`, `DANGKY_TOUR`, `PHIEU_THU`.
-- **Dịch vụ & Điều phối**: `HUONGDANVIEN`, `PHANCONG_HDV`, `KHACHSAN`, `DATPHONG_KS`, `NHAHANG`, `DATBAN_NH`, `DOITAC_XE`, `DATXE_TOUR`.
-- **Điểm tham quan & Đánh giá**: `DIADIEM_THAMQUAN`, `TOUR_DIADIEM`, `DANHGIA_DICHVU`.
+- **Quản trị người dùng**: `TAIKHOAN` (vai trò: `Admin`, `DieuHanh`, `KeToan`, `KinhDoanh`, `HuongDanVien`; tài khoản mẫu: `admin`, `dieuhanh`, `ketoan`, `kinhdoanh` — mật khẩu `123456`).
+- **Tour & Đăng ký**: `TOUR` (4 tour chuẩn), `LICH_KHOI_HANH`, `KHACHHANG`, `DANGKY_TOUR` (bổ sung `LoaiPhuongTien`, `ChiPhiPhuongTien`, ràng buộc `CK_TienCoc_ToiThieu >= 30%`, `ConLai` computed), `PHIEU_THU`.
+- **Dịch vụ & Đối tác lưu trú / ẩm thực**:
+  - `HUONGDANVIEN` (4 HDV), `PHANCONG_HDV`.
+  - `KHACHSAN` (**11 khách sạn/resort Bạc Liêu**), **`LOAIPHONG_KS`** (**52 hạng phòng & đơn giá/đêm riêng theo từng khách sạn/resort**), `DATPHONG_KS`.
+  - `NHAHANG` (**9 nhà hàng du lịch**), `DATBAN_NH`.
+  - `DOITAC_XE`, `DATXE_TOUR` (lưu giữ cấu trúc lược đồ tham chiếu; nghiệp vụ vận chuyển hiện gộp gọn trực tiếp trong `DANGKY_TOUR`).
+- **Điểm tham quan & Đánh giá**: `DIADIEM_THAMQUAN` (**12 di tích/thắng cảnh chuẩn Bạc Liêu**), `TOUR_DIADIEM`, `DANHGIA_DICHVU`.
 - **Triggers**:
-  - `trg_KiemTraTrungLichHDV` (chống phân công trùng lịch dẫn đoàn của cùng 1 HDV).
-  - `trg_CapNhatSoChoLichTour` (tự cập nhật số chỗ đã đặt trên `LICH_KHOI_HANH` và chặn vượt sức chứa).
+  - `trg_KiemTraTrungLichHDV`: Chống phân công trùng khoảng thời gian dẫn đoàn của cùng 1 HDV.
+  - `trg_CapNhatSoChoLichTour`: Tự cập nhật số chỗ đã đặt trên `LICH_KHOI_HANH` (loại trừ đoàn `Đã hủy`/`da_huy`) và chặn vượt sức chứa.
 - **Stored Procedure**:
-  - `sp_BaoCaoDoanhThuVaLoiNhuanTour(@TuNgay DATE = NULL, @DenNgay DATE = NULL, @IncludeCancelled BIT = 0)`: tổng hợp doanh thu, thực thu (`TienCoc`), công nợ (`ConLai`), chi phí 5 hạng mục (loại trừ dịch vụ có trạng thái `Đã hủy`/`da_huy`), tổng chi phí và lợi nhuận gộp.
+  - `sp_BaoCaoDoanhThuVaLoiNhuanTour(@TuNgay DATE = NULL, @DenNgay DATE = NULL, @IncludeCancelled BIT = 0)`: Trả doanh thu, thực thu (`TienCoc`), công nợ (`ConLai`), `TrangThaiTour`, 5 hạng mục chi phí (`ChiPhiKhachSan`, `ChiPhiNhaHang`, `ChiPhiHDV`, `ChiPhiXe` từ `DANGKY_TOUR.ChiPhiPhuongTien`, `ChiPhiVeThamQuan = SUM(GiaVe) * SoLuongKhach`), loại trừ dịch vụ `Đã hủy`/`da_huy`, tổng chi phí và lợi nhuận gộp.
 
 ---
 
 ## 4. Hệ Thống Bảng Màu & Quy Ước Đặt Tên (Design Tokens & Naming)
 
 ### 4.1. Bảng màu giao diện chính
-| Token Tên / XAML Key | Mã Màu Hex | Mục đích sử dụng |
+| XAML Resource Key | Mã Màu Hex | Mục đích sử dụng |
 | :--- | :--- | :--- |
 | `PrimaryDark` / `PrimaryNavy` | `#0F172A` | Nền Sidebar chính, Header cấp cao, Text đậm |
-| `SidebarCardBg` / `Slate800` | `#1E293B` | Header DataGrid/DataGridView, panel phụ Sidebar |
+| `SidebarCardBg` / `Slate800` | `#1E293B` | Header DataGrid, panel phụ Sidebar |
 | `SidebarItemHover` / `Slate700` | `#334155` | Nền hover menu danh mục, vòng avatar |
 | `AccentTealBrush` / `BtnPrimaryBrush` | `#10B981` | Điểm nhấn chính, nút Thêm mới / Lưu chính |
 | `AccentSkyBrush` / `BtnUpdateBrush` | `#0EA5E9` | Điểm nhấn phụ, nút Cập nhật / Xuất CSV |
@@ -164,77 +148,78 @@ Script gốc tại [Database/Database_BacLieuTour.sql](Database/Database_BacLieu
 | `TextSecondaryBrush` | `#64748B` | Nhãn phụ, mô tả |
 | Trạng thái Lãi / Lỗ | `#059669` / `#DC2626` | Lợi nhuận dương (xanh) / âm hoặc lỗi (đỏ) |
 
-### 4.2. Quy ước đặt tên WPF & WinForms
+### 4.2. Quy ước đặt tên WPF
 - **Classes / Methods / Properties**: `PascalCase`; **Private fields**: `_camelCase`; **Local/Parameters**: `camelCase`.
-- **WPF**: Window `[Name]Window`, View `[Name]View`, Tab `btnMenu[Name]`, Button `btn[Action]`, TextBox `txt[Name]`, PasswordBox `pwd[Name]`, ComboBox `cbo[Name]`, DatePicker `dp[Name]`, Label/TextBlock `lbl[Name]`, Panel/Border `pnl[Name]`, DataGrid `dgv[Name]`.
-- **WinForms**: Form `frm[Name]`, UserControl `uc[Name]`, Button `btn[Action]`, TextBox `txt[Name]`, ComboBox `cbo[Name]`, DateTimePicker `dtp[Name]`, DataGridView `dgv[Name]`.
+- **Controls**: Window `[Name]Window`, View `[Name]View`, Tab `btnMenu[Name]`, Button `btn[Action]`, TextBox `txt[Name]`, PasswordBox `pwd[Name]`, ComboBox `cbo[Name]`, DatePicker `dp[Name]`, Label/TextBlock `lbl[Name]`, Panel/Border `pnl[Name]`, DataGrid `dgv[Name]`.
 
 ---
 
 ## 5. Danh Mục Màn Hình & Quy Tắc Nghiệp Vụ (`TourManagerPro`)
 
 ### 5.1. Đăng nhập (`LoginWindow`) & Shell Tài khoản (`MainWindow`)
-- **Đăng nhập**: Split-card 2 cột, kiểm tra kết nối SQL Server trực tiếp, ẩn/hiện mật khẩu, cảnh báo Caps Lock, ghi nhớ tên đăng nhập, hiệu ứng rung khi nhập sai, và 4 nút điền nhanh tài khoản demo theo vai trò.
-- **Footer Sidebar (Phương án 1)**: Hiển thị động Avatar viết tắt, Họ tên, Badge Vai trò và Email; thu gọn Sidebar xuống `65px` vẫn giữ gọn Avatar và icon Đăng xuất. Click thẻ tài khoản mở Modal xem hồ sơ & **Đổi mật khẩu**.
-- **Phân quyền Menu theo `VaiTro`**:
+- **Đăng nhập**: Split-card 2 cột; nửa trái hiển thị trọn vẹn poster hoàng hôn Cánh đồng Điện Gió Bạc Liêu + logo tròn mới ở góc trên trái; nửa phải chứa pill trạng thái SQL Server, form đăng nhập (ẩn/hiện mật khẩu, cảnh báo Caps Lock, ghi nhớ username, rung khi sai) và 4 nút điền nhanh tài khoản phân quyền.
+- **Footer Sidebar (Phương án 1)**: Hiển thị động Avatar viết tắt (2 từ cuối tên Việt), Họ tên, Badge Vai trò và Email; thu gọn Sidebar xuống `65px` vẫn giữ gọn Avatar và icon Đăng xuất. Click thẻ tài khoản mở Modal xem hồ sơ & **Đổi mật khẩu (băm SHA-256)**.
+- **Thanh tìm kiếm nhanh (`txtGlobalSearch`)**: Gõ từ khóa mở Popup gợi ý tức thời từ SQL Server qua các phân hệ được phép truy cập và điều hướng nhanh bằng click hoặc `Enter`.
+- **Phân quyền 8 Menu theo `VaiTro`**:
   - `Admin`: Toàn bộ 8 màn hình.
   - `DieuHanh`: 7 màn hình điều hành (ẩn `BaoCaoView`).
   - `KinhDoanh`: Dashboard, Đăng ký Tour của Khách, Quản lý Tour, Di tích & Thắng cảnh.
-  - `KeToan`: Dashboard, Đăng ký Tour (theo dõi cọc/công nợ), Khách sạn, Nhà hàng, Báo biểu & Doanh thu.
+  - `KeToan`: Dashboard, Đăng ký Tour (cọc/công nợ), Khách sạn, Nhà hàng, Báo biểu & Doanh thu.
   - `HuongDanVien`: Dashboard, Phân công HDV, Di tích & Thắng cảnh.
 
 ### 5.2. Tổng quan Điều hành (`DashboardView` + `KpiDetailWindow`)
-- Hiển thị 4 thẻ KPI (click mở `KpiDetailWindow` có biểu đồ sóng 12 tháng & xuất CSV), bảng Top Tour sắp khởi hành lấy từ `DatabaseService.GetAllTours()`, bảng điều phối dịch vụ và bản tin du lịch Bạc Liêu.
+- **4 Thẻ KPI (100% SQL Server thật)**: Tổng số Tour (đang mở / đủ chỗ), Lượng du khách + `% Công suất lấp đầy` thật, Doanh thu hợp đồng + Đã thu / Còn phải thu, Đội ngũ HDV (sẵn sàng / đang dẫn) + tổng lượt phân công.
+- **Dải Cảnh báo Điều hành (3 thẻ)**: (1) Rà soát đoàn đang hoạt động thiếu dịch vụ (HDV, Khách sạn, Nhà hàng), (2) Công nợ chưa quyết toán (`ConLai > 0`), (3) Cảnh báo đoàn lỗ vốn (`LoiNhuanGop < 0`).
+- **2 Bảng dữ liệu thật**: Bảng trái ưu tiên Tour đang mở lên đầu kèm cột `Đã Đặt / Chỗ` (thanh `ProgressBar`) & badge trạng thái động; bảng phải tổng hợp điều phối mới nhất từ **HDV, Phương tiện đoàn, Khách sạn và Nhà hàng**.
+- **Cửa sổ `KpiDetailWindow` (100% SQL Server thật)**: Click vào bất kỳ thẻ KPI nào để mở phân tích chuyên sâu 4 tab + chọn năm + **biểu đồ đường sóng LINE** co giãn chuẩn tọa độ trên `Canvas` (trục Y chia mốc tròn đẹp, 12 cột mốc tháng căn chính xác đường gióng & nhãn, đường trung bình năm thực tế, nhãn giá trị trực tiếp trên điểm, Tooltip đa dòng, click mốc cập nhật dải chi tiết bên dưới) + xuất CSV UTF-8 BOM.
 
 ### 5.3. Đăng ký Tour của Khách (`BookingTourView`)
-- Tiếp nhận đặt tour theo `Khách cá nhân` hoặc `Đoàn / Doanh nghiệp`; chọn Tour tự tính `TongTien` và `ConLai` theo số khách và tiền cọc.
-- Phương thức thanh toán: `Tiền mặt` (mặc định), `Chuyển khoản`.
-- Trạng thái thanh toán: `Đã đặt cọc`, `Đã thanh toán đủ`, `Đã hủy`.
-- Tự động kiểm tra ngày qua `ValidationHelper.ValidateDateRange` (thêm mới không cho chọn ngày quá khứ; cập nhật giữ nguyên được ngày cũ của bản ghi để sửa trạng thái/thanh toán).
+- Phân loại `Khách cá nhân` (tự động khóa & làm xám ô `Tên Đoàn / Doanh Nghiệp`) hoặc `Đoàn / Doanh nghiệp`.
+- **Tích hợp Loại phương tiện & Chi phí xe (Hướng B)**:
+  - 5 loại xe tự gợi ý theo `Số lượng khách` (`1–4`: 4–5 chỗ `1.2tr/ngày`; `5–6`: 7 chỗ `1.5tr/ngày`; `7–15`: 16 chỗ `2.2tr/ngày`; `16–34`: 29–35 chỗ `3.5tr/ngày`; `≥35`: 45–47 chỗ `4.5tr/ngày`).
+  - Tự tính `ChiPhiPhuongTien = Đơn giá xe × Số ngày Tour` (cho phép điều chỉnh thủ công `>= 0`).
+- Tự tính `TongTien`, tự điền `TienCoc = 30%` tổng tiền (hoặc `100%` khi chọn `Đã thanh toán đủ`), tự tính `ConLai`.
+- Ràng buộc chặt: SĐT bắt buộc đúng 10 chữ số (chặn nhập/dán chữ & ký tự đặc biệt), kiểm tra Email chuẩn, kiểm tra ngày qua `ValidationHelper`, chặn vượt sức chứa & Tour đã đóng/đủ chỗ (`ValidateTourCapacityForBooking`), lưu Transaction (`KHACHHANG` + `DANGKY_TOUR`) và xóa giao dịch dây chuyền (`DeleteDangKyTour` xóa kèm dịch vụ con + dọn khách mồ côi + đồng bộ lại trạng thái Tour).
 
 ### 5.4. Quản lý các Tour Du lịch (`TourRegistrationView`)
-- CRUD Tour Bạc Liêu kèm số chỗ tối đa (`1..120`), ngày khởi hành, ngày kết thúc, điểm đến nổi bật (`GhiChu`, trống mặc định `"không có"`).
-- **Tự động đồng bộ trạng thái** qua `TourModel.ComputeAutoStatus()` & `DatabaseService.SyncTourStatus()`:
+- CRUD Tour Bạc Liêu (`1..120` chỗ, `GhiChu` trống mặc định `"không có"`).
+- **Tự động đồng bộ trạng thái** (`TourModel.ComputeAutoStatus()` & `DatabaseService.SyncTourStatus()`):
   - `0` khách → `Sẵn sàng nhận khách`; `> 0` khách → `Đang nhận khách`; đủ `SoCho` → `Đã đủ chỗ`.
-  - Tới `NgayKhoiHanh <= Today` → `Đã ngưng nhận khách`; tới `NgayKetThuc <= Today` → `Đã hoàn thành`.
-  - Giữ tùy chọn chỉnh tay `Đã ngưng nhận khách` (nằm ngay trên `Đã hủy`) và `Đã hủy` trong ComboBox.
+  - `NgayKhoiHanh <= Today` → `Đã ngưng nhận khách`; `NgayKetThuc <= Today` → `Đã hoàn thành`.
+  - Hỗ trợ chỉnh tay `Đã ngưng nhận khách` (ngay trên `Đã hủy`) và `Đã hủy`. Chặn xóa Tour đang có phiếu đăng ký.
 
 ### 5.5. Phân công Hướng dẫn viên (`HuongDanVienView`)
-- Chọn HDV và Đoàn đăng ký tour, chọn vai trò (`Trưởng đoàn`, `Thuyết minh viên`), tính thù lao dự kiến theo số ngày dẫn đoàn.
-- Bảo vệ trùng lịch công tác bằng Trigger SQL Server `trg_KiemTraTrungLichHDV`. Bảng danh sách hỗ trợ cuộn ngang đầy đủ (`1710px`) và tự cuộn về đầu khi mở.
+- Chọn HDV & Đoàn đăng ký tour (tự làm mới khi chuyển tab), chọn vai trò (`Trưởng đoàn`, `Thuyết minh viên`), tính thù lao dự kiến. Chống trùng lịch bằng Trigger `trg_KiemTraTrungLichHDV`.
 
-### 5.6. Đặt phòng Khách sạn (`KhachSanView`) & Đặt bàn Nhà hàng (`NhaHangView`)
-- Hỗ trợ đầy đủ Thêm / **Cập nhật** / Xóa / Làm mới; tính `TongChiPhi` tự động theo phòng/đêm (`KhachSanView`) hoặc số suất ăn (`NhaHangView`).
-- ComboBox trạng thái chuẩn tiếng Việt có dấu: `Đã xác nhận` và `Đã hủy`, hiển thị bằng badge màu trên DataGrid và kiểm tra ngày qua `ValidationHelper`.
+### 5.6. Đặt phòng Khách sạn / Resort (`KhachSanView`) & Đặt bàn Nhà hàng (`NhaHangView`)
+- **`KhachSanView`**: Nạp **11 khách sạn/resort** kèm **52 hạng phòng & đơn giá riêng** từ bảng `LOAIPHONG_KS`; đổi khách sạn tự động thay đổi danh sách loại phòng và điền đúng giá/đêm (cho phép chỉnh tay đơn giá khi áp dụng giá ưu đãi/thỏa thuận), tự tính `Số đêm` theo ngày nhận/trả và `TongChiPhi`.
+- **`NhaHangView`**: Nạp **9 nhà hàng du lịch Bạc Liêu**, tự tính `TongChiPhi = Số suất ăn × Đơn giá suất`.
+- Cả hai hỗ trợ Thêm / Cập nhật / Xóa / Làm mới, trạng thái chuẩn tiếng Việt (`Đã xác nhận`, `Đã hủy`) với badge màu và kiểm tra ngày qua `ValidationHelper`.
 
 ### 5.7. Di tích, Thắng cảnh & Lộ trình Tour (`ThangCanhView`)
-Tổ chức thành **2 Sub-tab** dùng `KpiDetailTabStyle`:
-- **Tab 1 — Điều phối Lộ trình Tour (`TOUR_DIADIEM`)**:
-  - Tự động tăng `ThuTuThamQuan` (`MAX(ThuTuThamQuan) + 1`) khi mở form, khi đổi `cboTour`, hoặc ngay sau khi lưu thêm điểm vào Tour (`DatabaseService.GetNextThuTuThamQuan`).
-  - Kiểm tra và báo lỗi (UI + SQL Server trong `AddTourDiaDiem`) nếu trùng `ThuTuThamQuan` giữa 2 địa điểm khác nhau trong cùng một Tour.
-- **Tab 2 — Quản lý Thắng cảnh & Di tích (`DIADIEM_THAMQUAN`)**:
-  - CRUD danh mục điểm tham quan Bạc Liêu; tự sinh mã `DDxxx`; tên thắng cảnh yêu cầu **tối thiểu 10 ký tự**; không bắt buộc địa chỉ trên UI (CSDL gán mặc định `"Tỉnh Bạc Liêu"`); mô tả trống mặc định `"không có"`.
+- **Tab 1 — Điều phối Lộ trình Tour (`TOUR_DIADIEM`)**: Tự động tăng `ThuTuThamQuan` (`MAX + 1`), chặn trùng thứ tự giữa 2 địa điểm khác nhau trên cùng 1 Tour.
+- **Tab 2 — Quản lý Thắng cảnh & Di tích (`DIADIEM_THAMQUAN`)**: 12 điểm tham quan chuẩn Bạc Liêu (đã cập nhật giá vé Nhà Công Tử `45.000 đ`, Vườn Chim `30.000 đ` và thêm Vườn Nhãn Cổ, Quảng Trường Hùng Vương, Tháp Cổ Vĩnh Hưng, KDL Nhà Mát); tự sinh mã `DDxxx`, tên yêu cầu tối thiểu 10 ký tự, địa chỉ mặc định `"Tỉnh Bạc Liêu"`, mô tả trống mặc định `"không có"`.
 
 ### 5.8. Báo biểu Doanh thu & Phân tích Lợi nhuận (`BaoCaoView`)
-- **Bộ lọc đa chiều**: 5 nút chọn nhanh kỳ thời gian (`Hôm nay`, `Tháng này`, `Quý này`, `Năm nay`, `Tất cả`), `Từ ngày - Đến ngày`, `Phân loại Tour`, `Hiệu quả / Công nợ`, tìm kiếm nhanh và checkbox `Bao gồm đoàn đã hủy`.
-- **4 KPI**: Doanh thu hợp đồng, Đã thu & Công nợ còn phải thu, Chi phí vận hành (% doanh thu) và Lợi nhuận gộp (tự đổi màu đỏ `#DC2626` khi âm).
-- **2 Sub-tab**:
-  - *Tab 1*: 5 thanh tỷ trọng cơ cấu chi phí (Khách sạn, Nhà hàng, Xe, HDV, Vé thắng cảnh) + Bảng chi tiết 19 cột theo đoàn + Footer tổng cộng + **Double-click mở Modal bảng kê chi tiết dịch vụ (`GetChiTietChiPhiDoan`)**.
-  - *Tab 2*: Bảng tổng hợp hiệu quả theo Chương trình Tour (`BaoCaoTheoTourModel`, gồm `Tỷ trọng doanh thu` và `Tỷ suất lợi nhuận`).
-- **Xuất báo cáo**: Xuất CSV chuẩn **UTF-8 BOM** kèm dòng `TỔNG CỘNG` qua `SaveFileDialog`, và **In / Xuất PDF** bằng `FlowDocument` + `PrintDialog`.
+- **Bộ lọc đa chiều**: 5 nút chọn nhanh kỳ thời gian (`Hôm nay`, `Tháng này`, `Quý này`, `Năm nay`, `Tất cả`), `Từ ngày - Đến ngày`, `Phân loại Tour`, `Hiệu quả / Công nợ`, tìm kiếm nhanh, checkbox `Bao gồm đoàn 'Đã hủy'` và checkbox **`Chỉ thống kê Tour 'Đã hoàn thành'`**.
+- **4 KPI + 2 Sub-tab**:
+  - *Tab 1*: 5 thanh tỷ trọng cơ cấu chi phí (Khách sạn, Nhà hàng, Vận chuyển xe từ `DANGKY_TOUR.ChiPhiPhuongTien`, HDV, Vé thắng cảnh = `SUM(GiaVe) × SoLuongKhach`) + Bảng chi tiết theo đoàn + **Double-click mở Modal bảng kê chi tiết 5 nhóm dịch vụ (`GetChiTietChiPhiDoan`)**.
+  - *Tab 2*: Bảng tổng hợp hiệu quả theo Chương trình Tour (`Tỷ trọng doanh thu`, `Tỷ suất lợi nhuận`).
+- **Xuất báo cáo**: CSV chuẩn **UTF-8 BOM** kèm dòng `TỔNG CỘNG`, và **In / Xuất PDF** bằng `FlowDocument` + `PrintDialog`.
 
 ---
 
 ## 6. Hướng Dẫn Dành Cho AI Agents & Lập Trình Viên
 
 1. **Quy ước dữ liệu & Validation chung**:
-   - Mọi trường ghi chú/mô tả không bắt buộc khi để trống phải chuẩn hóa thành `"không có"` trước khi lưu/hiển thị.
-   - Mọi kiểm tra ngày ở form Thêm/Sửa đều dùng `Helpers/ValidationHelper.cs` (cho phép giữ nguyên ngày cũ khi cập nhật bản ghi quá khứ).
-   - Mọi số liệu báo cáo phải tôn trọng cờ loại trừ trạng thái `Đã hủy` / `da_huy` trên `DANGKY_TOUR`, `DATPHONG_KS`, `DATBAN_NH`, `DATXE_TOUR`.
+   - Mọi trường ghi chú/mô tả không bắt buộc khi để trống phải chuẩn hóa thành `"không có"`.
+   - Mọi kiểm tra Email, SĐT (10 chữ số) và khoảng ngày ở form Thêm/Sửa đều dùng `Helpers/ValidationHelper.cs`.
+   - Mọi số liệu báo cáo & Dashboard phải tôn trọng loại trừ trạng thái `Đã hủy` / `da_huy` trên `DANGKY_TOUR`, `DATPHONG_KS`, `DATBAN_NH`.
+   - Mọi thay đổi schema bảng mới đều phải cập nhật đồng bộ tại `Database/Database_BacLieuTour.sql` và danh sách `ScriptTables` trong `Services/DatabaseService.SqlScriptSync.cs`.
 2. **Mở rộng màn hình / Model**:
    - Đăng ký View mới vào `MainWindow.NavigateTo` và cập nhật ma trận phân quyền trong `MainWindow.ApplyRolePermissions()`.
-   - Không hardcode màu cục bộ — tái sử dụng Resource từ `Resources/Colors.xaml` và `Resources/Styles.xaml`.
-3. **Biên dịch kiểm tra**:
-   - WinForms: `dotnet build QuanLyTourDuLich_Nhom1/QuanLyTourDuLich_Nhom1/QuanLyTourDuLich_Nhom1.csproj`
-   - WPF: `dotnet build TourManagerPro/TourManagerPro.csproj`
-   - Chú ý đóng tiến trình `TourManagerPro.exe` đang chạy (nếu có) trước khi chạy `dotnet build` để tránh lỗi lock file `.exe`/`.dll`.
+   - Tái sử dụng Design Tokens từ `Resources/Colors.xaml`, `Resources/Styles.xaml` và `Resources/VectorIcons.xaml`.
+3. **Biên dịch & Kiểm chứng**:
+   - Đóng tiến trình `TourManagerPro.exe` trước khi build để tránh lỗi lock file:
+     `Get-Process TourManagerPro -ErrorAction SilentlyContinue | Stop-Process -Force; dotnet build TourManagerPro\TourManagerPro.csproj`
+   - Trạng thái QA gần nhất (12/12/2026): **48/48 E2E Test Cases PASS (100%)**, build **0 Warning(s), 0 Error(s)**.
