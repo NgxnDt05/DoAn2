@@ -3,7 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using TourManagerPro.Helpers;
 using TourManagerPro.Models;
+using TourManagerPro.Services;
 
 namespace TourManagerPro.Views
 {
@@ -11,18 +16,24 @@ namespace TourManagerPro.Views
     {
         private readonly List<TourModel> _danhSachTour = new();
         private TourModel? _selectedTour = null;
+        private readonly DatabaseService _dbService = DatabaseService.Instance;
+        private DispatcherTimer? _toastTimer;
+        private bool _isInitialized = false;
 
         public TourRegistrationView()
         {
             InitializeComponent();
             InitializeDataSources();
-            LoadMockData();
+            LoadDataFromDatabase(syncStatuses: true);
             RegisterEvents();
             HienThiDanhSach();
+            ResetForm(xoaChon: true, showToast: false);
+            _isInitialized = true;
         }
 
         private void InitializeDataSources()
         {
+            // Danh mục phân loại tuyến điểm Bạc Liêu
             cboPhanLoai.ItemsSource = new[]
             {
                 "Tour Văn hóa - Lịch sử",
@@ -33,49 +44,38 @@ namespace TourManagerPro.Views
             };
             cboPhanLoai.SelectedIndex = 0;
 
+            // Danh mục trạng thái tiếp nhận tour ("Đã ngưng nhận khách" nằm ngay trên "Đã hủy")
             var listTrangThai = new[]
             {
                 "Sẵn sàng nhận khách",
                 "Đang nhận khách",
                 "Đã đủ chỗ",
                 "Đã hoàn thành",
+                "Đã ngưng nhận khách",
                 "Đã hủy"
             };
             cboTrangThai.ItemsSource = listTrangThai;
-            cboTrangThai.SelectedIndex = 1;
+            cboTrangThai.SelectedIndex = 0; // Mặc định cho tour mới: Sẵn sàng nhận khách
 
+            // Bộ lọc trạng thái trên toolbar
             var filterList = new List<string> { "Tất cả trạng thái" };
             filterList.AddRange(listTrangThai);
             cboLocTrangThai.ItemsSource = filterList;
             cboLocTrangThai.SelectedIndex = 0;
 
+            // Mặc định ngày khởi hành là 3 ngày sau hôm nay, ngày kết thúc là 4 ngày sau hôm nay
             dpNgayKhoiHanh.SelectedDate = DateTime.Today.AddDays(3);
+            dpNgayKetThuc.SelectedDate = DateTime.Today.AddDays(4);
         }
 
-        private void LoadMockData()
+        /// <summary>
+        /// Nạp dữ liệu trực tiếp từ SQL Server (tự động đồng bộ trạng thái lần đầu hoặc khi dữ liệu thay đổi)
+        /// </summary>
+        private void LoadDataFromDatabase(bool syncStatuses = true)
         {
-            _danhSachTour.AddRange(new List<TourModel>
-            {
-                new("BL-001", "Tour Khám Phá Nhà Công Tử Bạc Liêu - Cánh Đồng Điện Gió - Quán Âm Phật Đài", 
-                    "Tour Văn hóa - Lịch sử", 750000m, DateTime.Now.AddDays(3), 35, "Đang nhận khách", 
-                    "Nhà Công tử Bạc Liêu, Cánh đồng Điện Gió, Chùa Quán Âm Phật Đài"),
-
-                new("BL-002", "Hành Hương Tâm Linh: Nhà Thờ Tắc Sậy (Cha Diệp) - Chùa Ghôsitaram", 
-                    "Tour Tâm linh - Hành hương", 650000m, DateTime.Now.AddDays(5), 45, "Sẵn sàng nhận khách", 
-                    "Nhà thờ Cha Diệp, Chùa Ghôsitaram Bạc Liêu"),
-
-                new("BL-003", "Khám Phá Thiên Nhiên: Vườn Chim Bạc Liêu - Rừng Ngập Mặn Nhà Mát", 
-                    "Tour Sinh thái - Rừng ngập mặn", 1250000m, DateTime.Now.AddDays(7), 25, "Đang nhận khách", 
-                    "Khu bảo tồn Vườn chim Bạc Liêu, Biển nhân tạo Nhà Mát"),
-
-                new("BL-004", "Di Sản Đờn Ca Tài Tử: Khu Lưu Niệm Cao Văn Lầu - Tháp Cổ Vĩnh Hưng", 
-                    "Tour Văn hóa - Lịch sử", 850000m, DateTime.Now.AddDays(10), 30, "Đã đủ chỗ", 
-                    "Nhà hát Cao Văn Lầu hình 3 nón lá, Tháp Cổ Vĩnh Hưng"),
-
-                new("BL-005", "Nghỉ Dưỡng Sinh Thái Bạc Liêu - Cà Mau Đất Mũi (2N1Đ)", 
-                    "Tour Tuyến Liên tỉnh (2N1Đ - 3N2Đ)", 2850000m, DateTime.Now.AddDays(14), 20, "Sẵn sàng nhận khách", 
-                    "Khách sạn Bạc Liêu, Rừng U Minh Hạ, Cột mốc Đất Mũi")
-            });
+            _danhSachTour.Clear();
+            var data = _dbService.GetAllTours(syncStatuses);
+            _danhSachTour.AddRange(data);
         }
 
         private void RegisterEvents()
@@ -83,11 +83,56 @@ namespace TourManagerPro.Views
             btnThem.Click += BtnThem_Click;
             btnCapNhat.Click += BtnCapNhat_Click;
             btnXoa.Click += BtnXoa_Click;
-            btnLamMoi.Click += (s, e) => ResetForm(xoaChon: true);
+            btnLamMoi.Click += (s, e) => ResetForm(xoaChon: true, showToast: true);
+
+            // Nút cuộn nhanh điều hướng lên / xuống toàn trang
+            btnCuonXuongBang.Click += (s, e) => scrollViewerMain.ScrollToBottom();
+            btnCuonLenForm.Click += (s, e) => scrollViewerMain.ScrollToTop();
 
             dgvDanhSach.SelectionChanged += DgvDanhSach_SelectionChanged;
             txtTimKiem.TextChanged += (s, e) => HienThiDanhSach();
             cboLocTrangThai.SelectionChanged += (s, e) => HienThiDanhSach();
+            Loaded += (s, e) => GetDataGridScrollViewer(dgvDanhSach)?.ScrollToLeftEnd();
+
+            dpNgayKhoiHanh.SelectedDateChanged += (s, e) =>
+            {
+                if (_selectedTour == null && dpNgayKhoiHanh.SelectedDate.HasValue)
+                {
+                    if (!dpNgayKetThuc.SelectedDate.HasValue || dpNgayKetThuc.SelectedDate.Value.Date < dpNgayKhoiHanh.SelectedDate.Value.Date)
+                    {
+                        dpNgayKetThuc.SelectedDate = dpNgayKhoiHanh.SelectedDate.Value.Date.AddDays(1);
+                    }
+                }
+            };
+
+            // Khi chuyển từ tab Đăng ký tour quay lại tab Tour -> tải lại số liệu mới nhất từ SQL Server
+            IsVisibleChanged += (s, e) =>
+            {
+                if (_isInitialized && e.NewValue is bool visible && visible)
+                {
+                    string? selectedId = _selectedTour?.MaTour;
+                    LoadDataFromDatabase(syncStatuses: false);
+                    HienThiDanhSach();
+                    if (!string.IsNullOrEmpty(selectedId))
+                    {
+                        var match = _danhSachTour.FirstOrDefault(t => t.MaTour == selectedId);
+                        if (match != null)
+                        {
+                            dgvDanhSach.SelectedItem = match;
+                        }
+                    }
+                }
+            };
+        }
+
+        private static ScrollViewer? GetDataGridScrollViewer(DataGrid grid)
+        {
+            if (VisualTreeHelper.GetChildrenCount(grid) == 0) return null;
+            if (VisualTreeHelper.GetChild(grid, 0) is Decorator border)
+            {
+                return border.Child as ScrollViewer;
+            }
+            return null;
         }
 
         private void HienThiDanhSach()
@@ -105,7 +150,9 @@ namespace TourManagerPro.Views
 
             dgvDanhSach.ItemsSource = null;
             dgvDanhSach.ItemsSource = filtered;
-            lblTongBanGhi.Text = $"Tổng cộng: {filtered.Count} tour";
+
+            // Cập nhật tiêu đề đếm số tour hiện tại
+            lblTongBanGhi.Text = $"Số Tour hiện tại: {filtered.Count} tour";
         }
 
         private void DgvDanhSach_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -117,20 +164,51 @@ namespace TourManagerPro.Views
             }
         }
 
+        private static void SelectMatchingComboItem(ComboBox comboBox, string value, string fallback)
+        {
+            string target = (value ?? "").Trim();
+            foreach (var item in comboBox.Items)
+            {
+                if (item is string s && string.Equals(s, target, StringComparison.OrdinalIgnoreCase))
+                {
+                    comboBox.SelectedItem = item;
+                    return;
+                }
+            }
+            foreach (var item in comboBox.Items)
+            {
+                if (item is string s && !string.IsNullOrEmpty(target) &&
+                    (s.Contains(target, StringComparison.OrdinalIgnoreCase) || target.Contains(s, StringComparison.OrdinalIgnoreCase)))
+                {
+                    comboBox.SelectedItem = item;
+                    return;
+                }
+            }
+            comboBox.SelectedItem = fallback;
+            if (comboBox.SelectedItem == null && comboBox.Items.Count > 0)
+            {
+                comboBox.SelectedIndex = 0;
+            }
+        }
+
         private void FillForm(TourModel tour)
         {
             txtMaTour.Text = tour.MaTour;
             txtTenTour.Text = tour.TenTour;
-            cboPhanLoai.SelectedItem = tour.PhanLoai;
-            txtDonGia.Text = tour.DonGia.ToString("G29");
+            SelectMatchingComboItem(cboPhanLoai, tour.PhanLoai, "Tour Văn hóa - Lịch sử");
+            txtDonGia.Text = tour.DonGia.ToString("#,##0");
             dpNgayKhoiHanh.SelectedDate = tour.NgayKhoiHanh;
+            dpNgayKetThuc.SelectedDate = tour.NgayKetThuc;
             txtSoCho.Text = tour.SoCho.ToString();
-            cboTrangThai.SelectedItem = tour.TrangThai;
-            txtGhiChu.Text = tour.GhiChu;
+            SelectMatchingComboItem(cboTrangThai, tour.TrangThai, "Sẵn sàng nhận khách");
+            txtGhiChu.Text = tour.GhiChu == "không có" ? "" : tour.GhiChu;
+
+            // Khóa mã tour khi xem chi tiết/cập nhật
             txtMaTour.IsReadOnly = true;
+            lblModeHint.Text = $"Chế độ: Đang xem & chỉnh sửa Tour [{tour.MaTour}] - Bấm Cập nhật để lưu";
         }
 
-        private void ResetForm(bool xoaChon)
+        private void ResetForm(bool xoaChon, bool showToast = true)
         {
             if (xoaChon)
             {
@@ -139,147 +217,393 @@ namespace TourManagerPro.Views
             }
 
             txtMaTour.IsReadOnly = false;
+            // Tự động sinh mã tour mặc định theo định dạng TOUR(số tour)
             txtMaTour.Text = GenerateNewMaTour();
             txtTenTour.Clear();
             cboPhanLoai.SelectedIndex = 0;
             txtDonGia.Clear();
             dpNgayKhoiHanh.SelectedDate = DateTime.Today.AddDays(3);
-            txtSoCho.Text = "30";
-            cboTrangThai.SelectedIndex = 0;
+            dpNgayKetThuc.SelectedDate = DateTime.Today.AddDays(4);
+            txtSoCho.Text = "35";
+            cboTrangThai.SelectedItem = "Sẵn sàng nhận khách";
             txtGhiChu.Clear();
+
+            lblModeHint.Text = "Chế độ: Đang thêm mới tour (Nhập thông tin rồi bấm Thêm mới)";
             txtTenTour.Focus();
+
+            if (showToast)
+            {
+                ShowToast("Đã làm mới form dữ liệu, sẵn sàng thêm tour mới!", isError: false);
+            }
         }
 
+        /// <summary>
+        /// Tự động sinh mã Tour dạng TOUR(số tour) khớp chuẩn với CSDL
+        /// </summary>
         private string GenerateNewMaTour()
         {
-            int nextIndex = _danhSachTour.Count + 1;
-            string newCode;
-            do
+            int maxNumber = 0;
+            foreach (var t in _danhSachTour)
             {
-                newCode = $"BL-{nextIndex:D3}";
-                nextIndex++;
-            } while (_danhSachTour.Any(t => t.MaTour.Equals(newCode, StringComparison.OrdinalIgnoreCase)));
-            return newCode;
+                // Trích xuất số lớn nhất từ các mã tour (vd: TOUR001 -> 1, TOUR004 -> 4)
+                string digits = new string(t.MaTour.Where(char.IsDigit).ToArray());
+                if (int.TryParse(digits, out int val) && val > maxNumber)
+                {
+                    maxNumber = val;
+                }
+            }
+            int nextNumber = maxNumber + 1;
+            return $"TOUR{nextNumber:D3}";
         }
 
-        private bool ValidateFormInputs(out decimal donGia, out int soCho)
+        /// <summary>
+        /// Bắt lỗi (Validation) chi tiết dữ liệu nhập vào (Phương án 1: chặn ngày quá khứ khi thêm mới; khi cập nhật cho phép giữ nguyên ngày cũ)
+        /// </summary>
+        private bool ValidateFormInputs(out decimal donGia, out int soCho, bool isUpdate = false)
         {
             donGia = 0;
             soCho = 0;
 
-            if (string.IsNullOrWhiteSpace(txtMaTour.Text))
+            // 1. Kiểm tra Mã Tour
+            string maTour = txtMaTour.Text.Trim();
+            if (string.IsNullOrWhiteSpace(maTour))
             {
-                MessageBox.Show("Mã Tour không được để trống!", "Cảnh báo nhập liệu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                TriggerShakeAnimation();
+                ShowToast("Lỗi nhập liệu: Mã Tour không được để trống!", isError: true);
                 txtMaTour.Focus();
                 return false;
             }
 
-            if (string.IsNullOrWhiteSpace(txtTenTour.Text) || txtTenTour.Text.Trim().Length < 5)
+            if (maTour.Contains(" "))
             {
-                MessageBox.Show("Tên Tour phải có ít nhất 5 ký tự!", "Cảnh báo nhập liệu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                TriggerShakeAnimation();
+                ShowToast("Lỗi nhập liệu: Mã Tour không được chứa khoảng trắng (ví dụ: TOUR005)!", isError: true);
+                txtMaTour.Focus();
+                return false;
+            }
+
+            // 2. Kiểm tra Tên Tour
+            string tenTour = txtTenTour.Text.Trim();
+            if (string.IsNullOrWhiteSpace(tenTour) || tenTour.Length < 5)
+            {
+                TriggerShakeAnimation();
+                ShowToast("Lỗi nhập liệu: Tên Tour hành trình phải có ít nhất 5 ký tự!", isError: true);
                 txtTenTour.Focus();
                 return false;
             }
 
-            string rawGia = txtDonGia.Text.Trim().Replace(",", "").Replace(".", "");
+            // 3. Kiểm tra Phân Loại
+            if (cboPhanLoai.SelectedItem == null)
+            {
+                TriggerShakeAnimation();
+                ShowToast("Lỗi nhập liệu: Vui lòng chọn phân loại tuyến điểm tour!", isError: true);
+                cboPhanLoai.Focus();
+                return false;
+            }
+
+            // 4. Kiểm tra Đơn Giá
+            string rawGia = txtDonGia.Text.Trim().Replace(",", "").Replace(".", "").Replace(" ", "").Replace("đ", "");
             if (!decimal.TryParse(rawGia, out donGia) || donGia <= 0)
             {
-                MessageBox.Show("Đơn giá tour phải là số tiền dương (> 0 VNĐ)!", "Cảnh báo nhập liệu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                TriggerShakeAnimation();
+                ShowToast("Lỗi nhập liệu: Đơn giá tour phải là số tiền dương hợp lệ (ví dụ: 1850000)!", isError: true);
                 txtDonGia.Focus();
                 return false;
             }
 
+            // 5. Kiểm tra Số Chỗ
             if (!int.TryParse(txtSoCho.Text.Trim(), out soCho) || soCho <= 0 || soCho > 120)
             {
-                MessageBox.Show("Số chỗ ngồi phải là số nguyên dương từ 1 đến 120 chỗ!", "Cảnh báo nhập liệu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                TriggerShakeAnimation();
+                ShowToast("Lỗi nhập liệu: Số chỗ phải là số nguyên dương từ 1 đến 120 khách!", isError: true);
                 txtSoCho.Focus();
                 return false;
             }
 
-            if (dpNgayKhoiHanh.SelectedDate == null)
+            // 6. Kiểm tra Ngày Khởi Hành & Ngày Kết Thúc theo Phương án 1 (Thêm mới chặn quá khứ; Cập nhật cho phép giữ nguyên ngày gốc)
+            if (!ValidationHelper.ValidateDateRange(
+                    dpNgayKhoiHanh.SelectedDate,
+                    dpNgayKetThuc.SelectedDate,
+                    "ngày khởi hành",
+                    "ngày kết thúc",
+                    isUpdate ? _selectedTour?.NgayKhoiHanh : null,
+                    isUpdate ? _selectedTour?.NgayKetThuc : null,
+                    out string dateError,
+                    out bool focusEndDate))
             {
-                MessageBox.Show("Vui lòng chọn ngày khởi hành của tour!", "Cảnh báo nhập liệu", MessageBoxButton.OK, MessageBoxImage.Warning);
+                TriggerShakeAnimation();
+                ShowToast(dateError, isError: true);
+                if (focusEndDate) dpNgayKetThuc.Focus(); else dpNgayKhoiHanh.Focus();
+                return false;
+            }
+
+            // 7. Kiểm tra Trạng Thái
+            if (cboTrangThai.SelectedItem == null)
+            {
+                TriggerShakeAnimation();
+                ShowToast("Lỗi nhập liệu: Vui lòng chọn trạng thái tiếp nhận của tour!", isError: true);
+                cboTrangThai.Focus();
                 return false;
             }
 
             return true;
         }
 
+        /// <summary>
+        /// Hiệu ứng rung lắc (Shake Animation) khi người dùng nhập sai/thiếu thông tin
+        /// </summary>
+        private void TriggerShakeAnimation()
+        {
+            var shakeAnim = new DoubleAnimationUsingKeyFrames
+            {
+                Duration = TimeSpan.FromMilliseconds(350)
+            };
+
+            shakeAnim.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0)));
+            shakeAnim.KeyFrames.Add(new LinearDoubleKeyFrame(-9, KeyTime.FromPercent(0.15)));
+            shakeAnim.KeyFrames.Add(new LinearDoubleKeyFrame(9, KeyTime.FromPercent(0.30)));
+            shakeAnim.KeyFrames.Add(new LinearDoubleKeyFrame(-7, KeyTime.FromPercent(0.45)));
+            shakeAnim.KeyFrames.Add(new LinearDoubleKeyFrame(7, KeyTime.FromPercent(0.60)));
+            shakeAnim.KeyFrames.Add(new LinearDoubleKeyFrame(-4, KeyTime.FromPercent(0.75)));
+            shakeAnim.KeyFrames.Add(new LinearDoubleKeyFrame(4, KeyTime.FromPercent(0.90)));
+            shakeAnim.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(1.0)));
+
+            cardShakeTransform.BeginAnimation(TranslateTransform.XProperty, shakeAnim);
+        }
+
+        /// <summary>
+        /// Hiển thị thông báo Toast Notification động (Slide-In 60fps & Tự Fade-Out sau 3.2s)
+        /// </summary>
+        private void ShowToast(string message, bool isError)
+        {
+            _toastTimer?.Stop();
+
+            toastMessage.Text = message;
+            pnlToast.Visibility = Visibility.Visible;
+
+            if (isError)
+            {
+                pnlToast.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#FEF2F2"));
+                pnlToast.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
+                toastMessage.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#991B1B"));
+                toastIcon.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#EF4444"));
+                if (TryFindResource("IconAlertCircle") is Geometry alertGeom)
+                {
+                    toastIcon.Data = alertGeom;
+                }
+            }
+            else
+            {
+                pnlToast.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#ECFDF5"));
+                pnlToast.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#10B981"));
+                toastMessage.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#065F46"));
+                toastIcon.Fill = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#10B981"));
+                if (TryFindResource("IconCheckCircle") is Geometry checkGeom)
+                {
+                    toastIcon.Data = checkGeom;
+                }
+            }
+
+            // Animation Slide-down & Fade-in
+            var slideAnim = new DoubleAnimation(-25, 0, TimeSpan.FromMilliseconds(220))
+            {
+                EasingFunction = new CubicEase { EasingMode = EasingMode.EaseOut }
+            };
+            var fadeAnim = new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(220));
+
+            toastTransform.BeginAnimation(TranslateTransform.YProperty, slideAnim);
+            pnlToast.BeginAnimation(OpacityProperty, fadeAnim);
+
+            // Tự động mờ dần sau 3.2 giây
+            _toastTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(3.2) };
+            _toastTimer.Tick += (s, e) =>
+            {
+                _toastTimer.Stop();
+                var fadeOutAnim = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(250));
+                var slideUpAnim = new DoubleAnimation(0, -20, TimeSpan.FromMilliseconds(250));
+                fadeOutAnim.Completed += (s2, e2) => pnlToast.Visibility = Visibility.Collapsed;
+
+                pnlToast.BeginAnimation(OpacityProperty, fadeOutAnim);
+                toastTransform.BeginAnimation(TranslateTransform.YProperty, slideUpAnim);
+            };
+            _toastTimer.Start();
+        }
+
+        /// <summary>
+        /// Nút THÊM MỚI TOUR
+        /// </summary>
         private void BtnThem_Click(object sender, RoutedEventArgs e)
         {
+            // Nếu người dùng đang chọn 1 dòng mà bấm Thêm mới -> tự động chuyển sang chế độ Thêm mới
             if (_selectedTour != null)
             {
-                ResetForm(xoaChon: true);
+                ResetForm(xoaChon: true, showToast: false);
+                ShowToast("Đã chuyển sang chế độ Thêm mới tour. Hãy điền thông tin và bấm Thêm mới!", isError: false);
                 return;
             }
 
-            if (!ValidateFormInputs(out decimal donGia, out int soCho)) return;
+            if (!ValidateFormInputs(out decimal donGia, out int soCho, isUpdate: false)) return;
 
             string maTour = txtMaTour.Text.Trim();
+
+            // Kiểm tra trùng mã tour trong danh sách
             if (_danhSachTour.Any(t => t.MaTour.Equals(maTour, StringComparison.OrdinalIgnoreCase)))
             {
-                MessageBox.Show($"Mã tour [{maTour}] đã tồn tại trong hệ thống!", "Trùng mã", MessageBoxButton.OK, MessageBoxImage.Error);
+                TriggerShakeAnimation();
+                ShowToast($"Lỗi: Mã tour [{maTour}] đã tồn tại trong hệ thống! Vui lòng chọn mã khác.", isError: true);
+                txtMaTour.Focus();
                 return;
             }
+
+            string ghiChuThem = txtGhiChu.Text.Trim();
+            if (string.IsNullOrWhiteSpace(ghiChuThem)) ghiChuThem = "không có";
+
+            DateTime ngayBatDau = dpNgayKhoiHanh.SelectedDate!.Value.Date;
+            DateTime ngayKetThuc = dpNgayKetThuc.SelectedDate!.Value.Date;
+            string selectedTrangThai = cboTrangThai.SelectedItem?.ToString() ?? "Sẵn sàng nhận khách";
+            // Nếu giữ trạng thái mặc định "Sẵn sàng nhận khách", tự đồng bộ theo ngày (vd: bắt đầu = hôm nay -> Đã ngưng nhận khách, kết thúc = hôm nay -> Đã hoàn thành)
+            string trangThaiBanDau = selectedTrangThai == "Sẵn sàng nhận khách"
+                ? TourModel.ComputeAutoStatus(selectedTrangThai, 0, soCho, ngayBatDau, ngayKetThuc)
+                : selectedTrangThai;
 
             var newTour = new TourModel(
                 maTour,
                 txtTenTour.Text.Trim(),
                 cboPhanLoai.SelectedItem?.ToString() ?? "",
                 donGia,
-                dpNgayKhoiHanh.SelectedDate!.Value,
+                ngayBatDau,
                 soCho,
-                cboTrangThai.SelectedItem?.ToString() ?? "",
-                txtGhiChu.Text.Trim()
+                trangThaiBanDau,
+                ghiChuThem,
+                ngayKetThuc,
+                0
             );
 
-            _danhSachTour.Insert(0, newTour);
-            HienThiDanhSach();
-            ResetForm(xoaChon: true);
+            // Lưu trực tiếp vào CSDL SQL Server
+            var (savedToDb, dbMsg) = _dbService.AddTour(newTour);
 
-            MessageBox.Show($"Đã thêm mới Tour du lịch [{newTour.TenTour}] thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+            if (savedToDb)
+            {
+                _danhSachTour.Insert(0, newTour);
+                HienThiDanhSach();
+                ResetForm(xoaChon: true, showToast: false);
+                ShowToast($"Thêm mới Tour [{newTour.MaTour}] ({newTour.TrangThai}) thành công vào CSDL SQL Server!", isError: false);
+            }
+            else
+            {
+                TriggerShakeAnimation();
+                ShowToast($"Lỗi lưu CSDL SQL Server: {dbMsg}", isError: true);
+            }
         }
 
+        /// <summary>
+        /// Nút CẬP NHẬT / CHỈNH SỬA TOUR (Đồng bộ chuẩn giống form Đăng ký tour của khách)
+        /// </summary>
         private void BtnCapNhat_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedTour == null)
             {
-                MessageBox.Show("Vui lòng chọn một dòng tour trên danh sách bên dưới để cập nhật!", "Chưa chọn tour", MessageBoxButton.OK, MessageBoxImage.Warning);
+                TriggerShakeAnimation();
+                ShowToast("Vui lòng click chọn một Tour trên bảng danh sách bên dưới để cập nhật!", isError: true);
                 return;
             }
 
-            if (!ValidateFormInputs(out decimal donGia, out int soCho)) return;
+            if (!ValidateFormInputs(out decimal donGia, out int soCho, isUpdate: true)) return;
 
-            _selectedTour.TenTour = txtTenTour.Text.Trim();
-            _selectedTour.PhanLoai = cboPhanLoai.SelectedItem?.ToString() ?? "";
-            _selectedTour.DonGia = donGia;
-            _selectedTour.NgayKhoiHanh = dpNgayKhoiHanh.SelectedDate!.Value;
-            _selectedTour.SoCho = soCho;
-            _selectedTour.TrangThai = cboTrangThai.SelectedItem?.ToString() ?? "";
-            _selectedTour.GhiChu = txtGhiChu.Text.Trim();
+            DateTime ngayBatDauMoi = dpNgayKhoiHanh.SelectedDate!.Value.Date;
+            DateTime ngayKetThucMoi = dpNgayKetThuc.SelectedDate!.Value.Date;
+            string chosenStatus = cboTrangThai.SelectedItem?.ToString() ?? _selectedTour.TrangThai;
 
-            HienThiDanhSach();
-            MessageBox.Show($"Đã cập nhật thông tin Tour [{_selectedTour.MaTour}] thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+            // Nếu người dùng chủ động đổi trạng thái trên ComboBox -> tôn trọng lựa chọn thủ công.
+            // Nếu giữ nguyên ComboBox và đổi ngày/số chỗ -> tự động tính lại theo số đăng ký và ngày mới (trừ Đã hủy).
+            string finalStatus;
+            if (!string.Equals(chosenStatus, _selectedTour.TrangThai, StringComparison.Ordinal))
+            {
+                finalStatus = chosenStatus;
+            }
+            else
+            {
+                bool reopenedFromPast = _selectedTour.NgayKhoiHanh.Date <= DateTime.Today && ngayBatDauMoi > DateTime.Today;
+                string baseStatus = reopenedFromPast && chosenStatus != "Đã hủy" ? "Sẵn sàng nhận khách" : chosenStatus;
+                finalStatus = TourModel.ComputeAutoStatus(baseStatus, _selectedTour.SoChoDaDangKy, soCho, ngayBatDauMoi, ngayKetThucMoi);
+            }
+
+            string ghiChuSua = txtGhiChu.Text.Trim();
+            if (string.IsNullOrWhiteSpace(ghiChuSua)) ghiChuSua = "không có";
+
+            var updated = new TourModel(
+                _selectedTour.MaTour,
+                txtTenTour.Text.Trim(),
+                cboPhanLoai.SelectedItem?.ToString() ?? "",
+                donGia,
+                ngayBatDauMoi,
+                soCho,
+                finalStatus,
+                ghiChuSua,
+                ngayKetThucMoi,
+                _selectedTour.SoChoDaDangKy
+            );
+
+            var (ok, msg) = _dbService.UpdateTour(updated);
+            if (ok)
+            {
+                _selectedTour.TenTour = updated.TenTour;
+                _selectedTour.PhanLoai = updated.PhanLoai;
+                _selectedTour.DonGia = updated.DonGia;
+                _selectedTour.NgayKhoiHanh = updated.NgayKhoiHanh;
+                _selectedTour.NgayKetThuc = updated.NgayKetThuc;
+                _selectedTour.SoCho = updated.SoCho;
+                _selectedTour.TrangThai = updated.TrangThai;
+                _selectedTour.GhiChu = updated.GhiChu;
+
+                cboTrangThai.SelectedItem = updated.TrangThai;
+                HienThiDanhSach();
+                ShowToast($"Cập nhật thông tin Tour [{_selectedTour.MaTour}] ({_selectedTour.TrangThai}) thành công vào SQL Server!", isError: false);
+            }
+            else
+            {
+                TriggerShakeAnimation();
+                ShowToast($"Lỗi cập nhật Tour: {msg}", isError: true);
+            }
         }
 
+        /// <summary>
+        /// Nút XÓA TOUR DU LỊCH
+        /// </summary>
         private void BtnXoa_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedTour == null)
             {
-                MessageBox.Show("Vui lòng chọn một dòng tour cần xóa trên danh sách bên dưới!", "Chưa chọn tour", MessageBoxButton.OK, MessageBoxImage.Warning);
+                TriggerShakeAnimation();
+                ShowToast("Vui lòng click chọn một Tour trên bảng để thực hiện xóa!", isError: true);
                 return;
             }
 
-            var result = MessageBox.Show($"Bạn có chắc chắn muốn xóa Tour [{_selectedTour.MaTour} - {_selectedTour.TenTour}] khỏi hệ thống Bạc Liêu Travel không?", 
-                "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            var result = MessageBox.Show(
+                $"Bạn có chắc chắn muốn xóa Tour [{_selectedTour.MaTour} - {_selectedTour.TenTour}] khỏi hệ thống và CSDL SQL Server?", 
+                "Xác nhận xóa tour", 
+                MessageBoxButton.YesNo, 
+                MessageBoxImage.Question
+            );
 
             if (result == MessageBoxResult.Yes)
             {
-                _danhSachTour.Remove(_selectedTour);
-                _selectedTour = null;
-                HienThiDanhSach();
-                ResetForm(xoaChon: true);
-                MessageBox.Show("Đã xóa tour thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                string deletedCode = _selectedTour.MaTour;
+                var (deletedFromDb, delMsg) = _dbService.DeleteTour(deletedCode);
+
+                if (deletedFromDb)
+                {
+                    _danhSachTour.Remove(_selectedTour);
+                    _selectedTour = null;
+                    HienThiDanhSach();
+                    ResetForm(xoaChon: true, showToast: false);
+                    ShowToast($"Đã xóa hoàn toàn Tour [{deletedCode}] khỏi CSDL SQL Server!", isError: false);
+                }
+                else
+                {
+                    TriggerShakeAnimation();
+                    ShowToast(delMsg, isError: true);
+                }
             }
         }
     }

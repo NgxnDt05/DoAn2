@@ -11,6 +11,11 @@
         M8,6 V4 C8,2.89 8.89,2 10,2 H14 C15.11,2 16,2.89 16,4 V6 H19 C20.11,6 21,6.89 21,8 V19 C21,20.11 20.11,21 19,21 H5 C3.89,21 3,20.11 3,19 V8 C3,6.89 3.89,6 5,6 H8 Z M10,4 V6 H14 V4 H10 Z M5,8 V19 H19 V8 H5 Z
     </Geometry>
 
+    <!-- 2b. Booking & Registration Icon (Tickets / User Booking) -->
+    <Geometry x:Key="IconBooking">
+        M19,3 H14.82 C14.4,1.84 13.3,1 12,1 C10.7,1 9.6,1.84 9.18,3 H5 C3.9,3 3,3.9 3,5 V19 C3,20.1 3.9,21 5,21 H19 C20.1,21 21,20.1 21,19 V5 C21,3.9 20.1,3 19,3 Z M12,3 C12.55,3 13,3.45 13,4 C13,4.55 12.55,5 12,5 C11.45,5 11,4.55 11,4 C11,3.45 11.45,3 12,3 Z M10,17 L6,13 L7.41,11.59 L10,14.17 L16.59,7.58 L18,9 L10,17 Z
+    </Geometry>
+
     <!-- 3. HDV Icon (Guide / User Badge) -->
     <Geometry x:Key="IconHDV">
         M12,4 A4,4 0 0,1 16,8 A4,4 0 0,1 12,12 A4,4 0 0,1 8,8 A4,4 0 0,1 12,4 M12,14 C16.42,14 20,15.79 20,18 V20 H4 V18 C4,15.79 7.58,14 12,14 Z
@@ -19,6 +24,11 @@
     <!-- 4. Hotel Icon (Building) -->
     <Geometry x:Key="IconHotel">
         M19,2 H5 C3.89,2 3,2.89 3,4 V22 H21 V4 C21,2.89 20.11,2 19,2 Z M7,6 H9 V8 H7 V6 Z M7,10 H9 V12 H7 V10 Z M7,14 H9 V16 H7 V14 Z M13,6 H15 V8 H13 V6 Z M13,10 H15 V12 H13 V10 Z M13,14 H15 V16 H13 V14 Z M13,20 H11 V18 H13 V20 Z
+    </Geometry>
+
+    <!-- 4b. Bus / Vehicle Rental Icon -->
+    <Geometry x:Key="IconBus">
+        M4,16 C4,16.88 4.39,17.67 5,18.22 V20 C5,20.55 5.45,21 6,21 H7 C7.55,21 8,20.55 8,20 V19 H16 V20 C16,20.55 16.45,21 17,21 H18 C18.55,21 19,20.55 19,20 V18.22 C19.61,17.67 20,16.88 20,16 V6 C20,2.5 16.42,2 12,2 C7.58,2 4,2.5 4,6 V16 Z M7.5,17 A1.5,1.5 0 1,1 7.5,14 A1.5,1.5 0 1,1 7.5,17 Z M16.5,17 A1.5,1.5 0 1,1 16.5,14 A1.5,1.5 0 1,1 16.5,17 Z M18,11 H6 V6 H18 V11 Z
     </Geometry>
 
     <!-- 5. Restaurant Icon (Fork & Knife) -->
@@ -79,6 +89,21 @@
     <!-- Users Group Icon -->
     <Geometry x:Key="IconUsers">
         M16,13 C15.71,13 15.38,13 15.03,13.05 C16.19,13.89 17,15.02 17,16.5 V19 H22 V16.5 C22,14.17 18.33,13 16,13 Z M8,13 C5.67,13 2,14.17 2,16.5 V19 H14 V16.5 C14,14.17 10.33,13 8,13 Z M8,11 A4,4 0 0,0 12,7 A4,4 0 0,0 8,3 A4,4 0 0,0 4,7 A4,4 0 0,0 8,11 Z M16,11 A3,3 0 0,0 19,8 A3,3 0 0,0 16,5 A3,3 0 0,0 13,8 A3,3 0 0,0 16,11 Z
+    </Geometry>
+
+    <!-- Chevron Down Icon -->
+    <Geometry x:Key="IconChevronDown">
+        M7.41,8.58 L12,13.17 L16.59,8.58 L18,10 L12,16 L6,10 L7.41,8.58 Z
+    </Geometry>
+
+    <!-- Success Check Circle Icon -->
+    <Geometry x:Key="IconCheckCircle">
+        M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 Z M10,17 L5,12 L6.41,10.59 L10,14.17 L17.59,6.58 L19,8 L10,17 Z
+    </Geometry>
+
+    <!-- Alert / Warning / Error Circle Icon -->
+    <Geometry x:Key="IconAlertCircle">
+        M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 Z M13,7 H11 V13 H13 V7 Z M13,15 H11 V17 H13 V15 Z
     </Geometry>
 
 </ResourceDictionary>

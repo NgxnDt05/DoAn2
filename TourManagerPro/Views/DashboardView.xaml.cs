@@ -1,46 +1,284 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using TourManagerPro.Models;
+using TourManagerPro.Services;
 
 namespace TourManagerPro.Views
 {
     public partial class DashboardView : UserControl
     {
+        private readonly DatabaseService _dbService = DatabaseService.Instance;
+        private bool _isInitialized = false;
+
         public DashboardView()
         {
             InitializeComponent();
-            LoadMockData();
+            RegisterEvents();
+            LoadDashboardData();
+            _isInitialized = true;
         }
 
-        private void LoadMockData()
+        private void RegisterEvents()
         {
-            // Danh sách Tour Bạc Liêu sắp khởi hành
-            var tourList = new List<TourModel>
-            {
-                new("BL-001", "Tour Nhà Công Tử Bạc Liêu - Cánh Đồng Điện Gió - Quán Âm Phật Đài", 
-                    "Tour Văn hóa", 750000m, DateTime.Now.AddDays(2), 35, "Đang nhận khách", "Điểm đến tiêu biểu"),
-                new("BL-002", "Hành Hương Tâm Linh: Nhà Thờ Tắc Sậy (Cha Diệp) - Chùa Ghôsitaram", 
-                    "Tour Tâm linh", 650000m, DateTime.Now.AddDays(3), 45, "Sẵn sàng", "Hành hương Nam Bộ"),
-                new("BL-003", "Sinh Thái: Vườn Chim Bạc Liêu - Rừng Ngập Mặn Nhà Mát", 
-                    "Tour Sinh thái", 1250000m, DateTime.Now.AddDays(5), 25, "Đang nhận khách", "Trải nghiệm thiên nhiên"),
-                new("BL-004", "Di Sản Đờn Ca Tài Tử: Khu Lưu Niệm Cao Văn Lầu - Tháp Cổ Vĩnh Hưng", 
-                    "Tour Văn hóa", 850000m, DateTime.Now.AddDays(7), 30, "Đã đủ chỗ", "Di sản UNESCO"),
-                new("BL-005", "Liên Tuyến Nghỉ Dưỡng: Bạc Liêu - Cà Mau Đất Mũi (2N1Đ)", 
-                    "Tour Liên tỉnh", 2850000m, DateTime.Now.AddDays(10), 20, "Sẵn sàng", "Nghỉ dưỡng cao cấp")
-            };
-            dgvTourSapKhoiHanh.ItemsSource = tourList;
+            cardKpiTour.MouseLeftButtonUp += (s, e) => OpenKpiDetail(KpiDetailWindow.KpiType.Tour);
+            cardKpiKhach.MouseLeftButtonUp += (s, e) => OpenKpiDetail(KpiDetailWindow.KpiType.Khach);
+            cardKpiDoanhThu.MouseLeftButtonUp += (s, e) => OpenKpiDetail(KpiDetailWindow.KpiType.DoanhThu);
+            cardKpiHDV.MouseLeftButtonUp += (s, e) => OpenKpiDetail(KpiDetailWindow.KpiType.HDV);
 
-            // Bảng Điều phối Dịch vụ liên kết tại Bạc Liêu
-            var serviceList = new List<ServiceCoordinationModel>
+            IsVisibleChanged += (s, e) =>
             {
-                new("Khách sạn", "Khách Sạn Bạc Liêu 4★", "BL-005", "20 phòng", "Đã xác nhận", "#10B981"),
-                new("Nhà hàng", "Ẩm Thực Giồng Nhãn", "BL-001", "35 suất", "Đã xác nhận", "#10B981"),
-                new("Xe du lịch", "Xe Universe 45 Chỗ BLU", "BL-002", "01 xe", "Sẵn sàng", "#0EA5E9"),
-                new("Vé thắng cảnh", "Khu Điện Gió Bạc Liêu", "BL-001", "35 vé", "Đã thanh toán", "#10B981"),
-                new("Hướng dẫn viên", "HDV Trần Quốc Toàn", "BL-001", "Trưởng đoàn", "Đang trực", "#8B5CF6")
+                if (_isInitialized && e.NewValue is bool visible && visible)
+                {
+                    LoadDashboardData();
+                }
             };
-            dgvDieuPhoiDichVu.ItemsSource = serviceList;
         }
+
+        private void OpenKpiDetail(KpiDetailWindow.KpiType type)
+        {
+            var win = new KpiDetailWindow(type);
+            var parent = Window.GetWindow(this);
+            if (parent != null)
+            {
+                win.Owner = parent;
+            }
+            win.ShowDialog();
+        }
+
+        private void LoadDashboardData()
+        {
+            // 1. Nạp dữ liệu thực tế từ SQL Server
+            var dbTours = _dbService.GetAllTours();
+            var allBookings = _dbService.GetAllDangKyTour();
+            var activeBookings = allBookings
+                .Where(d => !string.Equals(d.TrangThaiDisplay, "Đã hủy", StringComparison.OrdinalIgnoreCase))
+                .ToList();
+            var baoCao = _dbService.GetBaoCaoDoanhThuVaLoiNhuan(null, null, includeCancelled: false);
+            var hdvs = _dbService.GetAllHuongDanVien();
+            var phanCongs = _dbService.GetAllPhanCongHdv();
+            var datPhongs = _dbService.GetAllDatPhongKs();
+            var datBans = _dbService.GetAllDatBanNh();
+
+            // 2. Cập nhật 4 Thẻ KPI (100% số liệu thật)
+            int openTours = dbTours.Count(t => t.TrangThai == "Sẵn sàng nhận khách" || t.TrangThai == "Đang nhận khách");
+            int fullTours = dbTours.Count(t => t.TrangThai == "Đã đủ chỗ");
+            lblKpiTourCount.Text = $"{dbTours.Count} Tour";
+            lblKpiTourHeaderSub.Text = $"{dbTours.Count(t => t.TrangThai != "Đã hủy")} chương trình hoạt động";
+            lblKpiTourSub.Text = $"{openTours} đang mở • {fullTours} đã đủ chỗ";
+
+            int tongKhach = activeBookings.Sum(b => b.SoLuongKhach);
+            int tongChoToiDa = dbTours.Where(t => t.TrangThai != "Đã hủy").Sum(t => t.SoCho);
+            double tyLeLapDay = tongChoToiDa > 0 ? Math.Min(100d, (double)tongKhach / tongChoToiDa * 100d) : 0d;
+            lblKpiKhachCount.Text = $"{tongKhach:#,##0} Khách";
+            lblKpiKhachFillRate.Text = $"{tyLeLapDay:F1}% Công suất lấp đầy";
+            lblKpiKhachSub.Text = $"{activeBookings.Count} đoàn đang hoạt động";
+
+            decimal tongDoanhThu = baoCao.Sum(x => x.DoanhThu);
+            decimal tongDaThu = baoCao.Sum(x => x.DaThu);
+            decimal tongConLai = baoCao.Sum(x => x.ConLai);
+            lblKpiDoanhThu.Text = FormatCurrency(tongDoanhThu);
+            lblKpiDoanhThuDaThu.Text = $"Đã thu: {FormatCurrency(tongDaThu)}";
+            lblKpiDoanhThuSub.Text = $"Còn phải thu: {FormatCurrency(tongConLai)}";
+            lblKpiDoanhThuSub.Foreground = CreateBrush(tongConLai > 0 ? "#D97706" : "#059669");
+
+            int hdvSanSang = hdvs.Count(h => h.TrangThai == "san_sang");
+            int hdvDangDi = hdvs.Count(h => h.TrangThai == "dang_di_tour");
+            lblKpiHdvCount.Text = $"{hdvs.Count} HDV";
+            lblKpiHdvHeaderSub.Text = $"{hdvSanSang} sẵn sàng • {hdvDangDi} đang dẫn";
+            lblKpiHdvSub.Text = $"{phanCongs.Count} lượt phân công thực địa";
+
+            // 3. Khối Cảnh báo điều hành cần rà soát ngay (Nhóm 2)
+            UpdateOperationalAlerts(activeBookings, baoCao, phanCongs, datPhongs, datBans);
+
+            // 4. Bảng trái: Sắp xếp ưu tiên Tour đang mở/sắp khởi hành lên đầu
+            var orderedTours = dbTours
+                .OrderBy(GetTourDisplayPriority)
+                .ThenBy(t => t.NgayKhoiHanh)
+                .ToList();
+            dgvTourSapKhoiHanh.ItemsSource = null;
+            dgvTourSapKhoiHanh.ItemsSource = orderedTours;
+
+            // 5. Bảng phải: Tổng hợp Điều phối dịch vụ thật (HDV, Phương tiện theo phiếu ĐK, KS, NH)
+            var serviceList = new List<ServiceCoordinationModel>();
+
+            foreach (var pc in phanCongs)
+            {
+                serviceList.Add(new ServiceCoordinationModel
+                {
+                    MaPhieu = pc.MaPhanCong,
+                    LoaiDichVu = "Hướng dẫn viên",
+                    TenDoiTac = pc.TenHDV,
+                    TourLienKet = pc.TenDoan,
+                    QuyMo = pc.VaiTroDisplay,
+                    NgayThucHien = pc.NgayBatDau,
+                    TrangThai = "Đã phân công"
+                });
+            }
+
+            foreach (var dk in activeBookings)
+            {
+                serviceList.Add(new ServiceCoordinationModel
+                {
+                    MaPhieu = dk.MaDK,
+                    LoaiDichVu = "Phương tiện",
+                    TenDoiTac = dk.LoaiPhuongTien,
+                    TourLienKet = dk.TenDoan,
+                    QuyMo = $"{dk.SoLuongKhach} khách • {dk.ChiPhiPhuongTienFormatted}",
+                    NgayThucHien = dk.NgayKhoiHanh,
+                    TrangThai = "Theo phiếu ĐK"
+                });
+            }
+
+            foreach (var dp in datPhongs)
+            {
+                serviceList.Add(new ServiceCoordinationModel
+                {
+                    MaPhieu = dp.MaDatPhong,
+                    LoaiDichVu = "Khách sạn",
+                    TenDoiTac = dp.TenKS,
+                    TourLienKet = dp.TenDoan,
+                    QuyMo = $"{dp.SoLuongPhong} phòng × {dp.SoDem} đêm",
+                    NgayThucHien = dp.NgayNhan,
+                    TrangThai = dp.TrangThaiDisplay
+                });
+            }
+
+            foreach (var db in datBans)
+            {
+                serviceList.Add(new ServiceCoordinationModel
+                {
+                    MaPhieu = db.MaDatBan,
+                    LoaiDichVu = "Nhà hàng",
+                    TenDoiTac = db.TenNH,
+                    TourLienKet = db.TenDoan,
+                    QuyMo = $"{db.SoSuatAn} suất ({db.BuaAn})",
+                    NgayThucHien = db.NgayAn,
+                    TrangThai = db.TrangThaiDisplay
+                });
+            }
+
+            dgvDieuPhoiDichVu.ItemsSource = null;
+            dgvDieuPhoiDichVu.ItemsSource = serviceList
+                .OrderByDescending(x => x.NgayThucHien)
+                .Take(15)
+                .ToList();
+        }
+
+        private void UpdateOperationalAlerts(
+            List<DangKyTourModel> activeBookings,
+            List<BaoCaoLoiNhuanModel> baoCao,
+            List<PhanCongHdvModel> phanCongs,
+            List<DatPhongKsModel> datPhongs,
+            List<DatBanNhModel> datBans)
+        {
+            lblAlertUpdatedAt.Text = $"Cập nhật lúc {DateTime.Now:HH:mm:ss} • {activeBookings.Count} đoàn hoạt động";
+
+            // Alert 1: Rà soát dịch vụ còn thiếu cho các đoàn đang hoạt động (HDV, Khách sạn, Nhà hàng)
+            var dkHasHdv = new HashSet<string>(phanCongs.Select(x => x.MaDK), StringComparer.OrdinalIgnoreCase);
+            var dkHasKs = new HashSet<string>(datPhongs.Where(x => x.TrangThaiDisplay != "Đã hủy").Select(x => x.MaDK), StringComparer.OrdinalIgnoreCase);
+            var dkHasNh = new HashSet<string>(datBans.Where(x => x.TrangThaiDisplay != "Đã hủy").Select(x => x.MaDK), StringComparer.OrdinalIgnoreCase);
+
+            int thieuHdv = activeBookings.Count(b => !dkHasHdv.Contains(b.MaDK));
+            int thieuKs = activeBookings.Count(b => !dkHasKs.Contains(b.MaDK));
+            int thieuNh = activeBookings.Count(b => !dkHasNh.Contains(b.MaDK));
+
+            var missingParts = new List<string>();
+            if (thieuHdv > 0) missingParts.Add($"{thieuHdv} đoàn chưa có HDV");
+            if (thieuKs > 0) missingParts.Add($"{thieuKs} chưa đặt KS");
+            if (thieuNh > 0) missingParts.Add($"{thieuNh} chưa đặt NH");
+
+            if (missingParts.Count > 0)
+            {
+                StyleAlertCard(pnlAlertDichVu, icoAlertDichVu, lblAlertDichVuTitle, lblAlertDichVuDesc, isWarning: true, isDanger: false);
+                lblAlertDichVuDesc.Text = string.Join(" • ", missingParts);
+            }
+            else
+            {
+                StyleAlertCard(pnlAlertDichVu, icoAlertDichVu, lblAlertDichVuTitle, lblAlertDichVuDesc, isWarning: false, isDanger: false);
+                lblAlertDichVuDesc.Text = "Toàn bộ các đoàn đang hoạt động đã được bố trí đầy đủ 3 nhóm dịch vụ (HDV, Khách sạn, Nhà hàng).";
+            }
+
+            // Alert 2: Công nợ chưa quyết toán
+            var noList = baoCao.Where(x => x.ConLai > 0).ToList();
+            if (noList.Count > 0)
+            {
+                decimal tongNo = noList.Sum(x => x.ConLai);
+                StyleAlertCard(pnlAlertCongNo, icoAlertCongNo, lblAlertCongNoTitle, lblAlertCongNoDesc, isWarning: true, isDanger: false);
+                lblAlertCongNoDesc.Text = $"{noList.Count} đoàn chưa thanh toán đủ • Tổng công nợ: {FormatCurrency(tongNo)}";
+            }
+            else
+            {
+                StyleAlertCard(pnlAlertCongNo, icoAlertCongNo, lblAlertCongNoTitle, lblAlertCongNoDesc, isWarning: false, isDanger: false);
+                lblAlertCongNoDesc.Text = "Tất cả các đoàn đang hoạt động đã quyết toán đủ 100%.";
+            }
+
+            // Alert 3: Cảnh báo đoàn bị lỗ vốn
+            var loList = baoCao.Where(x => x.LoiNhuanGop < 0).ToList();
+            if (loList.Count > 0)
+            {
+                decimal tongLo = loList.Sum(x => x.LoiNhuanGop);
+                string maLo = string.Join(", ", loList.Take(3).Select(x => x.MaDK));
+                StyleAlertCard(pnlAlertLoVon, icoAlertLoVon, lblAlertLoVonTitle, lblAlertLoVonDesc, isWarning: false, isDanger: true);
+                lblAlertLoVonDesc.Text = $"{loList.Count} đoàn đang lỗ ({maLo}) • Mức lỗ: {FormatCurrency(tongLo)}";
+            }
+            else
+            {
+                decimal tongLn = baoCao.Sum(x => x.LoiNhuanGop);
+                StyleAlertCard(pnlAlertLoVon, icoAlertLoVon, lblAlertLoVonTitle, lblAlertLoVonDesc, isWarning: false, isDanger: false);
+                lblAlertLoVonDesc.Text = $"Không có đoàn lỗ vốn • Tổng lợi nhuận gộp: {FormatCurrency(tongLn)}";
+            }
+        }
+
+        private void StyleAlertCard(Border card, System.Windows.Shapes.Path icon, TextBlock title, TextBlock desc, bool isWarning, bool isDanger)
+        {
+            if (isDanger)
+            {
+                card.Background = CreateBrush("#FEF2F2");
+                card.BorderBrush = CreateBrush("#FCA5A5");
+                icon.Fill = CreateBrush("#DC2626");
+                icon.Data = (Geometry)FindResource("IconAlertCircle");
+                title.Foreground = CreateBrush("#991B1B");
+                desc.Foreground = CreateBrush("#7F1D1D");
+            }
+            else if (isWarning)
+            {
+                card.Background = CreateBrush("#FFFBEB");
+                card.BorderBrush = CreateBrush("#FCD34D");
+                icon.Fill = CreateBrush("#D97706");
+                icon.Data = (Geometry)FindResource("IconAlertCircle");
+                title.Foreground = CreateBrush("#92400E");
+                desc.Foreground = CreateBrush("#78350F");
+            }
+            else
+            {
+                card.Background = CreateBrush("#ECFDF5");
+                card.BorderBrush = CreateBrush("#A7F3D0");
+                icon.Fill = CreateBrush("#059669");
+                icon.Data = (Geometry)FindResource("IconCheckCircle");
+                title.Foreground = CreateBrush("#065F46");
+                desc.Foreground = CreateBrush("#047857");
+            }
+        }
+
+        private static int GetTourDisplayPriority(TourModel t) => t.TrangThai switch
+        {
+            "Đang nhận khách" => 1,
+            "Sẵn sàng nhận khách" => 2,
+            "Đã đủ chỗ" => 3,
+            "Đã ngưng nhận khách" => 4,
+            "Đã hoàn thành" => 5,
+            _ => 6
+        };
+
+        private static string FormatCurrency(decimal amount)
+            => amount.ToString("#,##0", CultureInfo.InvariantCulture) + " đ";
+
+        private static SolidColorBrush CreateBrush(string hex)
+            => new((Color)ColorConverter.ConvertFromString(hex));
     }
 }
