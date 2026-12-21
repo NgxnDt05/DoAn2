@@ -21,4 +21,10 @@
     <Resource Include="Assets\app_logo.ico" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Content Include="Assets\Places\**\*.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
 </Project>

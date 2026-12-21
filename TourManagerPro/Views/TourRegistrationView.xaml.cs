@@ -510,6 +510,14 @@ namespace TourManagerPro.Views
 
             if (!ValidateFormInputs(out decimal donGia, out int soCho, isUpdate: true)) return;
 
+            if (soCho < _selectedTour.SoChoDaDangKy)
+            {
+                TriggerShakeAnimation();
+                ShowToast($"Không thể giảm số chỗ ({soCho}) thấp hơn số khách đã đăng ký ({_selectedTour.SoChoDaDangKy} khách)!", isError: true);
+                txtSoCho.Focus();
+                return;
+            }
+
             DateTime ngayBatDauMoi = dpNgayKhoiHanh.SelectedDate!.Value.Date;
             DateTime ngayKetThucMoi = dpNgayKetThuc.SelectedDate!.Value.Date;
             string chosenStatus = cboTrangThai.SelectedItem?.ToString() ?? _selectedTour.TrangThai;

@@ -13,6 +13,14 @@ namespace TourManagerPro.Models
         public DateTime NgayKetThuc { get; set; }
         public int SoCho { get; set; }
         public int SoChoDaDangKy { get; set; }
+        public int SoNgay { get; set; } = 2;
+        public int SoDem { get; set; } = 1;
+        public int SoKhachTieuChuan { get; set; }
+        public string MaHDVMacDinh { get; set; } = string.Empty;
+        public decimal ThuLaoHdvNgay { get; set; } = 700_000m;
+        public string LoaiPhuongTienMacDinh { get; set; } = "Xe du lịch (29 - 35 chỗ)";
+        public decimal ChiPhiXeNgay { get; set; } = 3_500_000m;
+        public decimal TyLeLoiNhuan { get; set; } = 25m;
         public string TrangThai { get; set; } = string.Empty;
 
         private string _ghiChu = "không có";
@@ -28,6 +36,9 @@ namespace TourManagerPro.Models
         public string NgayKetThucFormatted => NgayKetThuc.ToString("dd/MM/yyyy");
         public string TienDoChoDisplay => $"{SoChoDaDangKy}/{SoCho}";
         public double TyLeLapDay => SoCho > 0 ? Math.Min(100d, (double)SoChoDaDangKy / SoCho * 100d) : 0d;
+        public int SoKhachTieuChuanEffective => SoKhachTieuChuan > 0 ? SoKhachTieuChuan : Math.Max(1, (int)Math.Ceiling(SoCho * 0.7));
+        public string ThoiLuongDisplay => $"{Math.Max(1, SoNgay)} ngày {Math.Max(0, SoDem)} đêm";
+        public string DisplayCombo => $"{MaTour} — {TenTour} ({DonGiaFormatted})";
 
         // Màu sắc Badge trạng thái theo chuẩn yêu cầu giao diện
         public string TrangThaiBgColor

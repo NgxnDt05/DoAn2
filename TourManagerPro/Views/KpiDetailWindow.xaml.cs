@@ -76,7 +76,7 @@ namespace TourManagerPro.Views
         {
             _baoCaoAll = _dbService.GetBaoCaoDoanhThuVaLoiNhuan(null, null, includeCancelled: false);
             _bookingsAll = _dbService.GetAllDangKyTour();
-            _toursAll = _dbService.GetAllTours(syncStatuses: false);
+            _toursAll = _dbService.GetAllTours(syncStatuses: true);
             _hdvsAll = _dbService.GetAllHuongDanVien();
             _phanCongAll = _dbService.GetAllPhanCongHdv();
             _hotelsAll = _dbService.GetAllKhachSan();
@@ -84,15 +84,55 @@ namespace TourManagerPro.Views
             _attractionsAll = _dbService.GetAllDiaDiemThamQuan();
         }
 
+        private HashSet<string> GetCancelledTourCodes()
+            => new HashSet<string>(
+                _toursAll.Where(t => string.Equals(t.TrangThai, "Đã hủy", StringComparison.OrdinalIgnoreCase)).Select(t => t.MaTour),
+                StringComparer.OrdinalIgnoreCase);
+
+        private HashSet<string> GetActiveBookingCodes()
+        {
+            var cancelledTours = GetCancelledTourCodes();
+            return new HashSet<string>(
+                _bookingsAll
+                    .Where(d => !string.Equals(d.TrangThaiDisplay, "Đã hủy", StringComparison.OrdinalIgnoreCase)
+                             && !cancelledTours.Contains(d.MaTour))
+                    .Select(d => d.MaDK),
+                StringComparer.OrdinalIgnoreCase);
+        }
+
+        private (int Ready, int Leading, int OnLeave) ComputeHdvStatusBreakdown(HashSet<string> activeBookingCodes)
+        {
+            DateTime today = DateTime.Today;
+            var leadingTodayIds = new HashSet<string>(
+                _phanCongAll
+                    .Where(p => activeBookingCodes.Contains(p.MaDK) && p.NgayBatDau.Date <= today && today <= p.NgayKetThuc.Date)
+                    .Select(p => p.MaHDV),
+                StringComparer.OrdinalIgnoreCase);
+
+            int leading = 0, onLeave = 0, ready = 0;
+            foreach (var h in _hdvsAll)
+            {
+                if (leadingTodayIds.Contains(h.MaHDV) || string.Equals(h.TrangThai, "dang_di_tour", StringComparison.OrdinalIgnoreCase))
+                    leading++;
+                else if (string.Equals(h.TrangThai, "nghi_phep", StringComparison.OrdinalIgnoreCase))
+                    onLeave++;
+                else
+                    ready++;
+            }
+            return (ready, leading, onLeave);
+        }
+
         private void InitYearSelector()
         {
             var years = new HashSet<int> { DateTime.Today.Year };
             foreach (var b in _baoCaoAll) years.Add(b.NgayKhoiHanh.Year);
             foreach (var d in _bookingsAll) years.Add(d.NgayKhoiHanh.Year);
+            foreach (var t in _toursAll) years.Add(t.NgayKhoiHanh.Year);
             foreach (var p in _phanCongAll) years.Add(p.NgayBatDau.Year);
 
-            var items = years.OrderByDescending(y => y).Select(y => $"Năm {y}").ToList();
-            items.Add("Tất cả các năm");
+            // Mặc định chọn "Tất cả các năm" để 4 bảng phân tích khớp 100% với 4 thẻ KPI trên Tổng quan điều hành
+            var items = new List<string> { "Tất cả các năm" };
+            items.AddRange(years.OrderByDescending(y => y).Select(y => $"Năm {y}"));
 
             cboNamThongKe.ItemsSource = items;
             cboNamThongKe.SelectedIndex = 0;
@@ -185,6 +225,7 @@ namespace TourManagerPro.Views
             var byMonth = Enumerable.Range(1, 12).Select(m =>
             {
                 var rows = list.Where(x => x.NgayKhoiHanh.Month == m).ToList();
+                var yrs = rows.Select(r => r.NgayKhoiHanh.Year).Distinct().OrderBy(y => y).ToList();
                 return new
                 {
                     Month = m,
@@ -194,7 +235,8 @@ namespace TourManagerPro.Views
                     Paid = rows.Sum(r => r.DaThu),
                     Debt = rows.Sum(r => r.ConLai),
                     Groups = rows.Count,
-                    Guests = rows.Sum(r => r.SoLuongKhach)
+                    Guests = rows.Sum(r => r.SoLuongKhach),
+                    YearTag = yrs.Count > 0 ? string.Join(",", yrs) : ""
                 };
             }).ToList();
 
@@ -232,17 +274,17 @@ namespace TourManagerPro.Views
                 double val = (double)m.Rev;
                 double share = totalRev > 0 ? (double)(m.Rev / totalRev * 100m) : 0;
                 double diffAvg = avgVal > 0 ? ((val - avgVal) / avgVal) * 100.0 : 0;
-                string suffix = year.HasValue ? $"/{year.Value}" : "";
+                string suffix = year.HasValue ? $"/{year.Value}" : (!string.IsNullOrEmpty(m.YearTag) ? $"/{m.YearTag}" : "");
                 return new MonthlyPointInfo
                 {
                     Month = m.Month,
                     Value = val,
                     ShortLabel = val > 0 ? FormatShortMoney(val) : "",
-                    TooltipText = $"Tháng {m.Month}{suffix}\n• Doanh thu: {FormatCurrency(m.Rev)} ({share:F1}% năm)\n• Chi phí vận hành: {FormatCurrency(m.Cost)}\n• Lợi nhuận gộp: {FormatCurrency(m.Profit)}\n• Quy mô: {m.Groups} đoàn ({m.Guests} khách)\n• Công nợ còn lại: {FormatCurrency(m.Debt)}",
+                    TooltipText = $"Tháng {m.Month}{suffix}\n• Doanh thu: {FormatCurrency(m.Rev)} ({share:F1}% tổng)\n• Chi phí vận hành: {FormatCurrency(m.Cost)}\n• Lợi nhuận gộp: {FormatCurrency(m.Profit)}\n• Quy mô: {m.Groups} đoàn ({m.Guests} khách)\n• Công nợ còn lại: {FormatCurrency(m.Debt)}",
                     DetailText = m.Rev > 0
                         ? $"Doanh thu: {FormatCurrency(m.Rev)} ({share:F1}% tổng)  •  Chi phí: {FormatCurrency(m.Cost)}  •  Lợi nhuận: {FormatCurrency(m.Profit)}  •  {m.Groups} đoàn / {m.Guests} khách"
                         : "Không có đoàn khởi hành phát sinh doanh thu trong tháng này.",
-                    CompareText = avgVal > 0 && val > 0 ? $"{(diffAvg >= 0 ? "+" : "")}{diffAvg:F0}% so với TB năm" : "0% so với TB năm",
+                    CompareText = avgVal > 0 && val > 0 ? $"{(diffAvg >= 0 ? "+" : "")}{diffAvg:F0}% so với TB" : "0% so với TB",
                     IsAboveAverage = val >= avgVal && val > 0
                 };
             }).ToArray();
@@ -256,18 +298,22 @@ namespace TourManagerPro.Views
 
             // Setup DataGrid
             dgvDetailData.Columns.Clear();
-            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Mã ĐK", Binding = new System.Windows.Data.Binding("MaDK"), Width = 95 });
-            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Tên Đoàn / Đại Diện", Binding = new System.Windows.Data.Binding("TenDoan"), Width = 210 });
-            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Chương Trình Tour", Binding = new System.Windows.Data.Binding("TenTour"), Width = 240 });
-            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Khởi Hành", Binding = new System.Windows.Data.Binding("NgayKhoiHanhFormatted"), Width = 100 });
-            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Khách", Binding = new System.Windows.Data.Binding("SoLuongKhach"), Width = 65 });
-            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Doanh Thu", Binding = new System.Windows.Data.Binding("DoanhThuFormatted"), Width = 130 });
-            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Tổng Chi Phí", Binding = new System.Windows.Data.Binding("TongChiPhiFormatted"), Width = 130 });
-            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Lợi Nhuận Gộp", Binding = new System.Windows.Data.Binding("LoiNhuanGopFormatted"), Width = 135 });
+            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Mã ĐK", Binding = new System.Windows.Data.Binding("MaDK"), Width = 92 });
+            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Tên Đoàn / Đại Diện", Binding = new System.Windows.Data.Binding("TenDoan"), Width = 195 });
+            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Chương Trình Tour", Binding = new System.Windows.Data.Binding("TenTour"), Width = 220 });
+            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Trạng Thái Tour", Binding = new System.Windows.Data.Binding("TrangThaiTour"), Width = 135 });
+            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Khởi Hành", Binding = new System.Windows.Data.Binding("NgayKhoiHanhFormatted"), Width = 95 });
+            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Khách", Binding = new System.Windows.Data.Binding("SoLuongKhach"), Width = 60 });
+            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Doanh Thu", Binding = new System.Windows.Data.Binding("DoanhThuFormatted"), Width = 125 });
+            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Đã Thu", Binding = new System.Windows.Data.Binding("DaThuFormatted"), Width = 115 });
+            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Còn Nợ", Binding = new System.Windows.Data.Binding("ConLaiFormatted"), Width = 115 });
+            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Tổng Chi Phí", Binding = new System.Windows.Data.Binding("TongChiPhiFormatted"), Width = 125 });
+            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Lợi Nhuận Gộp", Binding = new System.Windows.Data.Binding("LoiNhuanGopFormatted"), Width = 125 });
+            dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Tỷ Suất", Binding = new System.Windows.Data.Binding("TySuatFormatted"), Width = 75 });
 
             dgvDetailData.ItemsSource = list;
-            txtTableTitle.Text = "CHI TIẾT DOANH SỐ, CHI PHÍ VÀ LỢI NHUẬN TỪNG ĐOÀN DU LỊCH";
-            txtTableRecordCount.Text = $"Hiển thị: {list.Count} đoàn du lịch ({yearLabel})";
+            txtTableTitle.Text = "CHI TIẾT DOANH SỐ, CÔNG NỢ, CHI PHÍ VÀ LỢI NHUẬN TỪNG ĐOÀN DU LỊCH";
+            txtTableRecordCount.Text = $"Hiển thị: {list.Count} đoàn du lịch hoạt động ({yearLabel})";
         }
 
         // =========================================================================
@@ -277,8 +323,11 @@ namespace TourManagerPro.Views
         {
             int? year = GetSelectedYear();
             string yearLabel = GetSelectedYearLabel();
+            var cancelledTours = GetCancelledTourCodes();
             var activeBookings = _bookingsAll
-                .Where(d => d.TrangThaiDisplay != "Đã hủy" && (!year.HasValue || d.NgayKhoiHanh.Year == year.Value))
+                .Where(d => !string.Equals(d.TrangThaiDisplay, "Đã hủy", StringComparison.OrdinalIgnoreCase)
+                         && !cancelledTours.Contains(d.MaTour)
+                         && (!year.HasValue || d.NgayKhoiHanh.Year == year.Value))
                 .ToList();
 
             ApplyThemeColors("#059669", "#DCFCE7", "IconBooking");
@@ -286,7 +335,11 @@ namespace TourManagerPro.Views
             txtHeaderSubTitle.Text = $"Biến động lượng khách đặt tour theo tháng ({yearLabel}) và công suất lấp đầy chỗ thực tế";
 
             int totalGuests = activeBookings.Sum(x => x.SoLuongKhach);
-            int totalCapacity = _toursAll.Where(t => t.TrangThai != "Đã hủy").Sum(t => t.SoCho);
+            var toursInScope = _toursAll
+                .Where(t => !cancelledTours.Contains(t.MaTour)
+                         && (!year.HasValue || t.NgayKhoiHanh.Year == year.Value || activeBookings.Any(b => b.MaTour == t.MaTour)))
+                .ToList();
+            int totalCapacity = toursInScope.Sum(t => t.SoCho);
             double fillRate = totalCapacity > 0 ? Math.Min(100d, (double)totalGuests / totalCapacity * 100d) : 0d;
             int groupGuests = activeBookings
                 .Where(b => !string.IsNullOrWhiteSpace(b.TenDoan) && !string.Equals(b.TenDoan.Trim(), b.TenKhach.Trim(), StringComparison.OrdinalIgnoreCase))
@@ -296,13 +349,15 @@ namespace TourManagerPro.Views
             var byMonth = Enumerable.Range(1, 12).Select(m =>
             {
                 var rows = activeBookings.Where(x => x.NgayKhoiHanh.Month == m).ToList();
+                var yrs = rows.Select(r => r.NgayKhoiHanh.Year).Distinct().OrderBy(y => y).ToList();
                 return new
                 {
                     Month = m,
                     Guests = rows.Sum(r => r.SoLuongKhach),
                     Groups = rows.Count,
                     Rev = rows.Sum(r => r.TongTien),
-                    Vehicles = string.Join(", ", rows.Select(r => r.LoaiPhuongTien).Distinct().Take(2))
+                    Vehicles = string.Join(", ", rows.Select(r => r.LoaiPhuongTien).Distinct().Take(2)),
+                    YearTag = yrs.Count > 0 ? string.Join(",", yrs) : ""
                 };
             }).ToList();
 
@@ -338,19 +393,19 @@ namespace TourManagerPro.Views
                 double val = m.Guests;
                 double share = totalGuests > 0 ? (double)m.Guests / totalGuests * 100.0 : 0;
                 double diffAvg = avg12 > 0 ? ((val - avg12) / avg12) * 100.0 : 0;
-                string suffix = year.HasValue ? $"/{year.Value}" : "";
+                string suffix = year.HasValue ? $"/{year.Value}" : (!string.IsNullOrEmpty(m.YearTag) ? $"/{m.YearTag}" : "");
                 return new MonthlyPointInfo
                 {
                     Month = m.Month,
                     Value = val,
                     ShortLabel = val > 0 ? $"{m.Guests} kh" : "",
-                    TooltipText = $"Tháng {m.Month}{suffix}\n• Lượng khách: {m.Guests:#,##0} khách ({share:F1}% năm)\n• Số phiếu đăng ký: {m.Groups} đoàn\n• Doanh số: {FormatCurrency(m.Rev)}" +
+                    TooltipText = $"Tháng {m.Month}{suffix}\n• Lượng khách: {m.Guests:#,##0} khách ({share:F1}% tổng)\n• Số phiếu đăng ký: {m.Groups} đoàn\n• Doanh số: {FormatCurrency(m.Rev)}" +
                                   (string.IsNullOrWhiteSpace(m.Vehicles) ? "" : $"\n• Phương tiện: {m.Vehicles}"),
                     DetailText = m.Guests > 0
                         ? $"Lượng khách: {m.Guests:#,##0} khách ({share:F1}% tổng)  •  {m.Groups} đoàn  •  Doanh số: {FormatCurrency(m.Rev)}" +
                           (string.IsNullOrWhiteSpace(m.Vehicles) ? "" : $"  •  Xe: {m.Vehicles}")
                         : "Không có lượt khách khởi hành trong tháng này.",
-                    CompareText = avg12 > 0 && val > 0 ? $"{(diffAvg >= 0 ? "+" : "")}{diffAvg:F0}% so với TB năm" : "0% so với TB năm",
+                    CompareText = avg12 > 0 && val > 0 ? $"{(diffAvg >= 0 ? "+" : "")}{diffAvg:F0}% so với TB" : "0% so với TB",
                     IsAboveAverage = val >= avg12 && val > 0
                 };
             }).ToArray();
@@ -363,6 +418,7 @@ namespace TourManagerPro.Views
             RenderWaveLineChart();
 
             var tableRows = _bookingsAll.Where(d => !year.HasValue || d.NgayKhoiHanh.Year == year.Value).ToList();
+            int cancelledRows = tableRows.Count - activeBookings.Count;
             dgvDetailData.Columns.Clear();
             dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Mã ĐK", Binding = new System.Windows.Data.Binding("MaDK"), Width = 95 });
             dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Tên Đoàn / Đại Diện", Binding = new System.Windows.Data.Binding("TenDoan"), Width = 210 });
@@ -375,7 +431,9 @@ namespace TourManagerPro.Views
 
             dgvDetailData.ItemsSource = tableRows;
             txtTableTitle.Text = "DANH SÁCH CHI TIẾT CÁC PHIẾU TIẾP NHẬN ĐĂNG KÝ TOUR";
-            txtTableRecordCount.Text = $"Hiển thị: {tableRows.Count} phiếu đăng ký tour ({yearLabel})";
+            txtTableRecordCount.Text = cancelledRows > 0
+                ? $"Hiển thị: {tableRows.Count} phiếu ({activeBookings.Count} hoạt động • {cancelledRows} đã hủy) — {yearLabel}"
+                : $"Hiển thị: {tableRows.Count} phiếu đăng ký tour ({yearLabel})";
         }
 
         // =========================================================================
@@ -385,42 +443,60 @@ namespace TourManagerPro.Views
         {
             int? year = GetSelectedYear();
             string yearLabel = GetSelectedYearLabel();
+            var cancelledTours = GetCancelledTourCodes();
             var activeBookings = _bookingsAll
-                .Where(d => d.TrangThaiDisplay != "Đã hủy" && (!year.HasValue || d.NgayKhoiHanh.Year == year.Value))
+                .Where(d => !string.Equals(d.TrangThaiDisplay, "Đã hủy", StringComparison.OrdinalIgnoreCase)
+                         && !cancelledTours.Contains(d.MaTour)
+                         && (!year.HasValue || d.NgayKhoiHanh.Year == year.Value))
+                .ToList();
+            var toursInScope = _toursAll
+                .Where(t => !year.HasValue || t.NgayKhoiHanh.Year == year.Value || activeBookings.Any(b => b.MaTour == t.MaTour))
                 .ToList();
 
             ApplyThemeColors("#D97706", "#FEF3C7", "IconTour");
             txtHeaderTitle.Text = "PHÂN TÍCH CHƯƠNG TRÌNH TOUR & TẦN SUẤT KHỞI HÀNH";
             txtHeaderSubTitle.Text = $"Thống kê thực tế các chương trình Tour Bạc Liêu và số chuyến đoàn khởi hành ({yearLabel})";
 
-            var topTour = _toursAll.OrderByDescending(t => t.SoChoDaDangKy).FirstOrDefault();
-            decimal avgPrice = _toursAll.Count > 0 ? _toursAll.Average(t => t.DonGia) : 0m;
-            int openCount = _toursAll.Count(t => t.TrangThai == "Sẵn sàng nhận khách" || t.TrangThai == "Đang nhận khách");
-            int doneCount = _toursAll.Count(t => t.TrangThai == "Đã hoàn thành");
+            var topTourGroup = activeBookings
+                .GroupBy(b => b.MaTour)
+                .Select(g => new { MaTour = g.Key, Guests = g.Sum(x => x.SoLuongKhach) })
+                .OrderByDescending(g => g.Guests)
+                .FirstOrDefault();
+            var topTour = topTourGroup != null
+                ? toursInScope.FirstOrDefault(t => t.MaTour == topTourGroup.MaTour)
+                : toursInScope.OrderByDescending(t => t.SoChoDaDangKy).FirstOrDefault();
+            int topTourGuests = topTourGroup?.Guests ?? topTour?.SoChoDaDangKy ?? 0;
+
+            decimal avgPrice = toursInScope.Count > 0 ? toursInScope.Average(t => t.DonGia) : 0m;
+            int openCount = toursInScope.Count(t => t.TrangThai == "Sẵn sàng nhận khách" || t.TrangThai == "Đang nhận khách");
+            int fullCount = toursInScope.Count(t => t.TrangThai == "Đã đủ chỗ");
+            int doneCount = toursInScope.Count(t => t.TrangThai == "Đã hoàn thành");
 
             var byMonth = Enumerable.Range(1, 12).Select(m =>
             {
                 var rows = activeBookings.Where(x => x.NgayKhoiHanh.Month == m).ToList();
+                var yrs = rows.Select(r => r.NgayKhoiHanh.Year).Distinct().OrderBy(y => y).ToList();
                 return new
                 {
                     Month = m,
                     Trips = rows.Count,
                     Guests = rows.Sum(r => r.SoLuongKhach),
-                    TourCodes = string.Join(", ", rows.Select(r => r.MaTour).Distinct())
+                    TourCodes = string.Join(", ", rows.Select(r => r.MaTour).Distinct()),
+                    YearTag = yrs.Count > 0 ? string.Join(",", yrs) : ""
                 };
             }).ToList();
 
             var peak = byMonth.OrderByDescending(x => x.Trips).First();
             double avg12 = activeBookings.Count / 12.0;
 
-            lblMini1Title.Text = "TỔNG CHƯƠNG TRÌNH TOUR";
-            lblMini1Value.Text = $"{_toursAll.Count} Tour";
+            lblMini1Title.Text = year.HasValue ? $"CHƯƠNG TRÌNH TOUR ({yearLabel.ToUpperInvariant()})" : "TỔNG CHƯƠNG TRÌNH TOUR";
+            lblMini1Value.Text = $"{toursInScope.Count} Tour";
             lblMini1Value.Foreground = CreateBrush("#D97706");
-            lblMini1Desc.Text = $"{openCount} đang mở • {doneCount} đã hoàn thành";
+            lblMini1Desc.Text = $"{openCount} đang mở • {fullCount} đủ chỗ • {doneCount} hoàn thành";
             lblMini1Desc.Foreground = CreateBrush("#475569");
 
             lblMini2Title.Text = "TOUR ĐƯỢC ĐẶT NHIỀU NHẤT";
-            lblMini2Value.Text = topTour != null ? $"{topTour.MaTour} ({topTour.SoChoDaDangKy} khách)" : "Chưa có";
+            lblMini2Value.Text = topTour != null ? $"{topTour.MaTour} ({topTourGuests} khách)" : "Chưa có";
             lblMini2Desc.Text = topTour?.TenTour ?? "Chưa có lượt đặt";
 
             lblMini3Title.Text = "ĐIỂM THAM QUAN & THẮNG CẢNH";
@@ -430,7 +506,7 @@ namespace TourManagerPro.Views
             lblMini4Title.Text = "ĐƠN GIÁ VÉ BÌNH QUÂN";
             lblMini4Value.Text = FormatCurrency(avgPrice);
             lblMini4Value.Foreground = CreateBrush("#059669");
-            lblMini4Desc.Text = $"Cao nhất: {FormatCurrency(_toursAll.Count > 0 ? _toursAll.Max(t => t.DonGia) : 0)}";
+            lblMini4Desc.Text = $"Cao nhất: {FormatCurrency(toursInScope.Count > 0 ? toursInScope.Max(t => t.DonGia) : 0)}";
             lblMini4Desc.Foreground = CreateBrush("#059669");
 
             txtChartTitle.Text = $"BIỂU ĐỒ ĐƯỜNG SÓNG TẦN SUẤT ĐOÀN KHỞI HÀNH 12 THÁNG ({yearLabel.ToUpperInvariant()})";
@@ -441,7 +517,7 @@ namespace TourManagerPro.Views
             {
                 double val = m.Trips;
                 double diffAvg = avg12 > 0 ? ((val - avg12) / avg12) * 100.0 : 0;
-                string suffix = year.HasValue ? $"/{year.Value}" : "";
+                string suffix = year.HasValue ? $"/{year.Value}" : (!string.IsNullOrEmpty(m.YearTag) ? $"/{m.YearTag}" : "");
                 return new MonthlyPointInfo
                 {
                     Month = m.Month,
@@ -452,7 +528,7 @@ namespace TourManagerPro.Views
                     DetailText = m.Trips > 0
                         ? $"Khởi hành: {m.Trips} chuyến đoàn  •  Tổng khách: {m.Guests} người  •  Mã Tour: {m.TourCodes}"
                         : "Không có chuyến đoàn nào khởi hành trong tháng này.",
-                    CompareText = avg12 > 0 && val > 0 ? $"{(diffAvg >= 0 ? "+" : "")}{diffAvg:F0}% so với TB năm" : "0% so với TB năm",
+                    CompareText = avg12 > 0 && val > 0 ? $"{(diffAvg >= 0 ? "+" : "")}{diffAvg:F0}% so với TB" : "0% so với TB",
                     IsAboveAverage = val >= avg12 && val > 0
                 };
             }).ToArray();
@@ -473,9 +549,9 @@ namespace TourManagerPro.Views
             dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Đã Đặt / Chỗ", Binding = new System.Windows.Data.Binding("TienDoChoDisplay"), Width = 100 });
             dgvDetailData.Columns.Add(new DataGridTextColumn { Header = "Trạng Thái", Binding = new System.Windows.Data.Binding("TrangThai"), Width = 155 });
 
-            dgvDetailData.ItemsSource = _toursAll;
+            dgvDetailData.ItemsSource = toursInScope;
             txtTableTitle.Text = "DANH SÁCH CHI TIẾT CÁC CHƯƠNG TRÌNH TOUR ĐANG QUẢN LÝ";
-            txtTableRecordCount.Text = $"Hiển thị: {_toursAll.Count} chương trình tour";
+            txtTableRecordCount.Text = $"Hiển thị: {toursInScope.Count} chương trình tour ({yearLabel})";
         }
 
         // =========================================================================
@@ -485,26 +561,30 @@ namespace TourManagerPro.Views
         {
             int? year = GetSelectedYear();
             string yearLabel = GetSelectedYearLabel();
-            var list = _phanCongAll.Where(p => !year.HasValue || p.NgayBatDau.Year == year.Value).ToList();
+            var activeBookingCodes = GetActiveBookingCodes();
+            var list = _phanCongAll
+                .Where(p => activeBookingCodes.Contains(p.MaDK) && (!year.HasValue || p.NgayBatDau.Year == year.Value))
+                .ToList();
 
             ApplyThemeColors("#7C3AED", "#F3E8FF", "IconHDV");
             txtHeaderTitle.Text = "PHÂN TÍCH ĐIỀU PHỐI HƯỚNG DẪN VIÊN & ĐỐI TÁC DỊCH VỤ";
             txtHeaderSubTitle.Text = $"Tần suất dẫn đoàn thực địa ({yearLabel}) và quy mô mạng lưới đối tác lưu trú, ẩm thực Bạc Liêu";
 
-            int hdvReady = _hdvsAll.Count(h => h.TrangThai == "san_sang");
-            int hdvBusy = _hdvsAll.Count(h => h.TrangThai == "dang_di_tour");
+            var (hdvReady, hdvLeading, hdvOnLeave) = ComputeHdvStatusBreakdown(activeBookingCodes);
             decimal totalWage = list.Sum(x => x.ThuLaoDuKien);
             int totalRoomTypes = _hotelsAll.Sum(h => h.DanhSachLoaiPhong.Count);
 
             var byMonth = Enumerable.Range(1, 12).Select(m =>
             {
                 var rows = list.Where(x => x.NgayBatDau.Month == m).ToList();
+                var yrs = rows.Select(r => r.NgayBatDau.Year).Distinct().OrderBy(y => y).ToList();
                 return new
                 {
                     Month = m,
                     Shifts = rows.Count,
                     Wage = rows.Sum(r => r.ThuLaoDuKien),
-                    Guides = string.Join(", ", rows.Select(r => r.TenHDV).Distinct())
+                    Guides = string.Join(", ", rows.Select(r => r.TenHDV).Distinct()),
+                    YearTag = yrs.Count > 0 ? string.Join(",", yrs) : ""
                 };
             }).ToList();
 
@@ -514,7 +594,9 @@ namespace TourManagerPro.Views
             lblMini1Title.Text = "ĐỘI NGŨ HƯỚNG DẪN VIÊN";
             lblMini1Value.Text = $"{_hdvsAll.Count} HDV";
             lblMini1Value.Foreground = CreateBrush("#7C3AED");
-            lblMini1Desc.Text = $"{hdvReady} sẵn sàng • {hdvBusy} đang dẫn đoàn";
+            lblMini1Desc.Text = hdvOnLeave > 0
+                ? $"{hdvReady} sẵn sàng • {hdvLeading} đang dẫn • {hdvOnLeave} nghỉ phép"
+                : $"{hdvReady} sẵn sàng • {hdvLeading} đang dẫn đoàn";
             lblMini1Desc.Foreground = CreateBrush("#059669");
 
             lblMini2Title.Text = $"TỔNG CA PHÂN CÔNG ({yearLabel.ToUpperInvariant()})";
@@ -539,7 +621,7 @@ namespace TourManagerPro.Views
             {
                 double val = m.Shifts;
                 double diffAvg = avg12 > 0 ? ((val - avg12) / avg12) * 100.0 : 0;
-                string suffix = year.HasValue ? $"/{year.Value}" : "";
+                string suffix = year.HasValue ? $"/{year.Value}" : (!string.IsNullOrEmpty(m.YearTag) ? $"/{m.YearTag}" : "");
                 return new MonthlyPointInfo
                 {
                     Month = m.Month,
@@ -550,7 +632,7 @@ namespace TourManagerPro.Views
                     DetailText = m.Shifts > 0
                         ? $"Phân công: {m.Shifts} ca  •  Tổng thù lao: {FormatCurrency(m.Wage)}  •  HDV: {m.Guides}"
                         : "Không có lịch phân công hướng dẫn viên trong tháng này.",
-                    CompareText = avg12 > 0 && val > 0 ? $"{(diffAvg >= 0 ? "+" : "")}{diffAvg:F0}% so với TB năm" : "0% so với TB năm",
+                    CompareText = avg12 > 0 && val > 0 ? $"{(diffAvg >= 0 ? "+" : "")}{diffAvg:F0}% so với TB" : "0% so với TB",
                     IsAboveAverage = val >= avg12 && val > 0
                 };
             }).ToArray();
@@ -969,25 +1051,34 @@ namespace TourManagerPro.Views
                     txtTableRecordCount.Text = $"Hiển thị: {listK.Count} phiếu đăng ký tour";
                     break;
                 case KpiType.Tour:
+                    var activeYearTourCodes = new HashSet<string>(
+                        _bookingsAll
+                            .Where(b => !string.Equals(b.TrangThaiDisplay, "Đã hủy", StringComparison.OrdinalIgnoreCase)
+                                     && (!year.HasValue || b.NgayKhoiHanh.Year == year.Value))
+                            .Select(b => b.MaTour),
+                        StringComparer.OrdinalIgnoreCase);
                     var listT = _toursAll
-                        .Where(x => string.IsNullOrEmpty(keyword) ||
-                                    x.MaTour.ToLowerInvariant().Contains(keyword) ||
-                                    x.TenTour.ToLowerInvariant().Contains(keyword) ||
-                                    x.PhanLoai.ToLowerInvariant().Contains(keyword))
+                        .Where(x => (!year.HasValue || x.NgayKhoiHanh.Year == year.Value || activeYearTourCodes.Contains(x.MaTour)) &&
+                                    (string.IsNullOrEmpty(keyword) ||
+                                     x.MaTour.ToLowerInvariant().Contains(keyword) ||
+                                     x.TenTour.ToLowerInvariant().Contains(keyword) ||
+                                     x.PhanLoai.ToLowerInvariant().Contains(keyword)))
                         .ToList();
                     dgvDetailData.ItemsSource = listT;
-                    txtTableRecordCount.Text = $"Hiển thị: {listT.Count} chương trình tour";
+                    txtTableRecordCount.Text = $"Hiển thị: {listT.Count} chương trình tour ({GetSelectedYearLabel()})";
                     break;
                 case KpiType.HDV:
+                    var activeDkCodes = GetActiveBookingCodes();
                     var listH = _phanCongAll
-                        .Where(x => (!year.HasValue || x.NgayBatDau.Year == year.Value) &&
+                        .Where(x => activeDkCodes.Contains(x.MaDK) &&
+                                    (!year.HasValue || x.NgayBatDau.Year == year.Value) &&
                                     (string.IsNullOrEmpty(keyword) ||
                                      x.MaPhanCong.ToLowerInvariant().Contains(keyword) ||
                                      x.TenHDV.ToLowerInvariant().Contains(keyword) ||
                                      x.TenDoan.ToLowerInvariant().Contains(keyword)))
                         .ToList();
                     dgvDetailData.ItemsSource = listH;
-                    txtTableRecordCount.Text = $"Hiển thị: {listH.Count} ca phân công HDV";
+                    txtTableRecordCount.Text = $"Hiển thị: {listH.Count} ca phân công HDV ({GetSelectedYearLabel()})";
                     break;
             }
         }
@@ -1004,11 +1095,11 @@ namespace TourManagerPro.Views
                 var sb = new StringBuilder();
                 if (_currentType == KpiType.DoanhThu)
                 {
-                    sb.AppendLine("Mã ĐK,Tên Đoàn,Chương Trình Tour,Ngày Khởi Hành,Số Khách,Doanh Thu,Tổng Chi Phí,Lợi Nhuận Gộp");
+                    sb.AppendLine("Mã ĐK,Tên Đoàn,Chương Trình Tour,Trạng Thái Tour,Ngày Khởi Hành,Số Khách,Doanh Thu,Đã Thu,Còn Nợ,Tổng Chi Phí,Lợi Nhuận Gộp,Tỷ Suất (%)");
                     if (dgvDetailData.ItemsSource is IEnumerable<BaoCaoLoiNhuanModel> items)
                     {
                         foreach (var it in items)
-                            sb.AppendLine($"\"{it.MaDK}\",\"{it.TenDoan}\",\"{it.TenTour}\",\"{it.NgayKhoiHanh:dd/MM/yyyy}\",{it.SoLuongKhach},{it.DoanhThu},{it.TongChiPhi},{it.LoiNhuanGop}");
+                            sb.AppendLine($"\"{it.MaDK}\",\"{it.TenDoan}\",\"{it.TenTour}\",\"{it.TrangThaiTour}\",\"{it.NgayKhoiHanh:dd/MM/yyyy}\",{it.SoLuongKhach},{it.DoanhThu},{it.DaThu},{it.ConLai},{it.TongChiPhi},{it.LoiNhuanGop},{it.TySuatLoiNhuan:F1}");
                     }
                 }
                 else if (_currentType == KpiType.Khach)

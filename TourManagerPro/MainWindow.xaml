@@ -143,6 +143,13 @@
                                      GroupName="SidebarMenu"
                                      Style="{StaticResource SidebarMenuItemStyle}"/>
 
+                        <!-- Menu 3b: Chi Tiết Tour (Gói dịch vụ, Chiết tính giá & Brochure PDF) -->
+                        <RadioButton x:Name="btnMenuChiTietTour"
+                                     Content="Chi Tiết Tour"
+                                     Tag="{StaticResource IconDocument}"
+                                     GroupName="SidebarMenu"
+                                     Style="{StaticResource SidebarMenuItemStyle}"/>
+
                         <!-- Menu 4: Quản lý & Phân công HDV -->
                         <RadioButton x:Name="btnMenuHDV"
                                      Content="Phân công hướng dẫn viên"

@@ -33,6 +33,18 @@ namespace TourManagerPro.Views
             _isInitialized = true;
         }
 
+        public void SelectTourForNewBooking(string maTour)
+        {
+            RefreshToursDropdown();
+            ResetForm(xoaChon: true, showToast: false);
+            var match = _danhSachTour.FirstOrDefault(t => t.MaTour.Equals(maTour, StringComparison.OrdinalIgnoreCase));
+            if (match != null)
+            {
+                cboTour.SelectedItem = match;
+                ShowToast($"Đã chọn gói Tour [{match.MaTour}] sẵn sàng lập phiếu đăng ký cho khách!", isError: false);
+            }
+        }
+
         private void InitializeDataSources()
         {
             cboLoaiKhach.ItemsSource = new[] { "Khách cá nhân", "Đoàn / Doanh nghiệp" };
@@ -52,6 +64,10 @@ namespace TourManagerPro.Views
 
             dpNgayKhoiHanh.SelectedDate = DateTime.Today.AddDays(3);
             dpNgayKetThuc.SelectedDate = DateTime.Today.AddDays(4);
+            dpNgayKhoiHanh.IsEnabled = false;
+            dpNgayKetThuc.IsEnabled = false;
+            dpNgayKhoiHanh.ToolTip = "Ngày khởi hành cố định theo lịch của Tour trọn gói đã chọn";
+            dpNgayKetThuc.ToolTip = "Ngày kết thúc cố định theo lịch của Tour trọn gói đã chọn";
             txtSoLuongKhach.Text = "2";
         }
 
@@ -74,15 +90,36 @@ namespace TourManagerPro.Views
             btnCapNhat.Click += BtnCapNhat_Click;
             btnXoa.Click += BtnXoa_Click;
             btnLamMoi.Click += (s, e) => ResetForm(xoaChon: true, showToast: true);
+            btnInHoaDon.Click += BtnInHoaDon_Click;
+            btnXemChiTietTour.Click += (s, e) =>
+            {
+                if (cboTour.SelectedItem is TourModel tour && Window.GetWindow(this) is MainWindow mainWin)
+                {
+                    mainWin.OpenTourDetail(tour.MaTour);
+                }
+            };
 
             btnCuonXuongBang.Click += (s, e) => scrollViewerMain.ScrollToBottom();
             btnCuonLenForm.Click += (s, e) => scrollViewerMain.ScrollToTop();
 
-            cboTour.SelectionChanged += (s, e) => TinhToanChiPhi();
+            cboTour.SelectionChanged += (s, e) =>
+            {
+                if (!_isFillingForm && cboTour.SelectedItem is TourModel selectedTour)
+                {
+                    dpNgayKhoiHanh.SelectedDate = selectedTour.NgayKhoiHanh;
+                    dpNgayKetThuc.SelectedDate = selectedTour.NgayKetThuc;
+                    var defaultBus = DangKyTourModel.DanhSachPhuongTien.FirstOrDefault(
+                        p => p.Equals(selectedTour.LoaiPhuongTienMacDinh, StringComparison.OrdinalIgnoreCase))
+                        ?? DangKyTourModel.GoiYPhuongTienTheoSoKhach(selectedTour.SoCho);
+                    cboLoaiPhuongTien.SelectedItem = defaultBus;
+                }
+                TinhToanChiPhi();
+                CapNhatChiPhiPhuongTien();
+            };
             txtSoLuongKhach.TextChanged += (s, e) =>
             {
                 TinhToanChiPhi();
-                CapNhatGoiYPhuongTienTheoSoKhach();
+                CapNhatChiPhiPhuongTien();
             };
             txtTienCoc.TextChanged += (s, e) => TinhToanConLai();
             cboLoaiPhuongTien.SelectionChanged += (s, e) => CapNhatChiPhiPhuongTien();
@@ -177,10 +214,15 @@ namespace TourManagerPro.Views
             if (_isFillingForm) return;
             if (cboTour.SelectedItem is TourModel tour)
             {
-                txtDonGia.Text = tour.DonGia.ToString("#,##0");
+                // Khi cập nhật phiếu cũ mà không đổi Tour -> giữ nguyên đơn giá lịch sử của phiếu
+                bool keepHistoricalPrice = _selectedBooking != null &&
+                    string.Equals(_selectedBooking.MaTour, tour.MaTour, StringComparison.OrdinalIgnoreCase);
+                decimal unitPrice = keepHistoricalPrice ? _selectedBooking!.DonGia : tour.DonGia;
+
+                txtDonGia.Text = unitPrice.ToString("#,##0");
                 if (int.TryParse(txtSoLuongKhach.Text.Trim(), out int sl) && sl > 0)
                 {
-                    decimal tongTien = tour.DonGia * sl;
+                    decimal tongTien = unitPrice * sl;
                     txtTongTien.Text = tongTien.ToString("#,##0");
                     bool isPaidFull = string.Equals(cboTrangThai.SelectedItem?.ToString(), "Đã thanh toán đủ", StringComparison.OrdinalIgnoreCase);
                     decimal cocMacDinh = isPaidFull ? tongTien : Math.Ceiling(tongTien * 0.3m);
@@ -208,33 +250,35 @@ namespace TourManagerPro.Views
             }
         }
 
-        private void CapNhatGoiYPhuongTienTheoSoKhach()
-        {
-            if (_isFillingForm) return;
-            if (int.TryParse(txtSoLuongKhach.Text.Trim(), out int sl) && sl > 0)
-            {
-                string goiY = DangKyTourModel.GoiYPhuongTienTheoSoKhach(sl);
-                if (!string.Equals(cboLoaiPhuongTien.SelectedItem?.ToString(), goiY, StringComparison.Ordinal))
-                {
-                    cboLoaiPhuongTien.SelectedItem = goiY;
-                }
-                else
-                {
-                    CapNhatChiPhiPhuongTien();
-                }
-            }
-        }
-
         private void CapNhatChiPhiPhuongTien()
         {
             if (_isFillingForm) return;
             string? loaiXe = cboLoaiPhuongTien.SelectedItem?.ToString();
+            int sl = int.TryParse(txtSoLuongKhach.Text.Trim(), out int parsed) && parsed > 0 ? parsed : 1;
+
+            if (cboTour.SelectedItem is TourModel tour)
+            {
+                // Hướng A: Phân bổ chi phí xe cố định của gói Tour có sẵn theo tỷ lệ số khách (tránh lỗ ảo cho khách lẻ ghép đoàn)
+                decimal chiPhi;
+                if (string.Equals(loaiXe, tour.LoaiPhuongTienMacDinh, StringComparison.OrdinalIgnoreCase))
+                {
+                    chiPhi = DangKyTourModel.TinhChiPhiPhuongTienPhanBo(tour, sl);
+                }
+                else
+                {
+                    decimal tongXe = DangKyTourModel.GetDonGiaPhuongTienNgay(loaiXe) * Math.Max(1, tour.SoNgay);
+                    chiPhi = Math.Round((tongXe / Math.Max(1, tour.SoKhachTieuChuanEffective)) * sl, 0, MidpointRounding.AwayFromZero);
+                }
+                txtChiPhiPhuongTien.Text = chiPhi.ToString("#,##0");
+                return;
+            }
+
             DateTime start = dpNgayKhoiHanh.SelectedDate ?? DateTime.Today;
             DateTime end = dpNgayKetThuc.SelectedDate ?? start;
             if (end < start) end = start;
 
-            decimal chiPhi = DangKyTourModel.TinhChiPhiPhuongTien(loaiXe, start, end);
-            txtChiPhiPhuongTien.Text = chiPhi.ToString("#,##0");
+            decimal fallback = DangKyTourModel.TinhChiPhiPhuongTien(loaiXe, start, end);
+            txtChiPhiPhuongTien.Text = fallback.ToString("#,##0");
         }
 
         private void HienThiDanhSach()
@@ -333,11 +377,26 @@ namespace TourManagerPro.Views
                 cboLoaiKhach.SelectedIndex = 0;
                 UpdateTenDoanState();
 
-                if (_danhSachTour.Count > 0) cboTour.SelectedIndex = 0;
-                dpNgayKhoiHanh.SelectedDate = DateTime.Today.AddDays(3);
-                dpNgayKetThuc.SelectedDate = DateTime.Today.AddDays(4);
+                if (_danhSachTour.Count > 0)
+                {
+                    // Ưu tiên chọn sẵn Tour đang mở bán để sẵn sàng lập phiếu mới
+                    var openTour = _danhSachTour.FirstOrDefault(t =>
+                        t.TrangThai == "Đang nhận khách" || t.TrangThai == "Sẵn sàng nhận khách")
+                        ?? _danhSachTour[0];
+                    cboTour.SelectedItem = openTour;
+                    dpNgayKhoiHanh.SelectedDate = openTour.NgayKhoiHanh;
+                    dpNgayKetThuc.SelectedDate = openTour.NgayKetThuc;
+                    cboLoaiPhuongTien.SelectedItem = DangKyTourModel.DanhSachPhuongTien.FirstOrDefault(
+                        p => p.Equals(openTour.LoaiPhuongTienMacDinh, StringComparison.OrdinalIgnoreCase))
+                        ?? DangKyTourModel.GoiYPhuongTienTheoSoKhach(openTour.SoCho);
+                }
+                else
+                {
+                    dpNgayKhoiHanh.SelectedDate = DateTime.Today.AddDays(3);
+                    dpNgayKetThuc.SelectedDate = DateTime.Today.AddDays(4);
+                    cboLoaiPhuongTien.SelectedIndex = 0;
+                }
                 txtSoLuongKhach.Text = "4";
-                cboLoaiPhuongTien.SelectedItem = DangKyTourModel.GoiYPhuongTienTheoSoKhach(4);
                 cboPhuongThuc.SelectedIndex = 0;
                 cboTrangThai.SelectedIndex = 0;
                 txtGhiChu.Clear();
@@ -385,25 +444,46 @@ namespace TourManagerPro.Views
                 cboTour.Focus(); return false;
             }
 
+            if (!int.TryParse(txtSoLuongKhach.Text.Trim(), out soKhach) || soKhach <= 0)
+            {
+                TriggerShake();
+                ShowToast("Lỗi: Số lượng khách phải là số nguyên dương!", isError: true);
+                txtSoLuongKhach.Focus(); return false;
+            }
+
             string trangThaiChon = cboTrangThai.SelectedItem?.ToString() ?? "Đã đặt cọc";
             if (!string.Equals(trangThaiChon, "Đã hủy", StringComparison.OrdinalIgnoreCase))
             {
                 string stTour = (selectedTour.TrangThai ?? "").Trim().ToLower();
-                bool tourClosed = stTour == "da_huy" || stTour.Contains("hủy") || stTour.Contains("huy")
-                               || stTour.Contains("hoàn thành") || stTour.Contains("hoan thanh")
-                               || stTour.Contains("ngưng") || stTour.Contains("ngung");
+                bool tourCancelled = stTour == "da_huy" || stTour.Contains("hủy") || stTour.Contains("huy");
+                bool tourClosedOrDone = stTour.Contains("hoàn thành") || stTour.Contains("hoan thanh")
+                                     || stTour.Contains("ngưng") || stTour.Contains("ngung");
 
-                if (!isUpdate && (tourClosed || stTour.Contains("đủ chỗ") || stTour.Contains("du cho")))
+                if (!isUpdate && (tourCancelled || tourClosedOrDone || stTour.Contains("đủ chỗ") || stTour.Contains("du cho")))
                 {
                     TriggerShake();
                     ShowToast($"Tour [{selectedTour.MaTour}] hiện ở trạng thái '{selectedTour.TrangThai}', không thể lập phiếu đăng ký mới!", isError: true);
                     cboTour.Focus(); return false;
                 }
-                if (isUpdate && tourClosed)
+                if (isUpdate)
                 {
-                    TriggerShake();
-                    ShowToast($"Tour [{selectedTour.MaTour}] đang ở trạng thái '{selectedTour.TrangThai}', không thể lưu đăng ký vào Tour này!", isError: true);
-                    cboTour.Focus(); return false;
+                    if (tourCancelled)
+                    {
+                        TriggerShake();
+                        ShowToast($"Tour [{selectedTour.MaTour}] đã bị hủy, không thể lưu phiếu đăng ký hoạt động vào Tour này!", isError: true);
+                        cboTour.Focus(); return false;
+                    }
+                    bool sameTourNoNewSeats = _selectedBooking != null
+                        && _selectedBooking.TrangThaiDisplay != "Đã hủy"
+                        && string.Equals(_selectedBooking.MaTour, selectedTour.MaTour, StringComparison.OrdinalIgnoreCase)
+                        && soKhach <= _selectedBooking.SoLuongKhach;
+
+                    if (tourClosedOrDone && !sameTourNoNewSeats)
+                    {
+                        TriggerShake();
+                        ShowToast($"Tour [{selectedTour.MaTour}] đang ở trạng thái '{selectedTour.TrangThai}', chỉ cho phép cập nhật thanh toán/ghi chú (không thể chuyển Tour hoặc tăng số khách)!", isError: true);
+                        cboTour.Focus(); return false;
+                    }
                 }
             }
 
@@ -428,13 +508,6 @@ namespace TourManagerPro.Views
                 TriggerShake();
                 ShowToast("Lỗi: Email không đúng định dạng (ví dụ: ten@gmail.com hoặc ten@congty.vn)!", isError: true);
                 txtEmail.Focus(); return false;
-            }
-
-            if (!int.TryParse(txtSoLuongKhach.Text.Trim(), out soKhach) || soKhach <= 0)
-            {
-                TriggerShake();
-                ShowToast("Lỗi: Số lượng khách phải là số nguyên dương!", isError: true);
-                txtSoLuongKhach.Focus(); return false;
             }
 
             if (!ValidationHelper.ValidateDateRange(
@@ -463,11 +536,42 @@ namespace TourManagerPro.Views
                 return false;
             }
 
-            if (!decimal.TryParse(rawCoc, out tienCoc) || tienCoc < (tongTien * 0.3m))
+            if (!decimal.TryParse(rawCoc, out tienCoc) || tienCoc < 0)
             {
                 TriggerShake();
-                ShowToast($"Lỗi tiền cọc: Tiền cọc phải tối thiểu 30% tổng tiền (tối thiểu {tongTien * 0.3m:#,##0} đ)!", isError: true);
+                ShowToast("Lỗi tiền cọc: Số tiền đã thu phải là số không âm hợp lệ!", isError: true);
                 txtTienCoc.Focus(); return false;
+            }
+
+            if (tienCoc > tongTien)
+            {
+                TriggerShake();
+                ShowToast($"Lỗi tiền cọc: Số tiền đã thu ({tienCoc:#,##0} đ) không được vượt quá Tổng tiền tour ({tongTien:#,##0} đ)!", isError: true);
+                txtTienCoc.Focus(); return false;
+            }
+
+            if (!string.Equals(trangThaiChon, "Đã hủy", StringComparison.OrdinalIgnoreCase))
+            {
+                if (tienCoc < (tongTien * 0.3m))
+                {
+                    TriggerShake();
+                    ShowToast($"Lỗi tiền cọc: Tiền cọc phải tối thiểu 30% tổng tiền (tối thiểu {tongTien * 0.3m:#,##0} đ)!", isError: true);
+                    txtTienCoc.Focus(); return false;
+                }
+
+                if (string.Equals(trangThaiChon, "Đã thanh toán đủ", StringComparison.OrdinalIgnoreCase) && tienCoc < tongTien)
+                {
+                    TriggerShake();
+                    ShowToast($"Trạng thái 'Đã thanh toán đủ' yêu cầu số tiền đã thu bằng 100% tổng tiền ({tongTien:#,##0} đ)!", isError: true);
+                    txtTienCoc.Focus(); return false;
+                }
+
+                if (string.Equals(trangThaiChon, "Đã đặt cọc", StringComparison.OrdinalIgnoreCase) && tienCoc == tongTien)
+                {
+                    _isFillingForm = true;
+                    cboTrangThai.SelectedItem = "Đã thanh toán đủ";
+                    _isFillingForm = false;
+                }
             }
 
             string rawChiPhiXe = txtChiPhiPhuongTien.Text.Replace(",", "").Replace(".", "").Trim();
@@ -569,10 +673,13 @@ namespace TourManagerPro.Views
                 MaTour = tour.MaTour,
                 TenTour = tour.TenTour,
                 MaKH = maKH,
+                LoaiKhach = loaiKhach,
                 TenKhach = kh.HoTen,
                 TenDoan = tenDoan,
                 SoDienThoai = kh.SoDienThoai,
                 Email = kh.Email,
+                NguoiTao = UserSession.CurrentUser?.HoTen ?? "Nhân viên kinh doanh",
+                NgayTao = DateTime.Now,
                 NgayKhoiHanh = dpNgayKhoiHanh.SelectedDate!.Value,
                 NgayKetThuc = dpNgayKetThuc.SelectedDate!.Value,
                 SoLuongKhach = soKhach,
@@ -590,11 +697,21 @@ namespace TourManagerPro.Views
             if (ok)
             {
                 newBooking.MaKH = savedMaKH;
+                string autoSvcNote = "";
+                if (chkTuDongSinhDichVu.IsChecked == true)
+                {
+                    var (ksCnt, nhCnt, summary) = _dbService.AutoCreatePackageServicesForBooking(newBooking);
+                    if (ksCnt > 0 || nhCnt > 0)
+                    {
+                        autoSvcNote = $" & tự động tạo {summary} theo gói Tour";
+                    }
+                }
+
                 _danhSachDangKy.Insert(0, newBooking);
                 RefreshToursDropdown();
                 HienThiDanhSach();
                 ResetForm(xoaChon: true, showToast: false);
-                ShowToast($"Lập phiếu đặt tour [{newBooking.MaDK}] thành công vào SQL Server!", isError: false);
+                ShowToast($"Lập phiếu đặt tour [{newBooking.MaDK}] thành công{autoSvcNote}!", isError: false);
             }
             else
             {
@@ -615,13 +732,18 @@ namespace TourManagerPro.Views
             if (!ValidateInputs(out decimal tongTien, out decimal tienCoc, out int soKhach, out decimal chiPhiPhuongTien, isUpdate: true)) return;
 
             string oldMaTour = _selectedBooking.MaTour;
+            int oldSoKhach = _selectedBooking.SoLuongKhach;
             var tour = (TourModel)cboTour.SelectedItem;
+            bool tourChanged = !string.Equals(oldMaTour, tour.MaTour, StringComparison.OrdinalIgnoreCase);
+            decimal appliedDonGia = tourChanged ? tour.DonGia : _selectedBooking.DonGia;
+
             var updated = new DangKyTourModel
             {
                 MaDK = _selectedBooking.MaDK,
                 MaTour = tour.MaTour,
                 TenTour = tour.TenTour,
                 MaKH = _selectedBooking.MaKH,
+                LoaiKhach = cboLoaiKhach.SelectedIndex == 1 ? "doan" : "ca_nhan",
                 TenKhach = txtHoTenKhach.Text.Trim(),
                 SoDienThoai = txtSoDienThoai.Text.Trim(),
                 Email = txtEmail.Text.Trim(),
@@ -629,12 +751,12 @@ namespace TourManagerPro.Views
                 NgayKhoiHanh = dpNgayKhoiHanh.SelectedDate!.Value,
                 NgayKetThuc = dpNgayKetThuc.SelectedDate!.Value,
                 SoLuongKhach = soKhach,
-                DonGia = tour.DonGia,
+                DonGia = appliedDonGia,
                 TongTien = tongTien,
                 TienCoc = tienCoc,
                 TrangThai = cboTrangThai.SelectedItem?.ToString() ?? "Đã đặt cọc",
                 PhuongThucThanhToan = cboPhuongThuc.SelectedItem?.ToString() ?? "Tiền mặt",
-                LoaiPhuongTien = cboLoaiPhuongTien.SelectedItem?.ToString() ?? DangKyTourModel.GoiYPhuongTienTheoSoKhach(soKhach),
+                LoaiPhuongTien = cboLoaiPhuongTien.SelectedItem?.ToString() ?? tour.LoaiPhuongTienMacDinh,
                 ChiPhiPhuongTien = chiPhiPhuongTien,
                 GhiChu = string.IsNullOrWhiteSpace(txtGhiChu.Text.Trim()) ? "không có" : txtGhiChu.Text.Trim()
             };
@@ -644,6 +766,7 @@ namespace TourManagerPro.Views
             {
                 _selectedBooking.MaTour = updated.MaTour;
                 _selectedBooking.TenTour = updated.TenTour;
+                _selectedBooking.LoaiKhach = updated.LoaiKhach;
                 _selectedBooking.TenKhach = updated.TenKhach;
                 _selectedBooking.SoDienThoai = updated.SoDienThoai;
                 _selectedBooking.Email = updated.Email;
@@ -660,15 +783,12 @@ namespace TourManagerPro.Views
                 _selectedBooking.ChiPhiPhuongTien = updated.ChiPhiPhuongTien;
                 _selectedBooking.GhiChu = updated.GhiChu;
 
-                _dbService.SyncTourStatus(updated.MaTour);
-                if (!string.Equals(oldMaTour, updated.MaTour, StringComparison.OrdinalIgnoreCase))
-                {
-                    _dbService.SyncTourStatus(oldMaTour);
-                }
-
                 RefreshToursDropdown();
                 HienThiDanhSach();
-                ShowToast($"Cập nhật phiếu đặt [{_selectedBooking.MaDK}] thành công vào SQL Server!", isError: false);
+                string syncNote = updated.TrangThaiDisplay == "Đã hủy"
+                    ? " (đã tự động hủy các phiếu KS & NH liên kết)"
+                    : (tourChanged || oldSoKhach != updated.SoLuongKhach ? " & tự động đồng bộ phiếu KS/NH" : "");
+                ShowToast($"Cập nhật phiếu đặt [{_selectedBooking.MaDK}] thành công{syncNote}!", isError: false);
             }
             else
             {
@@ -710,6 +830,28 @@ namespace TourManagerPro.Views
                 ResetForm(xoaChon: true, showToast: false);
                 ShowToast($"Đã xóa phiếu đặt tour [{deletedCode}] thành công!", isError: false);
             }
+        }
+
+        private void BtnInHoaDon_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedBooking == null)
+            {
+                TriggerShake();
+                ShowToast("Vui lòng click chọn 1 phiếu đăng ký trên bảng bên dưới để in Hóa đơn cho khách!", isError: true);
+                return;
+            }
+
+            var tour = _danhSachTour.FirstOrDefault(t => t.MaTour.Equals(_selectedBooking.MaTour, StringComparison.OrdinalIgnoreCase));
+            var tourHotels = _dbService.GetTourKhachSan(_selectedBooking.MaTour);
+            var tourRestaurants = _dbService.GetTourNhaHang(_selectedBooking.MaTour);
+            var tourPlaces = _dbService.GetLoTrinhTour(_selectedBooking.MaTour);
+
+            var doc = PdfExportHelper.BuildCustomerInvoiceDocument(_selectedBooking, tour, tourHotels, tourRestaurants, tourPlaces);
+            PdfExportHelper.ShowPreview(
+                doc,
+                $"HÓA ĐƠN KHÁCH HÀNG — HD-{_selectedBooking.MaDK} ({_selectedBooking.TenDoan})",
+                $"HoaDon_{_selectedBooking.MaDK}",
+                Window.GetWindow(this));
         }
 
         private void RefreshToursDropdown()

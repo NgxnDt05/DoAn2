@@ -57,9 +57,12 @@ namespace TourManagerPro.Views
             }
 
             _danhSachDangKy.Clear();
-            _danhSachDangKy.AddRange(_dbService.GetAllDangKyTour());
+            _danhSachDangKy.AddRange(_dbService.GetAllDangKyTour()
+                .Where(d => d.TrangThaiDisplay != "Đã hủy")
+                .OrderByDescending(d => d.NgayKhoiHanh >= DateTime.Today)
+                .ThenBy(d => d.NgayKhoiHanh));
             cboDangKyTour.ItemsSource = _danhSachDangKy;
-            cboDangKyTour.DisplayMemberPath = "TenDoan";
+            cboDangKyTour.DisplayMemberPath = "DisplayCombo";
             if (_danhSachDangKy.Count > 0) cboDangKyTour.SelectedIndex = 0;
 
             _danhSachDatPhong.Clear();
@@ -136,7 +139,8 @@ namespace TourManagerPro.Views
                 if (cboDangKyTour.SelectedItem is DangKyTourModel dk)
                 {
                     dpNgayNhan.SelectedDate = dk.NgayKhoiHanh;
-                    dpNgayTra.SelectedDate = dk.NgayKetThuc;
+                    dpNgayTra.SelectedDate = dk.NgayKetThuc.Date > dk.NgayKhoiHanh.Date ? dk.NgayKetThuc : dk.NgayKhoiHanh.AddDays(1);
+                    txtSoPhong.Text = Math.Max(1, (int)Math.Ceiling(dk.SoLuongKhach / 2.0)).ToString();
                 }
             };
 
@@ -205,10 +209,13 @@ namespace TourManagerPro.Views
                 }
 
                 _danhSachDangKy.Clear();
-                _danhSachDangKy.AddRange(_dbService.GetAllDangKyTour());
+                _danhSachDangKy.AddRange(_dbService.GetAllDangKyTour()
+                    .Where(d => d.TrangThaiDisplay != "Đã hủy")
+                    .OrderByDescending(d => d.NgayKhoiHanh >= DateTime.Today)
+                    .ThenBy(d => d.NgayKhoiHanh));
                 cboDangKyTour.ItemsSource = null;
                 cboDangKyTour.ItemsSource = _danhSachDangKy;
-                cboDangKyTour.DisplayMemberPath = "TenDoan";
+                cboDangKyTour.DisplayMemberPath = "DisplayCombo";
                 var matchDk = _danhSachDangKy.FirstOrDefault(x => x.MaDK == selectedMaDK) ?? _danhSachDangKy.FirstOrDefault();
                 if (matchDk != null) cboDangKyTour.SelectedItem = matchDk;
 
@@ -291,15 +298,17 @@ namespace TourManagerPro.Views
                 if (cboDangKyTour.SelectedItem is DangKyTourModel dk)
                 {
                     dpNgayNhan.SelectedDate = dk.NgayKhoiHanh;
-                    dpNgayTra.SelectedDate = dk.NgayKetThuc;
-                    int days = (dk.NgayKetThuc.Date - dk.NgayKhoiHanh.Date).Days;
+                    DateTime tra = dk.NgayKetThuc.Date > dk.NgayKhoiHanh.Date ? dk.NgayKetThuc : dk.NgayKhoiHanh.AddDays(1);
+                    dpNgayTra.SelectedDate = tra;
+                    int days = (tra.Date - dk.NgayKhoiHanh.Date).Days;
                     txtSoDem.Text = Math.Max(1, days).ToString();
+                    txtSoPhong.Text = Math.Max(1, (int)Math.Ceiling(dk.SoLuongKhach / 2.0)).ToString();
                 }
                 else
                 {
                     txtSoDem.Text = "1";
+                    txtSoPhong.Text = "2";
                 }
-                txtSoPhong.Text = "10";
             }
             finally
             {
@@ -420,6 +429,40 @@ namespace TourManagerPro.Views
             ngayNhan = dpNgayNhan.SelectedDate!.Value;
             ngayTra = dpNgayTra.SelectedDate!.Value;
 
+            if (ngayTra.Date <= ngayNhan.Date)
+            {
+                TriggerShake();
+                ShowToast("Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 đêm!", isError: true);
+                dpNgayTra.Focus();
+                return false;
+            }
+
+            int actualNights = (ngayTra.Date - ngayNhan.Date).Days;
+            if (dem != actualNights)
+            {
+                TriggerShake();
+                ShowToast($"Số đêm lưu trú ({dem}) phải khớp với khoảng Ngày nhận → Ngày trả ({actualNights} đêm)!", isError: true);
+                txtSoDem.Text = actualNights.ToString();
+                txtSoDem.Focus();
+                return false;
+            }
+
+            string stChon = cboTrangThai.SelectedItem?.ToString() ?? "Đã xác nhận";
+            if (selectedDk.TrangThaiDisplay == "Đã hủy" && stChon != "Đã hủy")
+            {
+                TriggerShake();
+                ShowToast($"Đoàn [{selectedDk.MaDK}] đã ở trạng thái 'Đã hủy', không thể xác nhận đặt phòng mới!", isError: true);
+                return false;
+            }
+
+            if (!isUpdate && (ngayNhan.Date < selectedDk.NgayKhoiHanh.Date || ngayTra.Date > selectedDk.NgayKetThuc.Date))
+            {
+                TriggerShake();
+                ShowToast($"Ngày lưu trú ({ngayNhan:dd/MM/yyyy} → {ngayTra:dd/MM/yyyy}) phải nằm trong lịch Tour của đoàn ({selectedDk.NgayKhoiHanhFormatted} – {selectedDk.NgayKetThucFormatted})!", isError: true);
+                dpNgayNhan.Focus();
+                return false;
+            }
+
             dk = selectedDk;
             ks = selectedKs;
             string rawGia = txtDonGia.Text.Replace(",", "").Replace(".", "").Trim();
@@ -441,6 +484,13 @@ namespace TourManagerPro.Views
 
         private void BtnThem_Click(object sender, RoutedEventArgs e)
         {
+            if (_selectedDP != null)
+            {
+                ResetForm();
+                ShowToast("Đã chuyển sang chế độ Thêm mới phiếu đặt phòng!", isError: false);
+                return;
+            }
+
             if (!ValidateBookingInputs(out var dk, out var ks, out int phong, out int dem, out var ngayNhan, out var ngayTra, out decimal donGia, isUpdate: false))
                 return;
 

@@ -21,6 +21,7 @@ namespace TourManagerPro.Views
         private readonly DatabaseService _dbService = DatabaseService.Instance;
         private DispatcherTimer? _toastTimer;
         private bool _isInitialized = false;
+        private bool _isFillingForm = false;
 
         public NhaHangView()
         {
@@ -34,7 +35,7 @@ namespace TourManagerPro.Views
 
         private void InitSources()
         {
-            cboBuaAn.ItemsSource = new[] { "Trưa", "Tối", "Sáng", "Tiệc tối giao lưu ẩm thực" };
+            cboBuaAn.ItemsSource = new[] { "Trưa", "Tối", "Sáng", "Tiệc Gala", "Tiệc tối giao lưu ẩm thực" };
             cboBuaAn.SelectedIndex = 0;
 
             cboTrangThai.ItemsSource = new[] { "Đã xác nhận", "Đã hủy" };
@@ -54,9 +55,12 @@ namespace TourManagerPro.Views
             if (_danhSachNhaHang.Count > 0) cboNhaHang.SelectedIndex = 0;
 
             _danhSachDangKy.Clear();
-            _danhSachDangKy.AddRange(_dbService.GetAllDangKyTour());
+            _danhSachDangKy.AddRange(_dbService.GetAllDangKyTour()
+                .Where(d => d.TrangThaiDisplay != "Đã hủy")
+                .OrderByDescending(d => d.NgayKhoiHanh >= DateTime.Today)
+                .ThenBy(d => d.NgayKhoiHanh));
             cboDangKyTour.ItemsSource = _danhSachDangKy;
-            cboDangKyTour.DisplayMemberPath = "TenDoan";
+            cboDangKyTour.DisplayMemberPath = "DisplayCombo";
             if (_danhSachDangKy.Count > 0) cboDangKyTour.SelectedIndex = 0;
 
             _danhSachDatBan.Clear();
@@ -72,11 +76,12 @@ namespace TourManagerPro.Views
             btnXoa.Click += BtnXoa_Click;
             btnLamMoi.Click += (s, e) => ResetForm();
 
-            cboNhaHang.SelectionChanged += (s, e) => TinhChiPhi();
-            txtSoSuat.TextChanged += (s, e) => TinhChiPhi();
+            cboNhaHang.SelectionChanged += (s, e) => { if (!_isFillingForm) TinhChiPhi(refreshDonGiaFromRestaurant: true); };
+            txtSoSuat.TextChanged += (s, e) => { if (!_isFillingForm) TinhChiPhi(refreshDonGiaFromRestaurant: false); };
 
             cboDangKyTour.SelectionChanged += (s, e) =>
             {
+                if (_isFillingForm) return;
                 if (cboDangKyTour.SelectedItem is DangKyTourModel dk)
                 {
                     dpNgayAn.SelectedDate = dk.NgayKhoiHanh;
@@ -89,21 +94,30 @@ namespace TourManagerPro.Views
             {
                 if (dgvDatBan.SelectedItem is DatBanNhModel db)
                 {
-                    _selectedDatBan = db;
-                    txtMaDatBan.Text = db.MaDatBan;
-                    txtMaDatBan.IsReadOnly = true;
-                    var dk = _danhSachDangKy.FirstOrDefault(x => x.MaDK == db.MaDK);
-                    if (dk != null) cboDangKyTour.SelectedItem = dk;
-                    var nh = _danhSachNhaHang.FirstOrDefault(x => x.MaNH == db.MaNH);
-                    if (nh != null) cboNhaHang.SelectedItem = nh;
-                    cboBuaAn.SelectedItem = db.BuaAn;
-                    txtSoBan.Text = db.SoLuongBan.ToString();
-                    txtSoSuat.Text = db.SoSuatAn.ToString();
-                    dpNgayAn.SelectedDate = db.NgayAn;
-                    txtDonGia.Text = db.DonGiaSuat.ToString("#,##0");
-                    txtTongChiPhi.Text = db.TongChiPhi.ToString("#,##0");
-                    cboTrangThai.SelectedItem = db.TrangThaiDisplay;
-                    lblModeHint.Text = $"Chế độ: Đang chọn [{db.MaDatBan}] - Thay đổi trạng thái hoặc thông tin rồi bấm Cập nhật";
+                    _isFillingForm = true;
+                    try
+                    {
+                        _selectedDatBan = db;
+                        txtMaDatBan.Text = db.MaDatBan;
+                        txtMaDatBan.IsReadOnly = true;
+                        var dk = _danhSachDangKy.FirstOrDefault(x => x.MaDK == db.MaDK);
+                        if (dk != null) cboDangKyTour.SelectedItem = dk;
+                        var nh = _danhSachNhaHang.FirstOrDefault(x => x.MaNH == db.MaNH);
+                        if (nh != null) cboNhaHang.SelectedItem = nh;
+                        cboBuaAn.SelectedItem = cboBuaAn.Items.Cast<string>().FirstOrDefault(
+                            x => x.Equals(db.BuaAn, StringComparison.OrdinalIgnoreCase)) ?? "Trưa";
+                        txtSoBan.Text = db.SoLuongBan.ToString();
+                        txtSoSuat.Text = db.SoSuatAn.ToString();
+                        dpNgayAn.SelectedDate = db.NgayAn;
+                        txtDonGia.Text = db.DonGiaSuat.ToString("#,##0");
+                        txtTongChiPhi.Text = db.TongChiPhi.ToString("#,##0");
+                        cboTrangThai.SelectedItem = db.TrangThaiDisplay;
+                        lblModeHint.Text = $"Chế độ: Đang chọn [{db.MaDatBan}] - Thay đổi trạng thái hoặc thông tin rồi bấm Cập nhật";
+                    }
+                    finally
+                    {
+                        _isFillingForm = false;
+                    }
                 }
             };
 
@@ -140,10 +154,13 @@ namespace TourManagerPro.Views
             if (matchNh != null) cboNhaHang.SelectedItem = matchNh;
 
             _danhSachDangKy.Clear();
-            _danhSachDangKy.AddRange(_dbService.GetAllDangKyTour());
+            _danhSachDangKy.AddRange(_dbService.GetAllDangKyTour()
+                .Where(d => d.TrangThaiDisplay != "Đã hủy")
+                .OrderByDescending(d => d.NgayKhoiHanh >= DateTime.Today)
+                .ThenBy(d => d.NgayKhoiHanh));
             cboDangKyTour.ItemsSource = null;
             cboDangKyTour.ItemsSource = _danhSachDangKy;
-            cboDangKyTour.DisplayMemberPath = "TenDoan";
+            cboDangKyTour.DisplayMemberPath = "DisplayCombo";
             var matchDk = _danhSachDangKy.FirstOrDefault(x => x.MaDK == selectedMaDK) ?? _danhSachDangKy.FirstOrDefault();
             if (matchDk != null) cboDangKyTour.SelectedItem = matchDk;
 
@@ -158,12 +175,21 @@ namespace TourManagerPro.Views
             }
         }
 
-        private void TinhChiPhi()
+        private void TinhChiPhi(bool refreshDonGiaFromRestaurant = true)
         {
             if (cboNhaHang.SelectedItem is NhaHangModel nh)
             {
-                decimal donGia = nh.GiaSuatAn;
-                txtDonGia.Text = donGia.ToString("#,##0");
+                decimal donGia;
+                if (refreshDonGiaFromRestaurant || string.IsNullOrWhiteSpace(txtDonGia.Text))
+                {
+                    donGia = nh.GiaSuatAn;
+                    txtDonGia.Text = donGia.ToString("#,##0");
+                }
+                else
+                {
+                    string rawGia = txtDonGia.Text.Replace(",", "").Replace(".", "").Trim();
+                    donGia = decimal.TryParse(rawGia, out decimal g) && g >= 0 ? g : nh.GiaSuatAn;
+                }
 
                 if (int.TryParse(txtSoSuat.Text.Trim(), out int soSuat) && soSuat > 0)
                 {
@@ -179,27 +205,35 @@ namespace TourManagerPro.Views
 
         private void ResetForm()
         {
-            _selectedDatBan = null;
-            txtMaDatBan.IsReadOnly = false;
-            txtMaDatBan.Text = SinhMaDatBanTuDong();
-            if (cboDangKyTour.Items.Count > 0) cboDangKyTour.SelectedIndex = 0;
-            if (cboNhaHang.Items.Count > 0) cboNhaHang.SelectedIndex = 0;
-            cboBuaAn.SelectedIndex = 0;
-            cboTrangThai.SelectedIndex = 0;
-            if (cboDangKyTour.SelectedItem is DangKyTourModel dk)
+            _isFillingForm = true;
+            try
             {
-                dpNgayAn.SelectedDate = dk.NgayKhoiHanh;
-                txtSoSuat.Text = dk.SoLuongKhach.ToString();
-                txtSoBan.Text = Math.Max(1, (int)Math.Ceiling(dk.SoLuongKhach / 6.0)).ToString();
+                _selectedDatBan = null;
+                txtMaDatBan.IsReadOnly = false;
+                txtMaDatBan.Text = SinhMaDatBanTuDong();
+                if (cboDangKyTour.Items.Count > 0) cboDangKyTour.SelectedIndex = 0;
+                if (cboNhaHang.Items.Count > 0) cboNhaHang.SelectedIndex = 0;
+                cboBuaAn.SelectedIndex = 0;
+                cboTrangThai.SelectedIndex = 0;
+                if (cboDangKyTour.SelectedItem is DangKyTourModel dk)
+                {
+                    dpNgayAn.SelectedDate = dk.NgayKhoiHanh;
+                    txtSoSuat.Text = dk.SoLuongKhach.ToString();
+                    txtSoBan.Text = Math.Max(1, (int)Math.Ceiling(dk.SoLuongKhach / 6.0)).ToString();
+                }
+                else
+                {
+                    dpNgayAn.SelectedDate = DateTime.Today.AddDays(2);
+                    txtSoBan.Text = "5";
+                    txtSoSuat.Text = "30";
+                }
+                dgvDatBan.SelectedItem = null;
             }
-            else
+            finally
             {
-                dpNgayAn.SelectedDate = DateTime.Today.AddDays(2);
-                txtSoBan.Text = "5";
-                txtSoSuat.Text = "30";
+                _isFillingForm = false;
             }
-            TinhChiPhi();
-            dgvDatBan.SelectedItem = null;
+            TinhChiPhi(refreshDonGiaFromRestaurant: true);
             lblModeHint.Text = "Chi phí ẩm thực được tự động tính = Số suất ăn × Đơn giá suất";
         }
 
@@ -245,10 +279,27 @@ namespace TourManagerPro.Views
                 return false;
             }
 
+            string stChon = cboTrangThai.SelectedItem?.ToString() ?? "Đã xác nhận";
+            if (selectedDk.TrangThaiDisplay == "Đã hủy" && stChon != "Đã hủy")
+            {
+                TriggerShakeAnimation();
+                ShowToast($"Đoàn [{selectedDk.MaDK}] đã ở trạng thái 'Đã hủy', không thể đặt bàn xác nhận cho đoàn này!", isError: true);
+                return false;
+            }
+
             if (!ValidationHelper.ValidateDate(dpNgayAn.SelectedDate, "ngày dùng bữa", isUpdate ? _selectedDatBan?.NgayAn : null, out string dateErr))
             {
                 TriggerShakeAnimation();
                 ShowToast(dateErr, isError: true);
+                dpNgayAn.Focus();
+                return false;
+            }
+
+            DateTime ngayChon = dpNgayAn.SelectedDate!.Value.Date;
+            if (!isUpdate && (ngayChon < selectedDk.NgayKhoiHanh.Date || ngayChon > selectedDk.NgayKetThuc.Date))
+            {
+                TriggerShakeAnimation();
+                ShowToast($"Ngày dùng bữa ({ngayChon:dd/MM/yyyy}) phải nằm trong lịch Tour của đoàn ({selectedDk.NgayKhoiHanhFormatted} – {selectedDk.NgayKetThucFormatted})!", isError: true);
                 dpNgayAn.Focus();
                 return false;
             }
@@ -277,6 +328,13 @@ namespace TourManagerPro.Views
 
         private void BtnThem_Click(object sender, RoutedEventArgs e)
         {
+            if (_selectedDatBan != null)
+            {
+                ResetForm();
+                ShowToast("Đã chuyển sang chế độ Thêm mới phiếu đặt bàn!");
+                return;
+            }
+
             if (!ValidateBookingInputs(out var dk, out var nh, out int soBan, out int soSuat, out var ngayAn, isUpdate: false))
                 return;
 
@@ -287,6 +345,9 @@ namespace TourManagerPro.Views
                 ShowToast($"Mã đặt bàn [{maDB}] đã tồn tại! Hãy bấm 'Cập nhật' để sửa hoặc 'Làm mới' để tạo mã mới.", isError: true);
                 return;
             }
+
+            string rawGia = txtDonGia.Text.Replace(",", "").Replace(".", "").Trim();
+            decimal donGiaSuat = decimal.TryParse(rawGia, out decimal parsedGia) && parsedGia >= 0 ? parsedGia : nh.GiaSuatAn;
 
             var model = new DatBanNhModel
             {
@@ -299,7 +360,7 @@ namespace TourManagerPro.Views
                 SoSuatAn = soSuat,
                 BuaAn = cboBuaAn.SelectedItem?.ToString() ?? "Trưa",
                 NgayAn = ngayAn,
-                DonGiaSuat = nh.GiaSuatAn,
+                DonGiaSuat = donGiaSuat,
                 TrangThai = cboTrangThai.SelectedItem?.ToString() ?? "Đã xác nhận"
             };
 
@@ -329,6 +390,9 @@ namespace TourManagerPro.Views
             if (!ValidateBookingInputs(out var dk, out var nh, out int soBan, out int soSuat, out var ngayAn, isUpdate: true))
                 return;
 
+            string rawGiaUpd = txtDonGia.Text.Replace(",", "").Replace(".", "").Trim();
+            decimal donGiaUpd = decimal.TryParse(rawGiaUpd, out decimal parsedUpd) && parsedUpd >= 0 ? parsedUpd : nh.GiaSuatAn;
+
             var updated = new DatBanNhModel
             {
                 MaDatBan = _selectedDatBan.MaDatBan,
@@ -340,7 +404,7 @@ namespace TourManagerPro.Views
                 SoSuatAn = soSuat,
                 BuaAn = cboBuaAn.SelectedItem?.ToString() ?? "Trưa",
                 NgayAn = ngayAn,
-                DonGiaSuat = nh.GiaSuatAn,
+                DonGiaSuat = donGiaUpd,
                 TrangThai = cboTrangThai.SelectedItem?.ToString() ?? "Đã xác nhận"
             };
 

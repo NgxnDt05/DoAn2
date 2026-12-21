@@ -106,4 +106,14 @@
         M12,2 A10,10 0 1,0 22,12 A10,10 0 0,0 12,2 Z M13,7 H11 V13 H13 V7 Z M13,15 H11 V17 H13 V15 Z
     </Geometry>
 
+    <!-- Document / Tour Detail Package Icon -->
+    <Geometry x:Key="IconDocument">
+        M14,2 H6 C4.89,2 4,2.89 4,4 V20 C4,21.11 4.89,22 6,22 H18 C19.11,22 20,21.11 20,20 V8 L14,2 Z M13,9 V3.5 L18.5,9 H13 Z M8,13 H16 V15 H8 V13 Z M8,17 H14 V19 H8 V17 Z M8,9 H11 V11 H8 V9 Z
+    </Geometry>
+
+    <!-- Print / PDF Export Icon -->
+    <Geometry x:Key="IconPrint">
+        M19,8 H5 C3.34,8 2,9.34 2,11 V17 H6 V21 H18 V17 H22 V11 C22,9.34 20.66,8 19,8 Z M16,19 H8 V14 H16 V19 Z M19,12 C18.45,12 18,11.55 18,11 C18,10.45 18.45,10 19,10 C19.55,10 20,10.45 20,11 C20,11.55 19.55,12 19,12 Z M18,3 H6 V7 H18 V3 Z
+    </Geometry>
+
 </ResourceDictionary>

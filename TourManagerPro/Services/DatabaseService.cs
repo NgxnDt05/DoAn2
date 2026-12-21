@@ -68,8 +68,16 @@ namespace TourManagerPro.Services
                         t.MaTour, 
                         t.TenTour, 
                         ISNULL(t.PhanLoai, N'Tour Văn hóa - Lịch sử') AS PhanLoai, 
+                        ISNULL(t.SoNgay, 2) AS SoNgay,
+                        ISNULL(t.SoDem, 1) AS SoDem,
                         t.GiaCoBan AS DonGia, 
                         t.SoKhachToiDa AS SoCho, 
+                        ISNULL(t.SoKhachTieuChuan, CEILING(t.SoKhachToiDa * 0.7)) AS SoKhachTieuChuan,
+                        ISNULL(t.MaHDVMacDinh, '') AS MaHDVMacDinh,
+                        ISNULL(t.ThuLaoHdvNgay, 700000) AS ThuLaoHdvNgay,
+                        ISNULL(t.LoaiPhuongTienMacDinh, N'Xe du lịch (29 - 35 chỗ)') AS LoaiPhuongTienMacDinh,
+                        ISNULL(t.ChiPhiXeNgay, 3500000) AS ChiPhiXeNgay,
+                        ISNULL(t.TyLeLoiNhuan, 25) AS TyLeLoiNhuan,
                         ISNULL(t.TrangThai, N'Sẵn sàng nhận khách') AS TrangThai, 
                         ISNULL(t.MoTa, N'') AS GhiChu,
                         ISNULL(l.NgayKhoiHanh, DATEADD(DAY, 3, CAST(GETDATE() AS DATE))) AS NgayKhoiHanh,
@@ -117,7 +125,18 @@ namespace TourManagerPro.Services
                             }
                         }
 
-                        list.Add(new TourModel(maTour, tenTour, phanLoai, donGia, ngayKhoiHanh, soCho, displayStatus, ghiChu, ngayKetThuc, soChoDaDangKy));
+                        var model = new TourModel(maTour, tenTour, phanLoai, donGia, ngayKhoiHanh, soCho, displayStatus, ghiChu, ngayKetThuc, soChoDaDangKy)
+                        {
+                            SoNgay = reader["SoNgay"] != DBNull.Value ? Convert.ToInt32(reader["SoNgay"]) : Math.Max(1, (ngayKetThuc.Date - ngayKhoiHanh.Date).Days + 1),
+                            SoDem = reader["SoDem"] != DBNull.Value ? Convert.ToInt32(reader["SoDem"]) : Math.Max(0, (ngayKetThuc.Date - ngayKhoiHanh.Date).Days),
+                            SoKhachTieuChuan = reader["SoKhachTieuChuan"] != DBNull.Value ? Convert.ToInt32(reader["SoKhachTieuChuan"]) : Math.Max(1, (int)Math.Ceiling(soCho * 0.7)),
+                            MaHDVMacDinh = reader["MaHDVMacDinh"]?.ToString() ?? "",
+                            ThuLaoHdvNgay = reader["ThuLaoHdvNgay"] != DBNull.Value ? Convert.ToDecimal(reader["ThuLaoHdvNgay"]) : 700_000m,
+                            LoaiPhuongTienMacDinh = reader["LoaiPhuongTienMacDinh"]?.ToString() ?? "Xe du lịch (29 - 35 chỗ)",
+                            ChiPhiXeNgay = reader["ChiPhiXeNgay"] != DBNull.Value ? Convert.ToDecimal(reader["ChiPhiXeNgay"]) : 3_500_000m,
+                            TyLeLoiNhuan = reader["TyLeLoiNhuan"] != DBNull.Value ? Convert.ToDecimal(reader["TyLeLoiNhuan"]) : 25m
+                        };
+                        list.Add(model);
                     }
                 }
 
@@ -216,9 +235,19 @@ namespace TourManagerPro.Services
                 using var tran = conn.BeginTransaction();
                 try
                 {
+                    int soKhachTieuChuan = tour.SoKhachTieuChuan > 0
+                        ? tour.SoKhachTieuChuan
+                        : Math.Max(1, (int)Math.Ceiling(tour.SoCho * 0.7));
+                    string loaiPt = string.IsNullOrWhiteSpace(tour.LoaiPhuongTienMacDinh)
+                        ? DangKyTourModel.GoiYPhuongTienTheoSoKhach(tour.SoCho)
+                        : tour.LoaiPhuongTienMacDinh;
+                    decimal chiPhiXeNgay = tour.ChiPhiXeNgay > 0
+                        ? tour.ChiPhiXeNgay
+                        : DangKyTourModel.GetDonGiaPhuongTienNgay(loaiPt);
+
                     string sqlTour = @"
-                        INSERT INTO TOUR (MaTour, TenTour, PhanLoai, SoNgay, SoDem, GiaCoBan, SoKhachToiDa, PhuongTien, MoTa, TrangThai)
-                        VALUES (@MaTour, @TenTour, @PhanLoai, @SoNgay, @SoDem, @GiaCoBan, @SoKhachToiDa, @PhuongTien, @MoTa, @TrangThai)";
+                        INSERT INTO TOUR (MaTour, TenTour, PhanLoai, SoNgay, SoDem, GiaCoBan, SoKhachToiDa, SoKhachTieuChuan, MaHDVMacDinh, ThuLaoHdvNgay, LoaiPhuongTienMacDinh, ChiPhiXeNgay, TyLeLoiNhuan, PhuongTien, MoTa, TrangThai)
+                        VALUES (@MaTour, @TenTour, @PhanLoai, @SoNgay, @SoDem, @GiaCoBan, @SoKhachToiDa, @SoKhachTieuChuan, @MaHDVMacDinh, @ThuLaoHdvNgay, @LoaiPhuongTienMacDinh, @ChiPhiXeNgay, @TyLeLoiNhuan, @PhuongTien, @MoTa, @TrangThai)";
 
                     using (var cmd = new SqlCommand(sqlTour, conn, tran))
                     {
@@ -229,7 +258,13 @@ namespace TourManagerPro.Services
                         cmd.Parameters.AddWithValue("@SoDem", soDem);
                         cmd.Parameters.AddWithValue("@GiaCoBan", tour.DonGia);
                         cmd.Parameters.AddWithValue("@SoKhachToiDa", tour.SoCho);
-                        cmd.Parameters.AddWithValue("@PhuongTien", "Xe du lịch chất lượng cao");
+                        cmd.Parameters.AddWithValue("@SoKhachTieuChuan", soKhachTieuChuan);
+                        cmd.Parameters.AddWithValue("@MaHDVMacDinh", string.IsNullOrWhiteSpace(tour.MaHDVMacDinh) ? DBNull.Value : tour.MaHDVMacDinh);
+                        cmd.Parameters.AddWithValue("@ThuLaoHdvNgay", tour.ThuLaoHdvNgay > 0 ? tour.ThuLaoHdvNgay : 700_000m);
+                        cmd.Parameters.AddWithValue("@LoaiPhuongTienMacDinh", loaiPt);
+                        cmd.Parameters.AddWithValue("@ChiPhiXeNgay", chiPhiXeNgay);
+                        cmd.Parameters.AddWithValue("@TyLeLoiNhuan", tour.TyLeLoiNhuan >= 0 ? tour.TyLeLoiNhuan : 25m);
+                        cmd.Parameters.AddWithValue("@PhuongTien", loaiPt);
                         cmd.Parameters.AddWithValue("@MoTa", tour.GhiChu);
                         cmd.Parameters.AddWithValue("@TrangThai", tour.TrangThai);
                         cmd.ExecuteNonQuery();
@@ -285,6 +320,30 @@ namespace TourManagerPro.Services
                 using var tran = conn.BeginTransaction();
                 try
                 {
+                    int daDat = 0;
+                    using (var cntCmd = new SqlCommand(@"
+                        SELECT ISNULL(SUM(SoLuongKhach), 0)
+                        FROM DANGKY_TOUR
+                        WHERE MaTour = @MaTour AND ISNULL(TrangThai, N'') NOT IN (N'Đã hủy', N'da_huy')", conn, tran))
+                    {
+                        cntCmd.Parameters.AddWithValue("@MaTour", tour.MaTour);
+                        daDat = Convert.ToInt32(cntCmd.ExecuteScalar());
+                    }
+
+                    if (tour.SoCho < daDat)
+                    {
+                        tran.Rollback();
+                        return (false, $"Không thể giảm sức chứa xuống {tour.SoCho} chỗ vì Tour [{tour.MaTour}] đã có {daDat} khách đăng ký!");
+                    }
+
+                    string stLower = (tour.TrangThai ?? "").Trim().ToLower();
+                    bool cancellingTour = stLower == "da_huy" || stLower.Contains("hủy") || stLower.Contains("huy");
+                    if (cancellingTour && daDat > 0)
+                    {
+                        tran.Rollback();
+                        return (false, $"Tour [{tour.MaTour}] đang có {daDat} khách đăng ký hoạt động. Vui lòng hủy hoặc chuyển các phiếu đăng ký sang Tour khác trước khi hủy Tour!");
+                    }
+
                     string sqlTour = @"
                         UPDATE TOUR 
                         SET TenTour = @TenTour,
@@ -293,6 +352,10 @@ namespace TourManagerPro.Services
                             SoDem = @SoDem,
                             GiaCoBan = @GiaCoBan,
                             SoKhachToiDa = @SoKhachToiDa,
+                            SoKhachTieuChuan = CASE
+                                WHEN SoKhachTieuChuan IS NULL OR SoKhachTieuChuan > @SoKhachToiDa THEN CAST(CEILING(@SoKhachToiDa * 0.7) AS INT)
+                                ELSE SoKhachTieuChuan
+                            END,
                             MoTa = @MoTa,
                             TrangThai = @TrangThai
                         WHERE MaTour = @MaTour;
@@ -302,7 +365,7 @@ namespace TourManagerPro.Services
                             UPDATE LICH_KHOI_HANH
                             SET NgayKhoiHanh = @NgayKhoiHanh,
                                 NgayKetThuc = @NgayKetThuc,
-                                SoChoToiDa = CASE WHEN SoChoDaDat > @SoKhachToiDa THEN SoChoDaDat ELSE @SoKhachToiDa END,
+                                SoChoToiDa = @SoKhachToiDa,
                                 GiaTour = @GiaCoBan
                             WHERE MaTour = @MaTour;
                         END
@@ -378,6 +441,8 @@ namespace TourManagerPro.Services
                 {
                     string[] deleteSql =
                     {
+                        "DELETE FROM TOUR_KHACHSAN WHERE MaTour = @MaTour",
+                        "DELETE FROM TOUR_NHAHANG WHERE MaTour = @MaTour",
                         "DELETE FROM TOUR_DIADIEM WHERE MaTour = @MaTour",
                         "DELETE FROM LICH_KHOI_HANH WHERE MaTour = @MaTour"
                     };
@@ -510,6 +575,96 @@ namespace TourManagerPro.Services
             return $"KH{next:D3}";
         }
 
+        private static (bool Allowed, string Message) ValidateBookingPaymentRules(DangKyTourModel dk)
+        {
+            if (dk.TongTien < 0 || dk.TienCoc < 0)
+                return (false, "Tổng tiền và tiền cọc không được là số âm!");
+
+            if (dk.TienCoc > dk.TongTien)
+                return (false, $"Tiền cọc / đã thu ({dk.TienCoc:#,##0} đ) không được vượt quá Tổng giá trị tour ({dk.TongTien:#,##0} đ)!");
+
+            if (dk.TrangThaiDisplay != "Đã hủy")
+            {
+                if (dk.TienCoc < dk.TongTien * 0.3m)
+                    return (false, $"Tiền cọc phải đạt tối thiểu 30% tổng tiền ({dk.TongTien * 0.3m:#,##0} đ)!");
+
+                if (dk.TrangThaiDisplay == "Đã thanh toán đủ" && dk.TienCoc < dk.TongTien)
+                    return (false, $"Trạng thái 'Đã thanh toán đủ' yêu cầu số tiền đã thu bằng 100% tổng tiền ({dk.TongTien:#,##0} đ)!");
+            }
+
+            return (true, "OK");
+        }
+
+        private static string? ResolveActiveMaLichForTour(SqlConnection conn, SqlTransaction tran, string maTour)
+        {
+            using var cmd = new SqlCommand(
+                "SELECT TOP 1 MaLich FROM LICH_KHOI_HANH WHERE MaTour = @MaTour ORDER BY NgayKhoiHanh DESC", conn, tran);
+            cmd.Parameters.AddWithValue("@MaTour", maTour);
+            object? res = cmd.ExecuteScalar();
+            return res == null || res == DBNull.Value ? null : res.ToString();
+        }
+
+        private static decimal ComputeTourTicketCostPerGuest(SqlConnection conn, SqlTransaction tran, string maTour)
+        {
+            using var cmd = new SqlCommand(@"
+                SELECT ISNULL(SUM(dd.GiaVe), 0)
+                FROM TOUR_DIADIEM td
+                JOIN DIADIEM_THAMQUAN dd ON td.MaDiaDiem = dd.MaDiaDiem
+                WHERE td.MaTour = @MaTour", conn, tran);
+            cmd.Parameters.AddWithValue("@MaTour", maTour);
+            object? res = cmd.ExecuteScalar();
+            return res == null || res == DBNull.Value ? 0m : Convert.ToDecimal(res);
+        }
+
+        private static void InsertPaymentReceiptIfPositive(SqlConnection conn, SqlTransaction tran, string maDK, decimal amount, string hinhThuc, string noiDung)
+        {
+            if (amount <= 0) return;
+            string prefix = $"PT{DateTime.Now:yyyy}-";
+            var used = new HashSet<int>();
+            using (var q = new SqlCommand("SELECT MaPhieu FROM PHIEU_THU WHERE MaPhieu LIKE @Prefix", conn, tran))
+            {
+                q.Parameters.AddWithValue("@Prefix", prefix + "%");
+                using var r = q.ExecuteReader();
+                while (r.Read())
+                {
+                    string raw = r[0]?.ToString() ?? "";
+                    int dash = raw.LastIndexOf('-');
+                    if (dash >= 0 && int.TryParse(raw.Substring(dash + 1), out int n)) used.Add(n);
+                }
+            }
+            int next = 1;
+            while (used.Contains(next)) next++;
+            string maPhieu = $"{prefix}{next:D3}";
+
+            using var ins = new SqlCommand(@"
+                INSERT INTO PHIEU_THU (MaPhieu, MaDK, NgayThu, SoTien, HinhThuc, NoiDung, NguoiThu)
+                VALUES (@MaPhieu, @MaDK, GETDATE(), @SoTien, @HinhThuc, @NoiDung, @NguoiThu)", conn, tran);
+            ins.Parameters.AddWithValue("@MaPhieu", maPhieu);
+            ins.Parameters.AddWithValue("@MaDK", maDK);
+            ins.Parameters.AddWithValue("@SoTien", amount);
+            ins.Parameters.AddWithValue("@HinhThuc", string.IsNullOrWhiteSpace(hinhThuc) ? "Chuyển khoản" : hinhThuc);
+            ins.Parameters.AddWithValue("@NoiDung", noiDung);
+            ins.Parameters.AddWithValue("@NguoiThu", (object?)UserSession.CurrentUser?.TenDangNhap ?? DBNull.Value);
+            ins.ExecuteNonQuery();
+        }
+
+        private static (bool Allowed, string Message) ValidateActiveBookingForService(SqlConnection conn, string maDK, bool allowIfCancellingService = false)
+        {
+            using var cmd = new SqlCommand("SELECT ISNULL(TrangThai, N'') FROM DANGKY_TOUR WHERE MaDK = @MaDK", conn);
+            cmd.Parameters.AddWithValue("@MaDK", maDK);
+            object? res = cmd.ExecuteScalar();
+            if (res == null || res == DBNull.Value)
+                return (false, $"Không tìm thấy phiếu đăng ký Tour [{maDK}] trong CSDL!");
+
+            string status = res.ToString() ?? "";
+            bool isCancelled = status.Equals("Đã hủy", StringComparison.OrdinalIgnoreCase)
+                            || status.Equals("da_huy", StringComparison.OrdinalIgnoreCase);
+            if (isCancelled && !allowIfCancellingService)
+                return (false, $"Phiếu đăng ký [{maDK}] đã ở trạng thái 'Đã hủy', không thể đặt thêm hoặc xác nhận dịch vụ cho đoàn này!");
+
+            return (true, "OK");
+        }
+
         private static (bool Allowed, string Message) ValidateTourCapacityForBooking(
             SqlConnection conn,
             SqlTransaction tran,
@@ -531,20 +686,51 @@ namespace TourManagerPro.Services
             }
 
             string st = trangThaiTour.Trim().ToLower();
-            bool isUnavailable = st == "da_huy" || st.Contains("hủy") || st.Contains("huy")
-                              || st.Contains("hoàn thành") || st.Contains("hoan thanh")
-                              || st.Contains("ngưng") || st.Contains("ngung");
+            bool isCancelledTour = st == "da_huy" || st.Contains("hủy") || st.Contains("huy");
+            bool isClosedOrDone = st.Contains("hoàn thành") || st.Contains("hoan thanh")
+                               || st.Contains("ngưng") || st.Contains("ngung");
 
             if (excludeMaDK == null)
             {
-                if (isUnavailable || st.Contains("đủ chỗ") || st.Contains("du cho"))
+                if (isCancelledTour || isClosedOrDone || st.Contains("đủ chỗ") || st.Contains("du cho"))
                 {
                     return (false, $"Tour [{maTour}] hiện ở trạng thái '{trangThaiTour}', không thể tiếp nhận thêm đăng ký mới!");
                 }
             }
-            else if (isUnavailable)
+            else
             {
-                return (false, $"Tour [{maTour}] đang ở trạng thái '{trangThaiTour}', không thể chuyển/cập nhật khách vào Tour này!");
+                if (isCancelledTour)
+                {
+                    return (false, $"Tour [{maTour}] đã bị hủy, không thể lưu đăng ký hoạt động vào Tour này!");
+                }
+
+                // Kiểm tra bản ghi hiện tại: cho phép quyết toán thanh toán/cập nhật ghi chú trên Tour đã ngưng/hoàn thành
+                // nếu KHÔNG đổi Tour, KHÔNG khôi phục từ Đã hủy và KHÔNG tăng thêm số khách!
+                string oldMaTour = "";
+                int oldSoKhach = 0;
+                string oldStatus = "";
+                using (var oldCmd = new SqlCommand("SELECT MaTour, SoLuongKhach, ISNULL(TrangThai, N'') AS TrangThai FROM DANGKY_TOUR WHERE MaDK = @MaDK", conn, tran))
+                {
+                    oldCmd.Parameters.AddWithValue("@MaDK", excludeMaDK);
+                    using var rOld = oldCmd.ExecuteReader();
+                    if (rOld.Read())
+                    {
+                        oldMaTour = rOld["MaTour"]?.ToString() ?? "";
+                        oldSoKhach = Convert.ToInt32(rOld["SoLuongKhach"]);
+                        oldStatus = rOld["TrangThai"]?.ToString() ?? "";
+                    }
+                }
+
+                bool wasCancelled = oldStatus.Equals("Đã hủy", StringComparison.OrdinalIgnoreCase)
+                                 || oldStatus.Equals("da_huy", StringComparison.OrdinalIgnoreCase);
+                bool isSameTourAndNoNewSeats = !wasCancelled
+                    && string.Equals(oldMaTour, maTour, StringComparison.OrdinalIgnoreCase)
+                    && soLuongKhachMoi <= oldSoKhach;
+
+                if (isClosedOrDone && !isSameTourAndNoNewSeats)
+                {
+                    return (false, $"Tour [{maTour}] đang ở trạng thái '{trangThaiTour}', không thể thêm khách mới hoặc chuyển đoàn sang Tour này (chỉ cho phép cập nhật thanh toán/ghi chú cho phiếu hiện hữu)!");
+                }
             }
 
             int daDat;
@@ -576,6 +762,9 @@ namespace TourManagerPro.Services
         public (bool Success, string Message, string MaKH) AddDangKyTourWithCustomer(KhachHangModel kh, DangKyTourModel dk)
         {
             if (!TestConnection()) return (false, "Không thể kết nối SQL Server", kh.MaKH);
+            var (payOk, payMsg) = ValidateBookingPaymentRules(dk);
+            if (!payOk) return (false, payMsg, kh.MaKH);
+
             try
             {
                 using var conn = new SqlConnection(ConnectionString);
@@ -605,6 +794,9 @@ namespace TourManagerPro.Services
                         maKH = GenerateNextMaKH(conn, tran);
                     }
 
+                    string? maLich = ResolveActiveMaLichForTour(conn, tran, dk.MaTour);
+                    decimal ticketSnapshot = ComputeTourTicketCostPerGuest(conn, tran, dk.MaTour) * dk.SoLuongKhach;
+
                     string sqlKh = @"
                         SET QUOTED_IDENTIFIER ON;
                         INSERT INTO KHACHHANG (MaKH, LoaiKhach, HoTen, SoDienThoai, Email, DiaChi, TenDoan, SoLuongNguoi)
@@ -624,12 +816,13 @@ namespace TourManagerPro.Services
 
                     string sqlDk = @"
                         SET QUOTED_IDENTIFIER ON;
-                        INSERT INTO DANGKY_TOUR (MaDK, MaTour, MaKH, TenDoan, NgayKhoiHanh, NgayKetThuc, SoLuongKhach, DonGia, TongTien, TienCoc, TrangThai, PhuongThucThanhToan, LoaiPhuongTien, ChiPhiPhuongTien, NguoiTao, GhiChu)
-                        VALUES (@MaDK, @MaTour, @MaKH, @TenDoan, @NgayKhoiHanh, @NgayKetThuc, @SoLuongKhach, @DonGia, @TongTien, @TienCoc, @TrangThai, @PhuongThucThanhToan, @LoaiPhuongTien, @ChiPhiPhuongTien, @NguoiTao, @GhiChu)";
+                        INSERT INTO DANGKY_TOUR (MaDK, MaTour, MaLich, MaKH, TenDoan, NgayKhoiHanh, NgayKetThuc, SoLuongKhach, DonGia, TongTien, TienCoc, TrangThai, PhuongThucThanhToan, LoaiPhuongTien, ChiPhiPhuongTien, ChiPhiVeThamQuanSnapshot, NguoiTao, GhiChu)
+                        VALUES (@MaDK, @MaTour, @MaLich, @MaKH, @TenDoan, @NgayKhoiHanh, @NgayKetThuc, @SoLuongKhach, @DonGia, @TongTien, @TienCoc, @TrangThai, @PhuongThucThanhToan, @LoaiPhuongTien, @ChiPhiPhuongTien, @ChiPhiVeSnapshot, @NguoiTao, @GhiChu)";
                     using (var cmdDk = new SqlCommand(sqlDk, conn, tran))
                     {
                         cmdDk.Parameters.AddWithValue("@MaDK", dk.MaDK);
                         cmdDk.Parameters.AddWithValue("@MaTour", dk.MaTour);
+                        cmdDk.Parameters.AddWithValue("@MaLich", (object?)maLich ?? DBNull.Value);
                         cmdDk.Parameters.AddWithValue("@MaKH", maKH);
                         cmdDk.Parameters.AddWithValue("@TenDoan", dk.TenDoan);
                         cmdDk.Parameters.AddWithValue("@NgayKhoiHanh", dk.NgayKhoiHanh.Date);
@@ -642,9 +835,18 @@ namespace TourManagerPro.Services
                         cmdDk.Parameters.AddWithValue("@PhuongThucThanhToan", dk.PhuongThucThanhToan);
                         cmdDk.Parameters.AddWithValue("@LoaiPhuongTien", dk.LoaiPhuongTien);
                         cmdDk.Parameters.AddWithValue("@ChiPhiPhuongTien", dk.ChiPhiPhuongTien);
+                        cmdDk.Parameters.AddWithValue("@ChiPhiVeSnapshot", ticketSnapshot);
                         cmdDk.Parameters.AddWithValue("@NguoiTao", (object?)UserSession.CurrentUser?.TenDangNhap ?? DBNull.Value);
                         cmdDk.Parameters.AddWithValue("@GhiChu", dk.GhiChu);
                         cmdDk.ExecuteNonQuery();
+                    }
+
+                    if (!string.Equals(dk.TrangThaiDisplay, "Đã hủy", StringComparison.OrdinalIgnoreCase) && dk.TienCoc > 0)
+                    {
+                        string receiptDesc = dk.TienCoc >= dk.TongTien
+                            ? $"Thanh toán đủ 100% phiếu đăng ký {dk.MaDK}"
+                            : $"Thu tiền đặt cọc phiếu đăng ký {dk.MaDK}";
+                        InsertPaymentReceiptIfPositive(conn, tran, dk.MaDK, dk.TienCoc, dk.PhuongThucThanhToan, receiptDesc);
                     }
 
                     tran.Commit();
@@ -677,6 +879,7 @@ namespace TourManagerPro.Services
                 string query = @"
                     SELECT 
                         dk.MaDK, dk.MaTour, t.TenTour, dk.MaKH,
+                        ISNULL(kh.LoaiKhach, 'ca_nhan') AS LoaiKhach,
                         kh.HoTen AS TenKhach,
                         ISNULL(dk.TenDoan, ISNULL(kh.TenDoan, kh.HoTen)) AS TenDoan,
                         ISNULL(kh.SoDienThoai, N'') AS SoDienThoai,
@@ -686,10 +889,13 @@ namespace TourManagerPro.Services
                         dk.TrangThai, ISNULL(dk.PhuongThucThanhToan, N'Tiền mặt') AS PhuongThucThanhToan,
                         ISNULL(dk.LoaiPhuongTien, N'Xe du lịch (16 chỗ)') AS LoaiPhuongTien,
                         ISNULL(dk.ChiPhiPhuongTien, 0) AS ChiPhiPhuongTien,
+                        ISNULL(tk.HoTen, ISNULL(dk.NguoiTao, N'')) AS NguoiTaoTen,
+                        ISNULL(dk.NgayTao, GETDATE()) AS NgayTao,
                         ISNULL(dk.GhiChu, N'') AS GhiChu
                     FROM DANGKY_TOUR dk
                     JOIN TOUR t ON dk.MaTour = t.MaTour
                     JOIN KHACHHANG kh ON dk.MaKH = kh.MaKH
+                    LEFT JOIN TAIKHOAN tk ON dk.NguoiTao = tk.TenDangNhap
                     ORDER BY dk.NgayTao DESC, dk.NgayKhoiHanh DESC";
 
                 using var cmd = new SqlCommand(query, conn);
@@ -702,6 +908,7 @@ namespace TourManagerPro.Services
                         MaTour = r["MaTour"].ToString() ?? "",
                         TenTour = r["TenTour"].ToString() ?? "",
                         MaKH = r["MaKH"].ToString() ?? "",
+                        LoaiKhach = r["LoaiKhach"].ToString() ?? "ca_nhan",
                         TenKhach = r["TenKhach"].ToString() ?? "",
                         TenDoan = r["TenDoan"].ToString() ?? "",
                         SoDienThoai = r["SoDienThoai"].ToString() ?? "",
@@ -716,6 +923,8 @@ namespace TourManagerPro.Services
                         PhuongThucThanhToan = r["PhuongThucThanhToan"].ToString() ?? "Chuyển khoản",
                         LoaiPhuongTien = r["LoaiPhuongTien"]?.ToString() ?? "Xe du lịch (16 chỗ)",
                         ChiPhiPhuongTien = Convert.ToDecimal(r["ChiPhiPhuongTien"]),
+                        NguoiTao = r["NguoiTaoTen"]?.ToString() ?? "",
+                        NgayTao = Convert.ToDateTime(r["NgayTao"]),
                         GhiChu = r["GhiChu"]?.ToString() ?? ""
                     });
                 }
@@ -730,6 +939,8 @@ namespace TourManagerPro.Services
         public (bool Success, string Message) AddDangKyTour(DangKyTourModel dk)
         {
             if (!TestConnection()) return (false, "Không thể kết nối SQL Server");
+            var (payOk, payMsg) = ValidateBookingPaymentRules(dk);
+            if (!payOk) return (false, payMsg);
             try
             {
                 using var conn = new SqlConnection(ConnectionString);
@@ -747,14 +958,18 @@ namespace TourManagerPro.Services
                         }
                     }
 
+                    string? maLich = ResolveActiveMaLichForTour(conn, tran, dk.MaTour);
+                    decimal ticketSnapshot = ComputeTourTicketCostPerGuest(conn, tran, dk.MaTour) * dk.SoLuongKhach;
+
                     string sql = @"
                         SET QUOTED_IDENTIFIER ON;
-                        INSERT INTO DANGKY_TOUR (MaDK, MaTour, MaKH, TenDoan, NgayKhoiHanh, NgayKetThuc, SoLuongKhach, DonGia, TongTien, TienCoc, TrangThai, PhuongThucThanhToan, LoaiPhuongTien, ChiPhiPhuongTien, NguoiTao, GhiChu)
-                        VALUES (@MaDK, @MaTour, @MaKH, @TenDoan, @NgayKhoiHanh, @NgayKetThuc, @SoLuongKhach, @DonGia, @TongTien, @TienCoc, @TrangThai, @PhuongThucThanhToan, @LoaiPhuongTien, @ChiPhiPhuongTien, @NguoiTao, @GhiChu)";
+                        INSERT INTO DANGKY_TOUR (MaDK, MaTour, MaLich, MaKH, TenDoan, NgayKhoiHanh, NgayKetThuc, SoLuongKhach, DonGia, TongTien, TienCoc, TrangThai, PhuongThucThanhToan, LoaiPhuongTien, ChiPhiPhuongTien, ChiPhiVeThamQuanSnapshot, NguoiTao, GhiChu)
+                        VALUES (@MaDK, @MaTour, @MaLich, @MaKH, @TenDoan, @NgayKhoiHanh, @NgayKetThuc, @SoLuongKhach, @DonGia, @TongTien, @TienCoc, @TrangThai, @PhuongThucThanhToan, @LoaiPhuongTien, @ChiPhiPhuongTien, @ChiPhiVeSnapshot, @NguoiTao, @GhiChu)";
 
                     using var cmd = new SqlCommand(sql, conn, tran);
                     cmd.Parameters.AddWithValue("@MaDK", dk.MaDK);
                     cmd.Parameters.AddWithValue("@MaTour", dk.MaTour);
+                    cmd.Parameters.AddWithValue("@MaLich", (object?)maLich ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@MaKH", dk.MaKH);
                     cmd.Parameters.AddWithValue("@TenDoan", dk.TenDoan);
                     cmd.Parameters.AddWithValue("@NgayKhoiHanh", dk.NgayKhoiHanh.Date);
@@ -767,12 +982,21 @@ namespace TourManagerPro.Services
                     cmd.Parameters.AddWithValue("@PhuongThucThanhToan", dk.PhuongThucThanhToan);
                     cmd.Parameters.AddWithValue("@LoaiPhuongTien", dk.LoaiPhuongTien);
                     cmd.Parameters.AddWithValue("@ChiPhiPhuongTien", dk.ChiPhiPhuongTien);
+                    cmd.Parameters.AddWithValue("@ChiPhiVeSnapshot", ticketSnapshot);
                     cmd.Parameters.AddWithValue("@NguoiTao", (object?)UserSession.CurrentUser?.TenDangNhap ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@GhiChu", dk.GhiChu);
 
                     int rows = cmd.ExecuteNonQuery();
+                    if (rows > 0 && !string.Equals(dk.TrangThaiDisplay, "Đã hủy", StringComparison.OrdinalIgnoreCase) && dk.TienCoc > 0)
+                    {
+                        InsertPaymentReceiptIfPositive(conn, tran, dk.MaDK, dk.TienCoc, dk.PhuongThucThanhToan, $"Thu tiền phiếu đăng ký {dk.MaDK}");
+                    }
                     tran.Commit();
-                    if (rows > 0) SyncDatabaseToSqlScript();
+                    if (rows > 0)
+                    {
+                        SyncTourStatus(dk.MaTour, syncScript: false);
+                        SyncDatabaseToSqlScript();
+                    }
                     return (rows > 0, "Thành công");
                 }
                 catch
@@ -790,14 +1014,53 @@ namespace TourManagerPro.Services
         public (bool Success, string Message) UpdateDangKyTour(DangKyTourModel dk)
         {
             if (!TestConnection()) return (false, "Không thể kết nối SQL Server");
+            var (payOk, payMsg) = ValidateBookingPaymentRules(dk);
+            if (!payOk) return (false, payMsg);
             try
             {
+                bool tourChanged = false;
+                bool qtyOrDatesChanged = false;
+                bool isNowCancelled = string.Equals(dk.TrangThaiDisplay, "Đã hủy", StringComparison.OrdinalIgnoreCase);
+
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
                 using var tran = conn.BeginTransaction();
                 try
                 {
-                    if (!string.Equals(dk.TrangThaiDisplay, "Đã hủy", StringComparison.OrdinalIgnoreCase))
+                    string oldMaTour = "";
+                    int oldSoKhach = 0;
+                    decimal oldTienCoc = 0m;
+                    string oldStatus = "";
+                    DateTime oldStart = DateTime.Today;
+                    DateTime oldEnd = DateTime.Today;
+                    decimal? oldVeSnapshot = null;
+
+                    using (var oldCmd = new SqlCommand(
+                        "SELECT MaTour, SoLuongKhach, TienCoc, ISNULL(TrangThai, N'') AS TrangThai, NgayKhoiHanh, NgayKetThuc, ChiPhiVeThamQuanSnapshot FROM DANGKY_TOUR WHERE MaDK = @MaDK", conn, tran))
+                    {
+                        oldCmd.Parameters.AddWithValue("@MaDK", dk.MaDK);
+                        using var r = oldCmd.ExecuteReader();
+                        if (!r.Read())
+                        {
+                            tran.Rollback();
+                            return (false, "Không tìm thấy phiếu đăng ký cần cập nhật");
+                        }
+                        oldMaTour = r["MaTour"]?.ToString() ?? "";
+                        oldSoKhach = Convert.ToInt32(r["SoLuongKhach"]);
+                        oldTienCoc = Convert.ToDecimal(r["TienCoc"]);
+                        oldStatus = r["TrangThai"]?.ToString() ?? "";
+                        oldStart = Convert.ToDateTime(r["NgayKhoiHanh"]).Date;
+                        oldEnd = Convert.ToDateTime(r["NgayKetThuc"]).Date;
+                        oldVeSnapshot = r["ChiPhiVeThamQuanSnapshot"] == DBNull.Value ? null : Convert.ToDecimal(r["ChiPhiVeThamQuanSnapshot"]);
+                    }
+
+                    bool wasCancelled = oldStatus.Equals("Đã hủy", StringComparison.OrdinalIgnoreCase)
+                                     || oldStatus.Equals("da_huy", StringComparison.OrdinalIgnoreCase);
+
+                    tourChanged = !string.Equals(oldMaTour, dk.MaTour, StringComparison.OrdinalIgnoreCase);
+                    qtyOrDatesChanged = oldSoKhach != dk.SoLuongKhach || oldStart != dk.NgayKhoiHanh.Date || oldEnd != dk.NgayKetThuc.Date;
+
+                    if (!isNowCancelled)
                     {
                         var (allowed, capMsg) = ValidateTourCapacityForBooking(conn, tran, dk.MaTour, dk.SoLuongKhach, excludeMaDK: dk.MaDK);
                         if (!allowed)
@@ -807,10 +1070,20 @@ namespace TourManagerPro.Services
                         }
                     }
 
+                    string? maLich = ResolveActiveMaLichForTour(conn, tran, dk.MaTour);
+                    decimal ticketSnapshot = (tourChanged || oldSoKhach != dk.SoLuongKhach || !oldVeSnapshot.HasValue)
+                        ? ComputeTourTicketCostPerGuest(conn, tran, dk.MaTour) * dk.SoLuongKhach
+                        : oldVeSnapshot.Value;
+
+                    string loaiKhach = string.Equals(dk.LoaiKhach, "doan", StringComparison.OrdinalIgnoreCase)
+                        || (!string.IsNullOrWhiteSpace(dk.TenDoan) && !string.Equals(dk.TenDoan.Trim(), dk.TenKhach.Trim(), StringComparison.OrdinalIgnoreCase))
+                        ? "doan" : "ca_nhan";
+
                     string sql = @"
                         SET QUOTED_IDENTIFIER ON;
                         UPDATE DANGKY_TOUR 
                         SET MaTour = @MaTour,
+                            MaLich = @MaLich,
                             TenDoan = @TenDoan,
                             NgayKhoiHanh = @NgayKhoiHanh,
                             NgayKetThuc = @NgayKetThuc,
@@ -822,22 +1095,26 @@ namespace TourManagerPro.Services
                             PhuongThucThanhToan = @PhuongThucThanhToan,
                             LoaiPhuongTien = @LoaiPhuongTien,
                             ChiPhiPhuongTien = @ChiPhiPhuongTien,
+                            ChiPhiVeThamQuanSnapshot = @ChiPhiVeSnapshot,
                             GhiChu = @GhiChu
                         WHERE MaDK = @MaDK;
 
                         IF EXISTS (SELECT 1 FROM DANGKY_TOUR WHERE MaDK = @MaDK AND MaKH IS NOT NULL)
                         BEGIN
                             UPDATE KHACHHANG
-                            SET HoTen = @HoTen,
+                            SET LoaiKhach = @LoaiKhach,
+                                HoTen = @HoTen,
                                 SoDienThoai = @SoDienThoai,
                                 Email = @Email,
-                                TenDoan = @TenDoan
+                                TenDoan = @TenDoanKh,
+                                SoLuongNguoi = @SoLuongKhach
                             WHERE MaKH = (SELECT MaKH FROM DANGKY_TOUR WHERE MaDK = @MaDK);
                         END";
 
                     using var cmd = new SqlCommand(sql, conn, tran);
                     cmd.Parameters.AddWithValue("@MaDK", dk.MaDK);
                     cmd.Parameters.AddWithValue("@MaTour", dk.MaTour);
+                    cmd.Parameters.AddWithValue("@MaLich", (object?)maLich ?? DBNull.Value);
                     cmd.Parameters.AddWithValue("@TenDoan", dk.TenDoan);
                     cmd.Parameters.AddWithValue("@NgayKhoiHanh", dk.NgayKhoiHanh.Date);
                     cmd.Parameters.AddWithValue("@NgayKetThuc", dk.NgayKetThuc.Date);
@@ -849,14 +1126,69 @@ namespace TourManagerPro.Services
                     cmd.Parameters.AddWithValue("@PhuongThucThanhToan", dk.PhuongThucThanhToan);
                     cmd.Parameters.AddWithValue("@LoaiPhuongTien", dk.LoaiPhuongTien);
                     cmd.Parameters.AddWithValue("@ChiPhiPhuongTien", dk.ChiPhiPhuongTien);
+                    cmd.Parameters.AddWithValue("@ChiPhiVeSnapshot", ticketSnapshot);
                     cmd.Parameters.AddWithValue("@GhiChu", dk.GhiChu);
+                    cmd.Parameters.AddWithValue("@LoaiKhach", loaiKhach);
                     cmd.Parameters.AddWithValue("@HoTen", dk.TenKhach);
                     cmd.Parameters.AddWithValue("@SoDienThoai", dk.SoDienThoai);
-                    cmd.Parameters.AddWithValue("@Email", dk.Email);
+                    cmd.Parameters.AddWithValue("@Email", string.IsNullOrWhiteSpace(dk.Email) ? DBNull.Value : dk.Email);
+                    cmd.Parameters.AddWithValue("@TenDoanKh", loaiKhach == "doan" ? (object)dk.TenDoan : DBNull.Value);
 
                     int rows = cmd.ExecuteNonQuery();
+
+                    // Nếu hủy phiếu đăng ký -> tự động hủy toàn bộ phiếu KS, NH & giải phóng lịch phân công HDV gắn kèm!
+                    if (rows > 0 && isNowCancelled)
+                    {
+                        using (var cancelKs = new SqlCommand("SET QUOTED_IDENTIFIER ON; UPDATE DATPHONG_KS SET TrangThai = N'Đã hủy' WHERE MaDK = @MaDK", conn, tran))
+                        {
+                            cancelKs.Parameters.AddWithValue("@MaDK", dk.MaDK);
+                            cancelKs.ExecuteNonQuery();
+                        }
+                        using (var cancelNh = new SqlCommand("SET QUOTED_IDENTIFIER ON; UPDATE DATBAN_NH SET TrangThai = N'Đã hủy' WHERE MaDK = @MaDK", conn, tran))
+                        {
+                            cancelNh.Parameters.AddWithValue("@MaDK", dk.MaDK);
+                            cancelNh.ExecuteNonQuery();
+                        }
+                        using (var delHdv = new SqlCommand("DELETE FROM PHANCONG_HDV WHERE MaDK = @MaDK", conn, tran))
+                        {
+                            delHdv.Parameters.AddWithValue("@MaDK", dk.MaDK);
+                            delHdv.ExecuteNonQuery();
+                        }
+                    }
+                    else if (rows > 0 && wasCancelled && !isNowCancelled)
+                    {
+                        // Nếu khôi phục phiếu từ Đã hủy -> xác nhận lại KS & NH gắn kèm
+                        using (var restoreKs = new SqlCommand("SET QUOTED_IDENTIFIER ON; UPDATE DATPHONG_KS SET TrangThai = N'Đã xác nhận' WHERE MaDK = @MaDK", conn, tran))
+                        {
+                            restoreKs.Parameters.AddWithValue("@MaDK", dk.MaDK);
+                            restoreKs.ExecuteNonQuery();
+                        }
+                        using (var restoreNh = new SqlCommand("SET QUOTED_IDENTIFIER ON; UPDATE DATBAN_NH SET TrangThai = N'Đã xác nhận' WHERE MaDK = @MaDK", conn, tran))
+                        {
+                            restoreNh.Parameters.AddWithValue("@MaDK", dk.MaDK);
+                            restoreNh.ExecuteNonQuery();
+                        }
+                    }
+                    if (rows > 0 && !isNowCancelled && dk.TienCoc > oldTienCoc)
+                    {
+                        decimal delta = dk.TienCoc - oldTienCoc;
+                        string note = dk.TienCoc >= dk.TongTien
+                            ? $"Quyết toán đủ phần còn lại phiếu {dk.MaDK}"
+                            : $"Thu bổ sung tiền cọc phiếu {dk.MaDK}";
+                        InsertPaymentReceiptIfPositive(conn, tran, dk.MaDK, delta, dk.PhuongThucThanhToan, note);
+                    }
+
                     tran.Commit();
-                    if (rows > 0) SyncDatabaseToSqlScript();
+                    if (rows > 0)
+                    {
+                        if (!isNowCancelled && (tourChanged || qtyOrDatesChanged || wasCancelled))
+                        {
+                            SyncPackageServicesForUpdatedBooking(dk, tourChanged);
+                        }
+                        SyncTourStatus(dk.MaTour, syncScript: false);
+                        if (tourChanged) SyncTourStatus(oldMaTour, syncScript: false);
+                        SyncDatabaseToSqlScript();
+                    }
                     return rows > 0 ? (true, "Thành công") : (false, "Không tìm thấy phiếu đăng ký cần cập nhật");
                 }
                 catch
@@ -1004,7 +1336,21 @@ namespace TourManagerPro.Services
             {
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
-                string q = "SELECT MaHDV, HoTen, SoDienThoai, SoTheHDV, NgonNgu, KinhNghiemNam, ThuLaoNgay, TrangThai FROM HUONGDANVIEN ORDER BY MaHDV";
+                string q = @"
+                    SELECT h.MaHDV, h.HoTen, h.SoDienThoai, h.SoTheHDV, h.NgonNgu, h.KinhNghiemNam, h.ThuLaoNgay,
+                           CASE
+                               WHEN LOWER(ISNULL(h.TrangThai, N'')) LIKE N'%nghi%' THEN h.TrangThai
+                               WHEN EXISTS (
+                                   SELECT 1 FROM PHANCONG_HDV pc
+                                   JOIN DANGKY_TOUR dk ON pc.MaDK = dk.MaDK
+                                   WHERE pc.MaHDV = h.MaHDV
+                                     AND ISNULL(dk.TrangThai, N'') NOT IN (N'Đã hủy', N'da_huy')
+                                     AND CAST(GETDATE() AS DATE) BETWEEN pc.NgayBatDau AND pc.NgayKetThuc
+                               ) THEN N'dang_di_tour'
+                               ELSE N'san_sang'
+                           END AS TrangThaiLive
+                    FROM HUONGDANVIEN h
+                    ORDER BY h.MaHDV";
                 using var cmd = new SqlCommand(q, conn);
                 using var r = cmd.ExecuteReader();
                 while (r.Read())
@@ -1018,12 +1364,154 @@ namespace TourManagerPro.Services
                         NgonNgu = r["NgonNgu"].ToString() ?? "Tiếng Việt",
                         KinhNghiemNam = Convert.ToInt32(r["KinhNghiemNam"]),
                         ThuLaoNgay = Convert.ToDecimal(r["ThuLaoNgay"]),
-                        TrangThai = r["TrangThai"].ToString() ?? "san_sang"
+                        TrangThai = r["TrangThaiLive"].ToString() ?? "san_sang"
                     });
                 }
             }
             catch { }
             return list;
+        }
+
+        public (bool Success, string Message) AddHuongDanVien(HuongDanVienModel hdv)
+        {
+            if (!TestConnection()) return (false, "Không thể kết nối SQL Server");
+            if (string.IsNullOrWhiteSpace(hdv.MaHDV) || string.IsNullOrWhiteSpace(hdv.HoTen))
+                return (false, "Mã HDV và Họ tên không được để trống!");
+            if (hdv.KinhNghiemNam < 0) return (false, "Số năm kinh nghiệm phải >= 0!");
+            if (hdv.ThuLaoNgay < 0) return (false, "Thù lao/ngày không được là số âm!");
+            try
+            {
+                using var conn = new SqlConnection(ConnectionString);
+                conn.Open();
+
+                using (var chkId = new SqlCommand("SELECT COUNT(1) FROM HUONGDANVIEN WHERE LOWER(MaHDV) = LOWER(@Ma)", conn))
+                {
+                    chkId.Parameters.AddWithValue("@Ma", hdv.MaHDV.Trim());
+                    if (Convert.ToInt32(chkId.ExecuteScalar()) > 0)
+                        return (false, $"Mã hướng dẫn viên [{hdv.MaHDV}] đã tồn tại!");
+                }
+
+                using (var chkCard = new SqlCommand("SELECT COUNT(1) FROM HUONGDANVIEN WHERE LOWER(SoTheHDV) = LOWER(@SoThe)", conn))
+                {
+                    chkCard.Parameters.AddWithValue("@SoThe", hdv.SoTheHDV.Trim());
+                    if (Convert.ToInt32(chkCard.ExecuteScalar()) > 0)
+                        return (false, $"Số thẻ HDV [{hdv.SoTheHDV}] đã được cấp cho hướng dẫn viên khác!");
+                }
+
+                string sql = @"
+                    INSERT INTO HUONGDANVIEN (MaHDV, HoTen, SoDienThoai, SoTheHDV, NgonNgu, KinhNghiemNam, ThuLaoNgay, TrangThai)
+                    VALUES (@Ma, @HoTen, @Sdt, @SoThe, @NgonNgu, @KinhNghiem, @ThuLao, @TrangThai)";
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@Ma", hdv.MaHDV.Trim());
+                cmd.Parameters.AddWithValue("@HoTen", hdv.HoTen.Trim());
+                cmd.Parameters.AddWithValue("@Sdt", hdv.SoDienThoai.Trim());
+                cmd.Parameters.AddWithValue("@SoThe", hdv.SoTheHDV.Trim());
+                cmd.Parameters.AddWithValue("@NgonNgu", string.IsNullOrWhiteSpace(hdv.NgonNgu) ? "Tiếng Việt" : hdv.NgonNgu.Trim());
+                cmd.Parameters.AddWithValue("@KinhNghiem", hdv.KinhNghiemNam);
+                cmd.Parameters.AddWithValue("@ThuLao", hdv.ThuLaoNgay);
+                cmd.Parameters.AddWithValue("@TrangThai", string.IsNullOrWhiteSpace(hdv.TrangThai) ? "san_sang" : hdv.TrangThai);
+
+                int rows = cmd.ExecuteNonQuery();
+                if (rows > 0) SyncDatabaseToSqlScript();
+                return rows > 0 ? (true, $"Thêm mới hướng dẫn viên [{hdv.HoTen}] thành công!") : (false, "Không thể thêm hướng dẫn viên!");
+            }
+            catch (SqlException ex) { return (false, ex.Message); }
+        }
+
+        public (bool Success, string Message) UpdateHuongDanVien(HuongDanVienModel hdv)
+        {
+            if (!TestConnection()) return (false, "Không thể kết nối SQL Server");
+            if (hdv.KinhNghiemNam < 0) return (false, "Số năm kinh nghiệm phải >= 0!");
+            if (hdv.ThuLaoNgay < 0) return (false, "Thù lao/ngày không được là số âm!");
+            try
+            {
+                using var conn = new SqlConnection(ConnectionString);
+                conn.Open();
+
+                using (var chkCard = new SqlCommand("SELECT COUNT(1) FROM HUONGDANVIEN WHERE LOWER(SoTheHDV) = LOWER(@SoThe) AND MaHDV <> @Ma", conn))
+                {
+                    chkCard.Parameters.AddWithValue("@SoThe", hdv.SoTheHDV.Trim());
+                    chkCard.Parameters.AddWithValue("@Ma", hdv.MaHDV.Trim());
+                    if (Convert.ToInt32(chkCard.ExecuteScalar()) > 0)
+                        return (false, $"Số thẻ HDV [{hdv.SoTheHDV}] đã thuộc về hướng dẫn viên khác!");
+                }
+
+                string sql = @"
+                    UPDATE HUONGDANVIEN
+                    SET HoTen = @HoTen,
+                        SoDienThoai = @Sdt,
+                        SoTheHDV = @SoThe,
+                        NgonNgu = @NgonNgu,
+                        KinhNghiemNam = @KinhNghiem,
+                        ThuLaoNgay = @ThuLao,
+                        TrangThai = @TrangThai
+                    WHERE MaHDV = @Ma";
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@Ma", hdv.MaHDV.Trim());
+                cmd.Parameters.AddWithValue("@HoTen", hdv.HoTen.Trim());
+                cmd.Parameters.AddWithValue("@Sdt", hdv.SoDienThoai.Trim());
+                cmd.Parameters.AddWithValue("@SoThe", hdv.SoTheHDV.Trim());
+                cmd.Parameters.AddWithValue("@NgonNgu", string.IsNullOrWhiteSpace(hdv.NgonNgu) ? "Tiếng Việt" : hdv.NgonNgu.Trim());
+                cmd.Parameters.AddWithValue("@KinhNghiem", hdv.KinhNghiemNam);
+                cmd.Parameters.AddWithValue("@ThuLao", hdv.ThuLaoNgay);
+                cmd.Parameters.AddWithValue("@TrangThai", string.IsNullOrWhiteSpace(hdv.TrangThai) ? "san_sang" : hdv.TrangThai);
+
+                int rows = cmd.ExecuteNonQuery();
+                if (rows > 0) SyncDatabaseToSqlScript();
+                return rows > 0 ? (true, $"Cập nhật thông tin HDV [{hdv.HoTen}] thành công!") : (false, "Không tìm thấy hướng dẫn viên cần cập nhật!");
+            }
+            catch (SqlException ex) { return (false, ex.Message); }
+        }
+
+        public (bool Success, string Message) DeleteHuongDanVien(string maHDV)
+        {
+            if (!TestConnection()) return (false, "Không thể kết nối SQL Server");
+            try
+            {
+                using var conn = new SqlConnection(ConnectionString);
+                conn.Open();
+
+                using (var chkPc = new SqlCommand("SELECT COUNT(1) FROM PHANCONG_HDV WHERE MaHDV = @Ma", conn))
+                {
+                    chkPc.Parameters.AddWithValue("@Ma", maHDV);
+                    int pcCount = Convert.ToInt32(chkPc.ExecuteScalar());
+                    if (pcCount > 0)
+                        return (false, $"HDV [{maHDV}] đang có {pcCount} lịch phân công dẫn đoàn. Vui lòng xóa lịch phân công trước hoặc chuyển sang 'Nghỉ phép'!");
+                }
+
+                using var tran = conn.BeginTransaction();
+                try
+                {
+                    using (var clrTour = new SqlCommand("UPDATE TOUR SET MaHDVMacDinh = NULL WHERE MaHDVMacDinh = @Ma", conn, tran))
+                    {
+                        clrTour.Parameters.AddWithValue("@Ma", maHDV);
+                        clrTour.ExecuteNonQuery();
+                    }
+
+                    int rows;
+                    using (var delCmd = new SqlCommand("DELETE FROM HUONGDANVIEN WHERE MaHDV = @Ma", conn, tran))
+                    {
+                        delCmd.Parameters.AddWithValue("@Ma", maHDV);
+                        rows = delCmd.ExecuteNonQuery();
+                    }
+
+                    if (rows <= 0)
+                    {
+                        tran.Rollback();
+                        return (false, $"Không tìm thấy hướng dẫn viên [{maHDV}] cần xóa!");
+                    }
+                    tran.Commit();
+                }
+                catch
+                {
+                    tran.Rollback();
+                    throw;
+                }
+
+                SyncDatabaseToSqlScript();
+                return (true, $"Đã xóa hướng dẫn viên [{maHDV}] khỏi hệ thống!");
+            }
+            catch (SqlException ex) { return (false, ex.Message); }
         }
 
         public List<PhanCongHdvModel> GetAllPhanCongHdv()
@@ -1043,7 +1531,7 @@ namespace TourManagerPro.Services
                     JOIN DANGKY_TOUR dk ON pc.MaDK = dk.MaDK
                     JOIN KHACHHANG kh ON dk.MaKH = kh.MaKH
                     JOIN HUONGDANVIEN hdv ON pc.MaHDV = hdv.MaHDV
-                    ORDER BY pc.NgayBatDau DESC";
+                    ORDER BY pc.NgayBatDau DESC, pc.MaDK, pc.MaPhanCong";
 
                 using var cmd = new SqlCommand(q, conn);
                 using var r = cmd.ExecuteReader();
@@ -1068,13 +1556,54 @@ namespace TourManagerPro.Services
             return list;
         }
 
+        private static (bool Allowed, string Message) ValidateHdvRoleForBooking(SqlConnection conn, PhanCongHdvModel pc, string? excludeMaPC = null)
+        {
+            // Mỗi đoàn tối đa 1 Trưởng đoàn; cho phép phân công thêm 1 hoặc nhiều HDV khác với vai trò Thuyết minh viên!
+            if (pc.VaiTroDisplay == "Trưởng đoàn")
+            {
+                string sqlLeader = @"
+                    SELECT TOP 1 h.HoTen
+                    FROM PHANCONG_HDV pc
+                    JOIN HUONGDANVIEN h ON pc.MaHDV = h.MaHDV
+                    WHERE pc.MaDK = @MaDK
+                      AND (@ExcludeMaPC IS NULL OR pc.MaPhanCong <> @ExcludeMaPC)
+                      AND LOWER(ISNULL(pc.VaiTro, N'')) NOT LIKE N'%thuy%'";
+                using var cmd = new SqlCommand(sqlLeader, conn);
+                cmd.Parameters.AddWithValue("@MaDK", pc.MaDK);
+                cmd.Parameters.AddWithValue("@ExcludeMaPC", (object?)excludeMaPC ?? DBNull.Value);
+                object? leader = cmd.ExecuteScalar();
+                if (leader != null && leader != DBNull.Value)
+                {
+                    return (false, $"Đoàn [{pc.MaDK}] đã có Trưởng đoàn ({leader}). Vui lòng chọn vai trò 'Thuyết minh viên' khi phân công thêm HDV thứ 2 cho đoàn này!");
+                }
+            }
+            return (true, "OK");
+        }
+
         public (bool Success, string Message) AddPhanCongHdv(PhanCongHdvModel pc)
         {
             if (!TestConnection()) return (false, "Mất kết nối SQL Server");
+            if (pc.ThuLaoDuKien < 0) return (false, "Thù lao hướng dẫn viên không được là số âm!");
+            if (pc.NgayKetThuc.Date < pc.NgayBatDau.Date) return (false, "Ngày kết thúc phân công phải sau hoặc bằng ngày bắt đầu!");
             try
             {
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
+
+                var (bkOk, bkMsg) = ValidateActiveBookingForService(conn, pc.MaDK, allowIfCancellingService: false);
+                if (!bkOk) return (false, bkMsg);
+
+                using (var hdvCmd = new SqlCommand("SELECT ISNULL(TrangThai, N'san_sang') FROM HUONGDANVIEN WHERE MaHDV = @MaHDV", conn))
+                {
+                    hdvCmd.Parameters.AddWithValue("@MaHDV", pc.MaHDV);
+                    string hdvSt = (hdvCmd.ExecuteScalar()?.ToString() ?? "").ToLower();
+                    if (hdvSt.Contains("nghi"))
+                        return (false, $"Hướng dẫn viên [{pc.MaHDV}] đang tạm nghỉ phép, không thể phân công dẫn đoàn!");
+                }
+
+                var (roleOk, roleMsg) = ValidateHdvRoleForBooking(conn, pc, excludeMaPC: null);
+                if (!roleOk) return (false, roleMsg);
+
                 string sql = @"
                     INSERT INTO PHANCONG_HDV (MaPhanCong, MaDK, MaHDV, NgayBatDau, NgayKetThuc, VaiTro, ThuLaoDuKien, GhiChu)
                     VALUES (@MaPC, @MaDK, @MaHDV, @NgayBD, @NgayKT, @VaiTro, @ThuLao, @GhiChu)";
@@ -1085,13 +1614,68 @@ namespace TourManagerPro.Services
                 cmd.Parameters.AddWithValue("@MaHDV", pc.MaHDV);
                 cmd.Parameters.AddWithValue("@NgayBD", pc.NgayBatDau.Date);
                 cmd.Parameters.AddWithValue("@NgayKT", pc.NgayKetThuc.Date);
-                cmd.Parameters.AddWithValue("@VaiTro", pc.VaiTro);
+                cmd.Parameters.AddWithValue("@VaiTro", pc.VaiTroDisplay);
                 cmd.Parameters.AddWithValue("@ThuLao", pc.ThuLaoDuKien);
                 cmd.Parameters.AddWithValue("@GhiChu", pc.GhiChu);
 
                 cmd.ExecuteNonQuery();
                 SyncDatabaseToSqlScript();
-                return (true, "Phân công hướng dẫn viên thành công!");
+                return (true, $"Phân công [{pc.TenHDV}] ({pc.VaiTroDisplay}) cho đoàn [{pc.MaDK}] thành công!");
+            }
+            catch (SqlException ex)
+            {
+                return (false, ex.Message);
+            }
+        }
+
+        public (bool Success, string Message) UpdatePhanCongHdv(PhanCongHdvModel pc)
+        {
+            if (!TestConnection()) return (false, "Mất kết nối SQL Server");
+            if (pc.ThuLaoDuKien < 0) return (false, "Thù lao hướng dẫn viên không được là số âm!");
+            if (pc.NgayKetThuc.Date < pc.NgayBatDau.Date) return (false, "Ngày kết thúc phân công phải sau hoặc bằng ngày bắt đầu!");
+            try
+            {
+                using var conn = new SqlConnection(ConnectionString);
+                conn.Open();
+
+                var (bkOk, bkMsg) = ValidateActiveBookingForService(conn, pc.MaDK, allowIfCancellingService: false);
+                if (!bkOk) return (false, bkMsg);
+
+                using (var hdvCmd = new SqlCommand("SELECT ISNULL(TrangThai, N'san_sang') FROM HUONGDANVIEN WHERE MaHDV = @MaHDV", conn))
+                {
+                    hdvCmd.Parameters.AddWithValue("@MaHDV", pc.MaHDV);
+                    string hdvSt = (hdvCmd.ExecuteScalar()?.ToString() ?? "").ToLower();
+                    if (hdvSt.Contains("nghi"))
+                        return (false, $"Hướng dẫn viên [{pc.MaHDV}] đang tạm nghỉ phép, không thể phân công dẫn đoàn!");
+                }
+
+                var (roleOk, roleMsg) = ValidateHdvRoleForBooking(conn, pc, excludeMaPC: pc.MaPhanCong);
+                if (!roleOk) return (false, roleMsg);
+
+                string sql = @"
+                    UPDATE PHANCONG_HDV
+                    SET MaDK = @MaDK,
+                        MaHDV = @MaHDV,
+                        NgayBatDau = @NgayBD,
+                        NgayKetThuc = @NgayKT,
+                        VaiTro = @VaiTro,
+                        ThuLaoDuKien = @ThuLao,
+                        GhiChu = @GhiChu
+                    WHERE MaPhanCong = @MaPC";
+
+                using var cmd = new SqlCommand(sql, conn);
+                cmd.Parameters.AddWithValue("@MaPC", pc.MaPhanCong);
+                cmd.Parameters.AddWithValue("@MaDK", pc.MaDK);
+                cmd.Parameters.AddWithValue("@MaHDV", pc.MaHDV);
+                cmd.Parameters.AddWithValue("@NgayBD", pc.NgayBatDau.Date);
+                cmd.Parameters.AddWithValue("@NgayKT", pc.NgayKetThuc.Date);
+                cmd.Parameters.AddWithValue("@VaiTro", pc.VaiTroDisplay);
+                cmd.Parameters.AddWithValue("@ThuLao", pc.ThuLaoDuKien);
+                cmd.Parameters.AddWithValue("@GhiChu", pc.GhiChu);
+
+                int rows = cmd.ExecuteNonQuery();
+                if (rows > 0) SyncDatabaseToSqlScript();
+                return rows > 0 ? (true, $"Cập nhật phân công [{pc.MaPhanCong}] thành công!") : (false, "Không tìm thấy mã phân công cần cập nhật!");
             }
             catch (SqlException ex)
             {
@@ -1250,10 +1834,19 @@ namespace TourManagerPro.Services
         public (bool Success, string Message) AddDatPhongKs(DatPhongKsModel dp)
         {
             if (!TestConnection()) return (false, "Mất kết nối SQL Server");
+            if (dp.DonGia < 0) return (false, "Đơn giá phòng không được là số âm!");
+            if (dp.SoLuongPhong <= 0) return (false, "Số lượng phòng phải lớn hơn 0!");
+            if (dp.NgayTra.Date <= dp.NgayNhan.Date) return (false, "Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 đêm!");
+            int actualNights = (dp.NgayTra.Date - dp.NgayNhan.Date).Days;
+            if (dp.SoDem != actualNights) return (false, $"Số đêm lưu trú ({dp.SoDem}) phải khớp với khoảng Ngày nhận → Ngày trả ({actualNights} đêm)!");
             try
             {
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
+
+                var (bkOk, bkMsg) = ValidateActiveBookingForService(conn, dp.MaDK, allowIfCancellingService: dp.TrangThaiDisplay == "Đã hủy");
+                if (!bkOk) return (false, bkMsg);
+
                 string sql = @"
                     SET QUOTED_IDENTIFIER ON;
                     INSERT INTO DATPHONG_KS (MaDatPhong, MaDK, MaKS, LoaiPhong, SoLuongPhong, SoDem, NgayNhan, NgayTra, DonGia, TrangThai)
@@ -1281,10 +1874,19 @@ namespace TourManagerPro.Services
         public (bool Success, string Message) UpdateDatPhongKs(DatPhongKsModel dp)
         {
             if (!TestConnection()) return (false, "Mất kết nối SQL Server");
+            if (dp.DonGia < 0) return (false, "Đơn giá phòng không được là số âm!");
+            if (dp.SoLuongPhong <= 0) return (false, "Số lượng phòng phải lớn hơn 0!");
+            if (dp.NgayTra.Date <= dp.NgayNhan.Date) return (false, "Ngày trả phòng phải sau ngày nhận phòng ít nhất 1 đêm!");
+            int actualNights = (dp.NgayTra.Date - dp.NgayNhan.Date).Days;
+            if (dp.SoDem != actualNights) return (false, $"Số đêm lưu trú ({dp.SoDem}) phải khớp với khoảng Ngày nhận → Ngày trả ({actualNights} đêm)!");
             try
             {
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
+
+                var (bkOk, bkMsg) = ValidateActiveBookingForService(conn, dp.MaDK, allowIfCancellingService: dp.TrangThaiDisplay == "Đã hủy");
+                if (!bkOk) return (false, bkMsg);
+
                 string sql = @"
                     SET QUOTED_IDENTIFIER ON;
                     UPDATE DATPHONG_KS
@@ -1413,10 +2015,16 @@ namespace TourManagerPro.Services
         public (bool Success, string Message) AddDatBanNh(DatBanNhModel db)
         {
             if (!TestConnection()) return (false, "Mất kết nối SQL Server");
+            if (db.DonGiaSuat < 0) return (false, "Đơn giá suất ăn không được là số âm!");
+            if (db.SoLuongBan <= 0 || db.SoSuatAn <= 0) return (false, "Số bàn và số suất ăn phải lớn hơn 0!");
             try
             {
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
+
+                var (bkOk, bkMsg) = ValidateActiveBookingForService(conn, db.MaDK, allowIfCancellingService: db.TrangThaiDisplay == "Đã hủy");
+                if (!bkOk) return (false, bkMsg);
+
                 string sql = @"
                     SET QUOTED_IDENTIFIER ON;
                     INSERT INTO DATBAN_NH (MaDatBan, MaDK, MaNH, SoLuongBan, SoSuatAn, BuaAn, NgayAn, DonGiaSuat, TrangThai)
@@ -1443,10 +2051,16 @@ namespace TourManagerPro.Services
         public (bool Success, string Message) UpdateDatBanNh(DatBanNhModel db)
         {
             if (!TestConnection()) return (false, "Mất kết nối SQL Server");
+            if (db.DonGiaSuat < 0) return (false, "Đơn giá suất ăn không được là số âm!");
+            if (db.SoLuongBan <= 0 || db.SoSuatAn <= 0) return (false, "Số bàn và số suất ăn phải lớn hơn 0!");
             try
             {
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
+
+                var (bkOk, bkMsg) = ValidateActiveBookingForService(conn, db.MaDK, allowIfCancellingService: db.TrangThaiDisplay == "Đã hủy");
+                if (!bkOk) return (false, bkMsg);
+
                 string sql = @"
                     SET QUOTED_IDENTIFIER ON;
                     UPDATE DATBAN_NH
@@ -1745,7 +2359,7 @@ namespace TourManagerPro.Services
             {
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
-                string q = "SELECT MaDiaDiem, TenDiaDiem, DiaChi, MoTa, GiaVe, ChuDe FROM DIADIEM_THAMQUAN ORDER BY MaDiaDiem";
+                string q = "SELECT MaDiaDiem, TenDiaDiem, DiaChi, MoTa, GiaVe, ChuDe, ISNULL(HinhAnh, N'') AS HinhAnh FROM DIADIEM_THAMQUAN ORDER BY MaDiaDiem";
                 using var cmd = new SqlCommand(q, conn);
                 using var r = cmd.ExecuteReader();
                 while (r.Read())
@@ -1757,7 +2371,8 @@ namespace TourManagerPro.Services
                         DiaChi = r["DiaChi"].ToString() ?? "",
                         MoTa = r["MoTa"]?.ToString() ?? "",
                         GiaVe = Convert.ToDecimal(r["GiaVe"]),
-                        ChuDe = r["ChuDe"]?.ToString() ?? ""
+                        ChuDe = r["ChuDe"]?.ToString() ?? "",
+                        HinhAnh = r["HinhAnh"]?.ToString() ?? ""
                     });
                 }
             }
@@ -1773,8 +2388,8 @@ namespace TourManagerPro.Services
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
                 string sql = @"
-                    INSERT INTO DIADIEM_THAMQUAN (MaDiaDiem, TenDiaDiem, DiaChi, MoTa, GiaVe, ChuDe)
-                    VALUES (@MaDD, @TenDD, @DiaChi, @MoTa, @GiaVe, @ChuDe)";
+                    INSERT INTO DIADIEM_THAMQUAN (MaDiaDiem, TenDiaDiem, DiaChi, MoTa, GiaVe, ChuDe, HinhAnh)
+                    VALUES (@MaDD, @TenDD, @DiaChi, @MoTa, @GiaVe, @ChuDe, @HinhAnh)";
 
                 using var cmd = new SqlCommand(sql, conn);
                 cmd.Parameters.AddWithValue("@MaDD", dd.MaDiaDiem);
@@ -1783,6 +2398,7 @@ namespace TourManagerPro.Services
                 cmd.Parameters.AddWithValue("@MoTa", dd.MoTa);
                 cmd.Parameters.AddWithValue("@GiaVe", dd.GiaVe);
                 cmd.Parameters.AddWithValue("@ChuDe", dd.ChuDe);
+                cmd.Parameters.AddWithValue("@HinhAnh", string.IsNullOrWhiteSpace(dd.HinhAnh) ? DBNull.Value : dd.HinhAnh.Trim());
 
                 int rows = cmd.ExecuteNonQuery();
                 if (rows > 0) SyncDatabaseToSqlScript();
@@ -1806,7 +2422,8 @@ namespace TourManagerPro.Services
                     SET TenDiaDiem = @TenDD,
                         MoTa = @MoTa,
                         GiaVe = @GiaVe,
-                        ChuDe = @ChuDe
+                        ChuDe = @ChuDe,
+                        HinhAnh = @HinhAnh
                     WHERE MaDiaDiem = @MaDD";
 
                 using var cmd = new SqlCommand(sql, conn);
@@ -1815,6 +2432,7 @@ namespace TourManagerPro.Services
                 cmd.Parameters.AddWithValue("@MoTa", dd.MoTa);
                 cmd.Parameters.AddWithValue("@GiaVe", dd.GiaVe);
                 cmd.Parameters.AddWithValue("@ChuDe", dd.ChuDe);
+                cmd.Parameters.AddWithValue("@HinhAnh", string.IsNullOrWhiteSpace(dd.HinhAnh) ? DBNull.Value : dd.HinhAnh.Trim());
 
                 int rows = cmd.ExecuteNonQuery();
                 if (rows > 0) SyncDatabaseToSqlScript();
@@ -1866,7 +2484,8 @@ namespace TourManagerPro.Services
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
                 string q = @"
-                    SELECT td.MaTour, td.MaDiaDiem, dd.TenDiaDiem, td.ThuTuThamQuan, dd.GiaVe, td.GhiChu
+                    SELECT td.MaTour, td.MaDiaDiem, dd.TenDiaDiem, td.ThuTuThamQuan, dd.GiaVe,
+                           ISNULL(dd.MoTa, N'') AS MoTa, ISNULL(dd.HinhAnh, N'') AS HinhAnh, td.GhiChu
                     FROM TOUR_DIADIEM td
                     JOIN DIADIEM_THAMQUAN dd ON td.MaDiaDiem = dd.MaDiaDiem
                     WHERE (@MaTour = '' OR td.MaTour = @MaTour)
@@ -1884,6 +2503,8 @@ namespace TourManagerPro.Services
                         TenDiaDiem = r["TenDiaDiem"].ToString() ?? "",
                         ThuTuThamQuan = Convert.ToInt32(r["ThuTuThamQuan"]),
                         GiaVe = Convert.ToDecimal(r["GiaVe"]),
+                        MoTa = r["MoTa"]?.ToString() ?? "",
+                        HinhAnh = r["HinhAnh"]?.ToString() ?? "",
                         GhiChu = r["GhiChu"]?.ToString() ?? ""
                     });
                 }
@@ -2016,6 +2637,10 @@ namespace TourManagerPro.Services
                         NgayKhoiHanh = Convert.ToDateTime(r["NgayKhoiHanh"]),
                         NgayKetThuc = Convert.ToDateTime(r["NgayKetThuc"]),
                         SoLuongKhach = Convert.ToInt32(r["SoLuongKhach"]),
+                        DonGiaVe = HasColumn(r, "DonGiaVe") ? Convert.ToDecimal(r["DonGiaVe"]) : 0m,
+                        PhuongThucThanhToan = HasColumn(r, "PhuongThucThanhToan") ? (r["PhuongThucThanhToan"]?.ToString() ?? "Chuyển khoản") : "Chuyển khoản",
+                        LoaiPhuongTien = HasColumn(r, "LoaiPhuongTien") ? (r["LoaiPhuongTien"]?.ToString() ?? "") : "",
+                        NguoiTao = HasColumn(r, "NguoiTao") ? (r["NguoiTao"]?.ToString() ?? "") : "",
                         TrangThaiDangKy = r["TrangThaiDangKy"]?.ToString() ?? "",
                         DoanhThu = Convert.ToDecimal(r["DoanhThu"]),
                         DaThu = Convert.ToDecimal(r["DaThu"]),
@@ -2037,6 +2662,16 @@ namespace TourManagerPro.Services
             return list;
         }
 
+        private static bool HasColumn(SqlDataReader reader, string columnName)
+        {
+            for (int i = 0; i < reader.FieldCount; i++)
+            {
+                if (reader.GetName(i).Equals(columnName, StringComparison.OrdinalIgnoreCase))
+                    return true;
+            }
+            return false;
+        }
+
         public List<ChiTietChiPhiDichVuItem> GetChiTietChiPhiDoan(string maDK, string maTour, int soLuongKhach)
         {
             var items = new List<ChiTietChiPhiDichVuItem>();
@@ -2046,143 +2681,11 @@ namespace TourManagerPro.Services
             {
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
-
-                // 1. Khách sạn
-                string qKs = @"
-                    SELECT dp.MaDatPhong, ks.TenKS, dp.LoaiPhong, dp.SoLuongPhong, dp.SoDem,
-                           dp.NgayNhan, dp.NgayTra, dp.DonGia, dp.TongChiPhi, ISNULL(dp.TrangThai, N'Đã xác nhận') AS TrangThai
-                    FROM DATPHONG_KS dp
-                    JOIN KHACHSAN ks ON dp.MaKS = ks.MaKS
-                    WHERE dp.MaDK = @MaDK";
-                using (var cmd = new SqlCommand(qKs, conn))
+                AppendChiTietChiPhiForBooking(conn, items, maDK, maTour, soLuongKhach, tenDoan: null, tenTour: null);
+                decimal totalCost = items.Sum(x => x.ThanhTien);
+                foreach (var it in items)
                 {
-                    cmd.Parameters.AddWithValue("@MaDK", maDK);
-                    using var r = cmd.ExecuteReader();
-                    while (r.Read())
-                    {
-                        string status = ServiceStatusHelper.ToConfirmOrCancelDisplay(r["TrangThai"]?.ToString());
-                        items.Add(new ChiTietChiPhiDichVuItem
-                        {
-                            NhomDichVu = "Khách sạn",
-                            MaThamChieu = r["MaDatPhong"].ToString() ?? "",
-                            TenDichVu = $"{r["TenKS"]} ({r["LoaiPhong"]})",
-                            ChiTiet = $"{r["SoLuongPhong"]} phòng × {r["SoDem"]} đêm × {Convert.ToDecimal(r["DonGia"]):#,##0} đ ({Convert.ToDateTime(r["NgayNhan"]):dd/MM}-{Convert.ToDateTime(r["NgayTra"]):dd/MM})",
-                            TrangThai = status,
-                            ThanhTien = status == "Đã hủy" ? 0m : Convert.ToDecimal(r["TongChiPhi"])
-                        });
-                    }
-                }
-
-                // 2. Nhà hàng
-                string qNh = @"
-                    SELECT db.MaDatBan, nh.TenNH, ISNULL(db.BuaAn, N'Trưa') AS BuaAn, db.SoLuongBan, db.SoSuatAn,
-                           db.NgayAn, db.DonGiaSuat, db.TongChiPhi, ISNULL(db.TrangThai, N'Đã xác nhận') AS TrangThai
-                    FROM DATBAN_NH db
-                    JOIN NHAHANG nh ON db.MaNH = nh.MaNH
-                    WHERE db.MaDK = @MaDK";
-                using (var cmd = new SqlCommand(qNh, conn))
-                {
-                    cmd.Parameters.AddWithValue("@MaDK", maDK);
-                    using var r = cmd.ExecuteReader();
-                    while (r.Read())
-                    {
-                        string status = ServiceStatusHelper.ToConfirmOrCancelDisplay(r["TrangThai"]?.ToString());
-                        items.Add(new ChiTietChiPhiDichVuItem
-                        {
-                            NhomDichVu = "Nhà hàng",
-                            MaThamChieu = r["MaDatBan"].ToString() ?? "",
-                            TenDichVu = $"{r["TenNH"]} (Bữa {r["BuaAn"]})",
-                            ChiTiet = $"{r["SoLuongBan"]} bàn / {r["SoSuatAn"]} suất × {Convert.ToDecimal(r["DonGiaSuat"]):#,##0} đ (Ngày {Convert.ToDateTime(r["NgayAn"]):dd/MM/yyyy})",
-                            TrangThai = status,
-                            ThanhTien = status == "Đã hủy" ? 0m : Convert.ToDecimal(r["TongChiPhi"])
-                        });
-                    }
-                }
-
-                // 3. Hướng dẫn viên
-                string qHdv = @"
-                    SELECT pc.MaPhanCong, hdv.HoTen, pc.VaiTro, pc.NgayBatDau, pc.NgayKetThuc, pc.ThuLaoDuKien
-                    FROM PHANCONG_HDV pc
-                    JOIN HUONGDANVIEN hdv ON pc.MaHDV = hdv.MaHDV
-                    WHERE pc.MaDK = @MaDK";
-                using (var cmd = new SqlCommand(qHdv, conn))
-                {
-                    cmd.Parameters.AddWithValue("@MaDK", maDK);
-                    using var r = cmd.ExecuteReader();
-                    while (r.Read())
-                    {
-                        string rawRole = (r["VaiTro"]?.ToString() ?? "").ToLower();
-                        string roleDisplay = rawRole.Contains("thuyet") || rawRole.Contains("thuyết") ? "Thuyết minh viên" : "Trưởng đoàn";
-                        items.Add(new ChiTietChiPhiDichVuItem
-                        {
-                            NhomDichVu = "Hướng dẫn viên",
-                            MaThamChieu = r["MaPhanCong"].ToString() ?? "",
-                            TenDichVu = $"{r["HoTen"]} ({roleDisplay})",
-                            ChiTiet = $"Từ {Convert.ToDateTime(r["NgayBatDau"]):dd/MM/yyyy} đến {Convert.ToDateTime(r["NgayKetThuc"]):dd/MM/yyyy}",
-                            TrangThai = "Đã phân công",
-                            ThanhTien = Convert.ToDecimal(r["ThuLaoDuKien"])
-                        });
-                    }
-                }
-
-                // 4. Phương tiện vận chuyển (gắn trực tiếp theo phiếu Đăng ký Tour)
-                string qXe = @"
-                    SELECT MaDK, ISNULL(LoaiPhuongTien, N'Xe du lịch (16 chỗ)') AS LoaiPhuongTien,
-                           ISNULL(ChiPhiPhuongTien, 0) AS ChiPhiPhuongTien,
-                           NgayKhoiHanh, NgayKetThuc
-                    FROM DANGKY_TOUR
-                    WHERE MaDK = @MaDK";
-                using (var cmd = new SqlCommand(qXe, conn))
-                {
-                    cmd.Parameters.AddWithValue("@MaDK", maDK);
-                    using var r = cmd.ExecuteReader();
-                    while (r.Read())
-                    {
-                        string loaiXe = r["LoaiPhuongTien"]?.ToString() ?? "Xe du lịch (16 chỗ)";
-                        decimal chiPhiXe = Convert.ToDecimal(r["ChiPhiPhuongTien"]);
-                        DateTime ngayKH = Convert.ToDateTime(r["NgayKhoiHanh"]);
-                        DateTime ngayKT = Convert.ToDateTime(r["NgayKetThuc"]);
-                        int soNgay = Math.Max(1, (ngayKT.Date - ngayKH.Date).Days + 1);
-                        if (chiPhiXe > 0 || !string.IsNullOrWhiteSpace(loaiXe))
-                        {
-                            items.Add(new ChiTietChiPhiDichVuItem
-                            {
-                                NhomDichVu = "Phương tiện xe",
-                                MaThamChieu = maDK,
-                                TenDichVu = loaiXe,
-                                ChiTiet = $"{soNgay} ngày ({ngayKH:dd/MM}-{ngayKT:dd/MM}) • Đăng ký trực tiếp theo đoàn",
-                                TrangThai = "Theo phiếu ĐK",
-                                ThanhTien = chiPhiXe
-                            });
-                        }
-                    }
-                }
-
-                // 5. Vé tham quan theo lộ trình Tour
-                if (!string.IsNullOrWhiteSpace(maTour))
-                {
-                    string qVe = @"
-                        SELECT td.MaDiaDiem, dd.TenDiaDiem, td.ThuTuThamQuan, dd.GiaVe
-                        FROM TOUR_DIADIEM td
-                        JOIN DIADIEM_THAMQUAN dd ON td.MaDiaDiem = dd.MaDiaDiem
-                        WHERE td.MaTour = @MaTour
-                        ORDER BY td.ThuTuThamQuan ASC";
-                    using var cmd = new SqlCommand(qVe, conn);
-                    cmd.Parameters.AddWithValue("@MaTour", maTour);
-                    using var r = cmd.ExecuteReader();
-                    while (r.Read())
-                    {
-                        decimal giaVe = Convert.ToDecimal(r["GiaVe"]);
-                        items.Add(new ChiTietChiPhiDichVuItem
-                        {
-                            NhomDichVu = "Vé thắng cảnh",
-                            MaThamChieu = r["MaDiaDiem"].ToString() ?? "",
-                            TenDichVu = $"#{r["ThuTuThamQuan"]}. {r["TenDiaDiem"]}",
-                            ChiTiet = giaVe == 0 ? "Miễn phí vé tham quan" : $"{soLuongKhach} khách × {giaVe:#,##0} đ/vé",
-                            TrangThai = "Theo lộ trình",
-                            ThanhTien = giaVe * soLuongKhach
-                        });
-                    }
+                    it.TyTrongChiPhi = totalCost > 0 ? (double)(it.ThanhTien / totalCost * 100m) : 0d;
                 }
             }
             catch (Exception ex)
@@ -2191,6 +2694,348 @@ namespace TourManagerPro.Services
             }
 
             return items;
+        }
+
+        /// <summary>
+        /// Lấy toàn bộ bảng kê chi tiết từng khoản phí vận hành (KS, NH, HDV, Xe, Vé thắng cảnh)
+        /// cho danh sách đoàn đang hiển thị trên Báo biểu (tự động đối soát 100% với ChiPhiVeThamQuanSnapshot).
+        /// </summary>
+        public List<ChiTietChiPhiDichVuItem> GetBangKeChiTietChiPhiTheoDanhSachDoan(IEnumerable<BaoCaoLoiNhuanModel> bookings)
+        {
+            var items = new List<ChiTietChiPhiDichVuItem>();
+            var list = bookings?.ToList() ?? new List<BaoCaoLoiNhuanModel>();
+            if (list.Count == 0 || !TestConnection()) return items;
+
+            try
+            {
+                using var conn = new SqlConnection(ConnectionString);
+                conn.Open();
+
+                foreach (var b in list)
+                {
+                    AppendChiTietChiPhiForBooking(conn, items, b.MaDK, b.MaTour, b.SoLuongKhach, b.TenDoan, b.TenTour);
+                }
+
+                decimal grandTotalCost = items.Sum(x => x.ThanhTien);
+                foreach (var it in items)
+                {
+                    it.TyTrongChiPhi = grandTotalCost > 0 ? (double)(it.ThanhTien / grandTotalCost * 100m) : 0d;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Lỗi GetBangKeChiTietChiPhiTheoDanhSachDoan: {ex.Message}");
+            }
+
+            return items;
+        }
+
+        private static void AppendChiTietChiPhiForBooking(
+            SqlConnection conn,
+            List<ChiTietChiPhiDichVuItem> items,
+            string maDK,
+            string maTour,
+            int soLuongKhach,
+            string? tenDoan,
+            string? tenTour)
+        {
+            // 0. Đọc thông tin phiếu Đăng ký Tour trước để kiểm tra trạng thái hủy, xe và snapshot vé
+            bool isBookingCancelled = false;
+            string loaiXe = "Xe du lịch (16 chỗ)";
+            decimal chiPhiXe = 0m;
+            decimal? snapshotVe = null;
+            DateTime ngayKH = DateTime.Today;
+            DateTime ngayKT = DateTime.Today;
+            int soKhachThuc = soLuongKhach;
+            string resolvedTenDoan = tenDoan ?? "";
+            string resolvedTenTour = tenTour ?? "";
+            string resolvedMaTour = maTour ?? "";
+
+            string qBooking = @"
+                SELECT dk.MaDK, dk.MaTour,
+                       ISNULL(dk.TenDoan, ISNULL(kh.TenDoan, kh.HoTen)) AS TenDoan,
+                       t.TenTour,
+                       ISNULL(dk.TrangThai, N'') AS TrangThai,
+                       ISNULL(dk.LoaiPhuongTien, N'Xe du lịch (16 chỗ)') AS LoaiPhuongTien,
+                       ISNULL(dk.ChiPhiPhuongTien, 0) AS ChiPhiPhuongTien,
+                       dk.ChiPhiVeThamQuanSnapshot,
+                       dk.NgayKhoiHanh, dk.NgayKetThuc, dk.SoLuongKhach
+                FROM DANGKY_TOUR dk
+                JOIN TOUR t ON dk.MaTour = t.MaTour
+                JOIN KHACHHANG kh ON dk.MaKH = kh.MaKH
+                WHERE dk.MaDK = @MaDK";
+            using (var cmd = new SqlCommand(qBooking, conn))
+            {
+                cmd.Parameters.AddWithValue("@MaDK", maDK);
+                using var r = cmd.ExecuteReader();
+                if (r.Read())
+                {
+                    string stDk = r["TrangThai"]?.ToString() ?? "";
+                    isBookingCancelled = stDk.Equals("Đã hủy", StringComparison.OrdinalIgnoreCase)
+                                      || stDk.Equals("da_huy", StringComparison.OrdinalIgnoreCase);
+                    loaiXe = r["LoaiPhuongTien"]?.ToString() ?? "Xe du lịch (16 chỗ)";
+                    chiPhiXe = Convert.ToDecimal(r["ChiPhiPhuongTien"]);
+                    snapshotVe = r["ChiPhiVeThamQuanSnapshot"] == DBNull.Value
+                        ? null
+                        : Convert.ToDecimal(r["ChiPhiVeThamQuanSnapshot"]);
+                    ngayKH = Convert.ToDateTime(r["NgayKhoiHanh"]);
+                    ngayKT = Convert.ToDateTime(r["NgayKetThuc"]);
+                    soKhachThuc = Convert.ToInt32(r["SoLuongKhach"]);
+                    if (string.IsNullOrWhiteSpace(resolvedTenDoan)) resolvedTenDoan = r["TenDoan"]?.ToString() ?? "";
+                    if (string.IsNullOrWhiteSpace(resolvedTenTour)) resolvedTenTour = r["TenTour"]?.ToString() ?? "";
+                    if (string.IsNullOrWhiteSpace(resolvedMaTour)) resolvedMaTour = r["MaTour"]?.ToString() ?? "";
+                }
+            }
+
+            int soNgayTour = Math.Max(1, (ngayKT.Date - ngayKH.Date).Days + 1);
+
+            // 1. Khách sạn
+            string qKs = @"
+                SELECT dp.MaDatPhong, ks.TenKS, ISNULL(ks.HangSao, 3) AS HangSao, ISNULL(ks.DiaChi, N'') AS DiaChi,
+                       dp.LoaiPhong, dp.SoLuongPhong, dp.SoDem,
+                       dp.NgayNhan, dp.NgayTra, dp.DonGia, dp.TongChiPhi, ISNULL(dp.TrangThai, N'Đã xác nhận') AS TrangThai
+                FROM DATPHONG_KS dp
+                JOIN KHACHSAN ks ON dp.MaKS = ks.MaKS
+                WHERE dp.MaDK = @MaDK
+                ORDER BY dp.NgayNhan ASC, dp.MaDatPhong ASC";
+            using (var cmd = new SqlCommand(qKs, conn))
+            {
+                cmd.Parameters.AddWithValue("@MaDK", maDK);
+                using var r = cmd.ExecuteReader();
+                while (r.Read())
+                {
+                    string status = isBookingCancelled
+                        ? "Đã hủy"
+                        : ServiceStatusHelper.ToConfirmOrCancelDisplay(r["TrangThai"]?.ToString());
+                    int soPhong = Convert.ToInt32(r["SoLuongPhong"]);
+                    int soDem = Convert.ToInt32(r["SoDem"]);
+                    decimal donGia = Convert.ToDecimal(r["DonGia"]);
+                    decimal tongCp = Convert.ToDecimal(r["TongChiPhi"]);
+                    DateTime nhan = Convert.ToDateTime(r["NgayNhan"]);
+                    DateTime tra = Convert.ToDateTime(r["NgayTra"]);
+                    int hangSao = Convert.ToInt32(r["HangSao"]);
+                    string diaChi = r["DiaChi"]?.ToString() ?? "";
+
+                    items.Add(new ChiTietChiPhiDichVuItem
+                    {
+                        MaDK = maDK,
+                        TenDoan = resolvedTenDoan,
+                        MaTour = resolvedMaTour,
+                        TenTour = resolvedTenTour,
+                        NgayKhoiHanh = ngayKH,
+                        NhomDichVu = "Khách sạn",
+                        MaThamChieu = r["MaDatPhong"].ToString() ?? "",
+                        TenDichVu = $"{r["TenKS"]} ({hangSao}★) — {r["LoaiPhong"]}",
+                        ThoiGianThucHien = $"{nhan:dd/MM/yyyy} → {tra:dd/MM/yyyy}",
+                        SoLuongQuyCach = $"{soPhong} phòng × {soDem} đêm",
+                        DonGia = donGia,
+                        DonViTinh = "phòng/đêm",
+                        ChiTiet = $"{soPhong} phòng × {soDem} đêm × {donGia:#,##0} đ ({nhan:dd/MM}–{tra:dd/MM})",
+                        TrangThai = status,
+                        ThanhTien = status == "Đã hủy" ? 0m : tongCp,
+                        GhiChu = isBookingCancelled ? "Hủy theo phiếu ĐK" : diaChi
+                    });
+                }
+            }
+
+            // 2. Nhà hàng
+            string qNh = @"
+                SELECT db.MaDatBan, nh.TenNH, ISNULL(nh.DacSan, N'') AS DacSan,
+                       ISNULL(db.BuaAn, N'Trưa') AS BuaAn, db.SoLuongBan, db.SoSuatAn,
+                       db.NgayAn, db.DonGiaSuat, db.TongChiPhi, ISNULL(db.TrangThai, N'Đã xác nhận') AS TrangThai
+                FROM DATBAN_NH db
+                JOIN NHAHANG nh ON db.MaNH = nh.MaNH
+                WHERE db.MaDK = @MaDK
+                ORDER BY db.NgayAn ASC, db.MaDatBan ASC";
+            using (var cmd = new SqlCommand(qNh, conn))
+            {
+                cmd.Parameters.AddWithValue("@MaDK", maDK);
+                using var r = cmd.ExecuteReader();
+                while (r.Read())
+                {
+                    string status = isBookingCancelled
+                        ? "Đã hủy"
+                        : ServiceStatusHelper.ToConfirmOrCancelDisplay(r["TrangThai"]?.ToString());
+                    int soBan = Convert.ToInt32(r["SoLuongBan"]);
+                    int soSuat = Convert.ToInt32(r["SoSuatAn"]);
+                    decimal donGiaSuat = Convert.ToDecimal(r["DonGiaSuat"]);
+                    decimal tongCp = Convert.ToDecimal(r["TongChiPhi"]);
+                    DateTime ngayAn = Convert.ToDateTime(r["NgayAn"]);
+                    string dacSan = r["DacSan"]?.ToString() ?? "";
+
+                    items.Add(new ChiTietChiPhiDichVuItem
+                    {
+                        MaDK = maDK,
+                        TenDoan = resolvedTenDoan,
+                        MaTour = resolvedMaTour,
+                        TenTour = resolvedTenTour,
+                        NgayKhoiHanh = ngayKH,
+                        NhomDichVu = "Nhà hàng",
+                        MaThamChieu = r["MaDatBan"].ToString() ?? "",
+                        TenDichVu = $"{r["TenNH"]} — Bữa {r["BuaAn"]}",
+                        ThoiGianThucHien = $"{ngayAn:dd/MM/yyyy}",
+                        SoLuongQuyCach = $"{soBan} bàn ({soSuat} suất)",
+                        DonGia = donGiaSuat,
+                        DonViTinh = "suất",
+                        ChiTiet = $"{soBan} bàn / {soSuat} suất × {donGiaSuat:#,##0} đ (Ngày {ngayAn:dd/MM/yyyy})",
+                        TrangThai = status,
+                        ThanhTien = status == "Đã hủy" ? 0m : tongCp,
+                        GhiChu = isBookingCancelled ? "Hủy theo phiếu ĐK" : (string.IsNullOrWhiteSpace(dacSan) ? "" : $"Đặc sản: {dacSan}")
+                    });
+                }
+            }
+
+            // 3. Hướng dẫn viên
+            string qHdv = @"
+                SELECT pc.MaPhanCong, hdv.HoTen, ISNULL(hdv.SoTheHDV, '') AS SoTheHDV,
+                       ISNULL(hdv.ThuLaoNgay, 0) AS ThuLaoNgay,
+                       pc.VaiTro, pc.NgayBatDau, pc.NgayKetThuc, pc.ThuLaoDuKien, ISNULL(pc.GhiChu, N'') AS GhiChu
+                FROM PHANCONG_HDV pc
+                JOIN HUONGDANVIEN hdv ON pc.MaHDV = hdv.MaHDV
+                WHERE pc.MaDK = @MaDK
+                ORDER BY pc.NgayBatDau ASC, pc.MaPhanCong ASC";
+            using (var cmd = new SqlCommand(qHdv, conn))
+            {
+                cmd.Parameters.AddWithValue("@MaDK", maDK);
+                using var r = cmd.ExecuteReader();
+                while (r.Read())
+                {
+                    string rawRole = (r["VaiTro"]?.ToString() ?? "").ToLower();
+                    string roleDisplay = rawRole.Contains("thuyet") || rawRole.Contains("thuyết") ? "Thuyết minh viên" : "Trưởng đoàn";
+                    DateTime bd = Convert.ToDateTime(r["NgayBatDau"]);
+                    DateTime kt = Convert.ToDateTime(r["NgayKetThuc"]);
+                    int soNgayHdv = Math.Max(1, (kt.Date - bd.Date).Days + 1);
+                    decimal thuLao = Convert.ToDecimal(r["ThuLaoDuKien"]);
+                    decimal thuLaoNgay = Convert.ToDecimal(r["ThuLaoNgay"]);
+                    decimal donGiaHdv = soNgayHdv > 0 ? Math.Round(thuLao / soNgayHdv, 0) : thuLao;
+                    string ghiChuPc = r["GhiChu"]?.ToString()?.Trim() ?? "";
+                    string soThe = r["SoTheHDV"]?.ToString()?.Trim() ?? "";
+
+                    string note = (!string.IsNullOrWhiteSpace(ghiChuPc) && !ghiChuPc.Equals("không có", StringComparison.OrdinalIgnoreCase))
+                        ? ghiChuPc
+                        : (string.IsNullOrWhiteSpace(soThe) ? $"Định mức HDV: {thuLaoNgay:#,##0} đ/ngày" : $"Thẻ: {soThe} • ĐM {thuLaoNgay:#,##0} đ/ngày");
+
+                    items.Add(new ChiTietChiPhiDichVuItem
+                    {
+                        MaDK = maDK,
+                        TenDoan = resolvedTenDoan,
+                        MaTour = resolvedMaTour,
+                        TenTour = resolvedTenTour,
+                        NgayKhoiHanh = ngayKH,
+                        NhomDichVu = "Hướng dẫn viên",
+                        MaThamChieu = r["MaPhanCong"].ToString() ?? "",
+                        TenDichVu = $"{r["HoTen"]} — {roleDisplay}",
+                        ThoiGianThucHien = $"{bd:dd/MM/yyyy} → {kt:dd/MM/yyyy}",
+                        SoLuongQuyCach = $"{soNgayHdv} ngày",
+                        DonGia = donGiaHdv,
+                        DonViTinh = "ngày",
+                        ChiTiet = $"{soNgayHdv} ngày ({bd:dd/MM}–{kt:dd/MM/yyyy}) • {donGiaHdv:#,##0} đ/ngày",
+                        TrangThai = isBookingCancelled ? "Đã hủy" : "Đã phân công",
+                        ThanhTien = isBookingCancelled ? 0m : thuLao,
+                        GhiChu = isBookingCancelled ? "Hủy theo phiếu ĐK" : note
+                    });
+                }
+            }
+
+            // 4. Phương tiện vận chuyển (gắn trực tiếp theo phiếu Đăng ký Tour)
+            if (chiPhiXe > 0 || !string.IsNullOrWhiteSpace(loaiXe))
+            {
+                decimal donGiaXeNgay = soNgayTour > 0 ? Math.Round(chiPhiXe / soNgayTour, 0) : chiPhiXe;
+                decimal binhQuanKhachXe = soKhachThuc > 0 ? Math.Round(chiPhiXe / soKhachThuc, 0) : 0m;
+                items.Add(new ChiTietChiPhiDichVuItem
+                {
+                    MaDK = maDK,
+                    TenDoan = resolvedTenDoan,
+                    MaTour = resolvedMaTour,
+                    TenTour = resolvedTenTour,
+                    NgayKhoiHanh = ngayKH,
+                    NhomDichVu = "Phương tiện xe",
+                    MaThamChieu = maDK,
+                    TenDichVu = loaiXe,
+                    ThoiGianThucHien = $"{ngayKH:dd/MM/yyyy} → {ngayKT:dd/MM/yyyy}",
+                    SoLuongQuyCach = $"{soNgayTour} ngày ({soKhachThuc} khách)",
+                    DonGia = donGiaXeNgay,
+                    DonViTinh = "ngày",
+                    ChiTiet = $"{soNgayTour} ngày ({ngayKH:dd/MM}–{ngayKT:dd/MM}) • ~{donGiaXeNgay:#,##0} đ/ngày",
+                    TrangThai = isBookingCancelled ? "Đã hủy" : "Theo phiếu ĐK",
+                    ThanhTien = isBookingCancelled ? 0m : chiPhiXe,
+                    GhiChu = isBookingCancelled ? "Hủy theo phiếu ĐK" : $"Bình quân {binhQuanKhachXe:#,##0} đ/khách"
+                });
+            }
+
+            // 5. Vé tham quan theo lộ trình Tour (+ đối soát ChiPhiVeThamQuanSnapshot)
+            if (!string.IsNullOrWhiteSpace(resolvedMaTour))
+            {
+                decimal sumLiveTickets = 0m;
+                string qVe = @"
+                    SELECT td.MaDiaDiem, dd.TenDiaDiem, ISNULL(dd.ChuDe, N'') AS ChuDe,
+                           td.ThuTuThamQuan, dd.GiaVe, ISNULL(td.GhiChu, N'') AS GhiChu
+                    FROM TOUR_DIADIEM td
+                    JOIN DIADIEM_THAMQUAN dd ON td.MaDiaDiem = dd.MaDiaDiem
+                    WHERE td.MaTour = @MaTour
+                    ORDER BY td.ThuTuThamQuan ASC";
+                using (var cmd = new SqlCommand(qVe, conn))
+                {
+                    cmd.Parameters.AddWithValue("@MaTour", resolvedMaTour);
+                    using var r = cmd.ExecuteReader();
+                    while (r.Read())
+                    {
+                        decimal giaVe = Convert.ToDecimal(r["GiaVe"]);
+                        decimal thanhTienVe = isBookingCancelled ? 0m : giaVe * soKhachThuc;
+                        sumLiveTickets += giaVe * soKhachThuc;
+                        string tdNote = r["GhiChu"]?.ToString()?.Trim() ?? "";
+                        string chuDe = r["ChuDe"]?.ToString()?.Trim() ?? "";
+
+                        items.Add(new ChiTietChiPhiDichVuItem
+                        {
+                            MaDK = maDK,
+                            TenDoan = resolvedTenDoan,
+                            MaTour = resolvedMaTour,
+                            TenTour = resolvedTenTour,
+                            NgayKhoiHanh = ngayKH,
+                            NhomDichVu = "Vé thắng cảnh",
+                            MaThamChieu = r["MaDiaDiem"].ToString() ?? "",
+                            TenDichVu = $"#{r["ThuTuThamQuan"]}. {r["TenDiaDiem"]}",
+                            ThoiGianThucHien = $"{ngayKH:dd/MM/yyyy} → {ngayKT:dd/MM/yyyy}",
+                            SoLuongQuyCach = $"{soKhachThuc} vé",
+                            DonGia = giaVe,
+                            DonViTinh = "vé",
+                            ChiTiet = giaVe == 0 ? "Miễn phí vé tham quan" : $"{soKhachThuc} khách × {giaVe:#,##0} đ/vé",
+                            TrangThai = isBookingCancelled ? "Đã hủy" : "Theo lộ trình",
+                            ThanhTien = thanhTienVe,
+                            GhiChu = isBookingCancelled
+                                ? "Hủy theo phiếu ĐK"
+                                : (!string.IsNullOrWhiteSpace(tdNote) && !tdNote.Equals("không có", StringComparison.OrdinalIgnoreCase) ? tdNote : chuDe)
+                        });
+                    }
+                }
+
+                // Đối soát chênh lệch nếu giá vé điểm tham quan thay đổi sau thời điểm chốt phiếu đăng ký
+                if (!isBookingCancelled && snapshotVe.HasValue && snapshotVe.Value != sumLiveTickets)
+                {
+                    decimal diff = snapshotVe.Value - sumLiveTickets;
+                    decimal diffPerGuest = soKhachThuc > 0 ? Math.Round(diff / soKhachThuc, 0) : diff;
+                    items.Add(new ChiTietChiPhiDichVuItem
+                    {
+                        MaDK = maDK,
+                        TenDoan = resolvedTenDoan,
+                        MaTour = resolvedMaTour,
+                        TenTour = resolvedTenTour,
+                        NgayKhoiHanh = ngayKH,
+                        NhomDichVu = "Vé thắng cảnh",
+                        MaThamChieu = "CHOT-GIA",
+                        TenDichVu = "Điều chỉnh theo giá vé chốt lúc đặt Tour",
+                        ThoiGianThucHien = $"{ngayKH:dd/MM/yyyy}",
+                        SoLuongQuyCach = $"{soKhachThuc} khách",
+                        DonGia = diffPerGuest,
+                        DonViTinh = "khách",
+                        ChiTiet = $"Chốt giá {snapshotVe.Value:#,##0} đ vs Giá hiện hành {sumLiveTickets:#,##0} đ",
+                        TrangThai = "Điều chỉnh chốt giá",
+                        ThanhTien = diff,
+                        GhiChu = "Bảo toàn chi phí vé đã chốt khi lập phiếu ĐK"
+                    });
+                }
+            }
         }
 
         // =========================================================================

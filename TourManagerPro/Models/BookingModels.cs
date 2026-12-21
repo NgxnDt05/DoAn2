@@ -37,10 +37,13 @@ namespace TourManagerPro.Models
         public string MaTour { get; set; } = string.Empty;
         public string TenTour { get; set; } = string.Empty;
         public string MaKH { get; set; } = string.Empty;
+        public string LoaiKhach { get; set; } = "ca_nhan";
         public string TenKhach { get; set; } = string.Empty;
         public string TenDoan { get; set; } = string.Empty;
         public string SoDienThoai { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
+        public string NguoiTao { get; set; } = string.Empty;
+        public DateTime NgayTao { get; set; } = DateTime.Now;
         public DateTime NgayKhoiHanh { get; set; }
         public DateTime NgayKetThuc { get; set; }
         public int SoLuongKhach { get; set; } = 1;
@@ -106,6 +109,19 @@ namespace TourManagerPro.Models
             return GetDonGiaPhuongTienNgay(loaiPhuongTien) * soNgay;
         }
 
+        /// <summary>
+        /// Phân bổ chi phí xe cố định của gói Tour có sẵn theo tỷ lệ số khách (Hướng A: tránh lỗ ảo cho phiếu khách lẻ ghép đoàn).
+        /// </summary>
+        public static decimal TinhChiPhiPhuongTienPhanBo(TourModel tour, int soKhach)
+        {
+            if (tour == null || soKhach <= 0) return 0m;
+            int soNgay = Math.Max(1, tour.SoNgay);
+            int stdGuests = Math.Max(1, tour.SoKhachTieuChuanEffective);
+            decimal xeMoiNgay = tour.ChiPhiXeNgay > 0 ? tour.ChiPhiXeNgay : GetDonGiaPhuongTienNgay(tour.LoaiPhuongTienMacDinh);
+            decimal tongXeTour = xeMoiNgay * soNgay;
+            return Math.Round((tongXeTour / stdGuests) * soKhach, 0, MidpointRounding.AwayFromZero);
+        }
+
         private string _ghiChu = "không có";
         public string GhiChu
         {
@@ -120,6 +136,7 @@ namespace TourManagerPro.Models
         public string ChiPhiPhuongTienFormatted => ChiPhiPhuongTien.ToString("#,##0", CultureInfo.InvariantCulture) + " đ";
         public string NgayKhoiHanhFormatted => NgayKhoiHanh.ToString("dd/MM/yyyy");
         public string NgayKetThucFormatted => NgayKetThuc.ToString("dd/MM/yyyy");
+        public string DisplayCombo => $"[{MaDK}] {TenDoan} — {TenTour} ({NgayKhoiHanhFormatted}–{NgayKetThucFormatted})";
 
         public string TrangThaiDisplay
         {

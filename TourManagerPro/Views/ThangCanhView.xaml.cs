@@ -6,6 +6,8 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
+using Microsoft.Win32;
+using TourManagerPro.Helpers;
 using TourManagerPro.Models;
 using TourManagerPro.Services;
 
@@ -27,11 +29,28 @@ namespace TourManagerPro.Views
         {
             InitializeComponent();
             InitSources();
+            ApplyRolePermissions();
             LoadData();
             RegisterEvents();
             ResetForm();
             ResetDiaDiemForm();
             _isInitialized = true;
+        }
+
+        private void ApplyRolePermissions()
+        {
+            string role = UserSession.CurrentUser?.VaiTro ?? "Admin";
+            bool canEdit = role is "Admin" or "DieuHanh" or "KinhDoanh";
+            if (!canEdit)
+            {
+                btnThemLoTrinh.Visibility = Visibility.Collapsed;
+                btnXoaLoTrinh.Visibility = Visibility.Collapsed;
+                btnThemDD.Visibility = Visibility.Collapsed;
+                btnCapNhatDD.Visibility = Visibility.Collapsed;
+                btnXoaDD.Visibility = Visibility.Collapsed;
+                btnChonAnhDD.Visibility = Visibility.Collapsed;
+                lblModeHintDiaDiem.Text = "Chế độ chỉ xem danh mục thắng cảnh & di tích (liên hệ Admin/Điều hành để chỉnh sửa).";
+            }
         }
 
         private void InitSources()
@@ -194,6 +213,7 @@ namespace TourManagerPro.Views
             btnCapNhatDD.Click += BtnCapNhatDD_Click;
             btnXoaDD.Click += BtnXoaDD_Click;
             btnLamMoiDD.Click += (s, e) => ResetDiaDiemForm();
+            btnChonAnhDD.Click += BtnChonAnhDD_Click;
             txtTimKiemDiaDiem.TextChanged += (s, e) => HienThiDanhSachDiaDiem();
 
             dgvDanhSachDiaDiem.SelectionChanged += (s, e) =>
@@ -216,6 +236,8 @@ namespace TourManagerPro.Views
                 if (_isInitialized && e.NewValue is bool visible && visible)
                 {
                     LoadToursDropdown();
+                    LoadDiaDiemCatalog();
+                    LoadLoTrinh((cboLocTour.SelectedItem as TourModel)?.MaTour ?? "");
                 }
             };
         }
@@ -383,6 +405,8 @@ namespace TourManagerPro.Views
             txtTenDiaDiem.Text = dd.TenDiaDiem;
             txtGiaVeDiaDiem.Text = dd.GiaVe.ToString("#,##0");
             txtMoTaDiaDiem.Text = dd.MoTa == "không có" ? "" : dd.MoTa;
+            txtHinhAnhDD.Text = dd.HinhAnh ?? "";
+            imgPreviewDD.Source = ImageAssetHelper.LoadBitmapSafe(dd.HinhAnh, decodePixelWidth: 200);
 
             // Khớp chủ đề trong ComboBox
             string chuDe = (dd.ChuDe ?? "").Trim();
@@ -409,7 +433,33 @@ namespace TourManagerPro.Views
             if (cboChuDe.Items.Count > 0) cboChuDe.SelectedIndex = 0;
             txtGiaVeDiaDiem.Text = "0";
             txtMoTaDiaDiem.Clear();
+            txtHinhAnhDD.Clear();
+            imgPreviewDD.Source = null;
             lblModeHintDiaDiem.Text = "Chế độ: Đang thêm mới thắng cảnh / di tích (Tên yêu cầu ít nhất 10 ký tự)";
+        }
+
+        private void BtnChonAnhDD_Click(object sender, RoutedEventArgs e)
+        {
+            var dlg = new OpenFileDialog
+            {
+                Title = "Chọn hình ảnh minh họa cho địa điểm tham quan",
+                Filter = "Tệp hình ảnh (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp"
+            };
+            if (dlg.ShowDialog() == true)
+            {
+                try
+                {
+                    string prefix = string.IsNullOrWhiteSpace(txtMaDiaDiem.Text) ? "place" : txtMaDiaDiem.Text.Trim();
+                    string savedFile = ImageAssetHelper.ImportImageToPlacesFolder(dlg.FileName, prefix);
+                    txtHinhAnhDD.Text = savedFile;
+                    imgPreviewDD.Source = ImageAssetHelper.LoadBitmapSafe(savedFile, decodePixelWidth: 200);
+                    ShowToast($"Đã nạp ảnh minh họa '{savedFile}'! Bấm Thêm mới hoặc Cập nhật để lưu.");
+                }
+                catch (Exception ex)
+                {
+                    ShowToast($"Không thể nạp ảnh: {ex.Message}", isError: true);
+                }
+            }
         }
 
         private bool ValidateDiaDiemInputs(out decimal giaVe)
@@ -480,7 +530,8 @@ namespace TourManagerPro.Views
                 TenDiaDiem = txtTenDiaDiem.Text.Trim(),
                 ChuDe = cboChuDe.SelectedItem?.ToString() ?? "Lịch sử & Di sản",
                 GiaVe = giaVe,
-                MoTa = string.IsNullOrWhiteSpace(txtMoTaDiaDiem.Text) ? "không có" : txtMoTaDiaDiem.Text.Trim()
+                MoTa = string.IsNullOrWhiteSpace(txtMoTaDiaDiem.Text) ? "không có" : txtMoTaDiaDiem.Text.Trim(),
+                HinhAnh = txtHinhAnhDD.Text.Trim()
             };
 
             var (ok, msg) = _dbService.AddDiaDiemThamQuan(model);
@@ -515,7 +566,8 @@ namespace TourManagerPro.Views
                 DiaChi = _selectedDiaDiem.DiaChi,
                 ChuDe = cboChuDe.SelectedItem?.ToString() ?? _selectedDiaDiem.ChuDe,
                 GiaVe = giaVe,
-                MoTa = string.IsNullOrWhiteSpace(txtMoTaDiaDiem.Text) ? "không có" : txtMoTaDiaDiem.Text.Trim()
+                MoTa = string.IsNullOrWhiteSpace(txtMoTaDiaDiem.Text) ? "không có" : txtMoTaDiaDiem.Text.Trim(),
+                HinhAnh = txtHinhAnhDD.Text.Trim()
             };
 
             var (ok, msg) = _dbService.UpdateDiaDiemThamQuan(updated);

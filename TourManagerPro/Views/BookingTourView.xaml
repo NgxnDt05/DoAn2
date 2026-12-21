@@ -92,9 +92,17 @@
                             <TextBlock Text="MÃ PHIẾU ĐĂNG KÝ *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <TextBox x:Name="txtMaDK" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: DK2026005" Margin="0,0,0,14"/>
 
-                            <!-- Chọn Tour Du Lịch -->
-                            <TextBlock Text="CHỌN TOUR DU LỊCH *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                            <ComboBox x:Name="cboTour" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,14"/>
+                            <!-- Chọn Tour Du Lịch + Nút xem chi tiết gói Tour -->
+                            <TextBlock Text="CHỌN TOUR DU LỊCH CÓ SẴN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <Grid Margin="0,0,0,14">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="8"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="cboTour" Grid.Column="0" Style="{StaticResource ModernComboBoxStyle}"/>
+                                <Button x:Name="btnXemChiTietTour" Grid.Column="2" Content="Chi tiết Tour" Height="38" Padding="12,0" Background="#E0F2FE" Foreground="#0369A1" BorderBrush="#7DD3FC" BorderThickness="1" FontSize="12" FontWeight="SemiBold" Cursor="Hand" ToolTip="Xem bảng chi tiết dịch vụ, hình ảnh và giá vé của Tour này"/>
+                            </Grid>
 
                             <!-- Họ tên khách đại diện -->
                             <TextBlock Text="HỌ VÀ TÊN KHÁCH ĐẠI DIỆN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
@@ -225,21 +233,38 @@
                         </StackPanel>
                     </Grid>
 
-                    <!-- Buttons -->
+                    <!-- Buttons + Tự động sinh dịch vụ gói Tour + In Hóa đơn -->
                     <Grid Grid.Row="2">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
 
-                        <TextBlock x:Name="lblModeHint" Text="Chế độ: Đang lập phiếu đăng ký mới (Chọn tour và nhập khách)" FontSize="12" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        <CheckBox x:Name="chkTuDongSinhDichVu"
+                                  Grid.Row="0"
+                                  IsChecked="True"
+                                  Content="Tự động tạo phiếu Đặt phòng Khách sạn &amp; Đặt bàn Nhà hàng theo định mức gói Tour khi lập phiếu mới"
+                                  FontSize="12"
+                                  FontWeight="SemiBold"
+                                  Foreground="#0369A1"
+                                  Margin="0,0,0,12"/>
 
-                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button x:Name="btnLamMoi" Content="Làm mới" Style="{StaticResource BtnReset}" Width="110" Margin="0,0,10,0"/>
-                            <Button x:Name="btnXoa" Content="Xóa phiếu" Style="{StaticResource BtnDanger}" Width="115" Margin="0,0,10,0"/>
-                            <Button x:Name="btnCapNhat" Content="Cập nhật" Style="{StaticResource BtnUpdate}" Width="120" Margin="0,0,10,0"/>
-                            <Button x:Name="btnThem" Content="Lập phiếu đặt" Style="{StaticResource BtnPrimary}" Width="140"/>
-                        </StackPanel>
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <TextBlock x:Name="lblModeHint" Text="Chế độ: Đang lập phiếu đăng ký mới (Chọn tour có sẵn và nhập thông tin khách)" FontSize="12" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
+                                <Button x:Name="btnInHoaDon" Content="In Hóa đơn (PDF)" Style="{StaticResource ActionButtonStyle}" Background="#0F172A" Height="40" Padding="14,0" Tag="{StaticResource IconPrint}" Margin="0,0,10,0"/>
+                                <Button x:Name="btnLamMoi" Content="Làm mới" Style="{StaticResource BtnReset}" Width="105" Margin="0,0,10,0"/>
+                                <Button x:Name="btnXoa" Content="Xóa phiếu" Style="{StaticResource BtnDanger}" Width="110" Margin="0,0,10,0"/>
+                                <Button x:Name="btnCapNhat" Content="Cập nhật" Style="{StaticResource BtnUpdate}" Width="115" Margin="0,0,10,0"/>
+                                <Button x:Name="btnThem" Content="Lập phiếu đặt" Style="{StaticResource BtnPrimary}" Width="135"/>
+                            </StackPanel>
+                        </Grid>
                     </Grid>
                 </Grid>
             </Border>

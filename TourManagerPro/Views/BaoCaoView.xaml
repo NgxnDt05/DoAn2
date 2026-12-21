@@ -4,7 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              mc:Ignorable="d" 
-             d:DesignHeight="1350" d:DesignWidth="1240"
+             d:DesignHeight="1450" d:DesignWidth="1280"
              Background="Transparent">
 
     <UserControl.Resources>
@@ -19,11 +19,26 @@
             <Setter Property="FontSize" Value="11.5"/>
         </Style>
 
+        <Style x:Key="CostCardClickableStyle" TargetType="Border">
+            <Setter Property="Background" Value="#F8FAFC"/>
+            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="10"/>
+            <Setter Property="Padding" Value="12,11"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#F1F5F9"/>
+                    <Setter Property="BorderBrush" Value="#94A3B8"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
         <Style x:Key="CostProgressBarStyle" TargetType="ProgressBar">
-            <Setter Property="Height" Value="8"/>
+            <Setter Property="Height" Value="7"/>
             <Setter Property="Minimum" Value="0"/>
             <Setter Property="Maximum" Value="100"/>
-            <Setter Property="Background" Value="#F1F5F9"/>
+            <Setter Property="Background" Value="#E2E8F0"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -47,6 +62,7 @@
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
                 <!-- TOAST BANNER -->
@@ -61,7 +77,7 @@
                 </Border>
 
                 <!-- 1. BỘ LỌC THỜI GIAN, PHÂN TÍCH & XUẤT BÁO BIỂU -->
-                <Border Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
+                <Border Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,18" Effect="{StaticResource CardDropShadow}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -76,8 +92,8 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Vertical">
-                                <TextBlock Text="BÁO BIỂU THỐNG KÊ DOANH THU, DÒNG TIỀN &amp; PHÂN TÍCH LỢI NHUẬN GỘP" FontSize="16.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Tổng hợp từ SQL Server (sp_BaoCaoDoanhThuVaLoiNhuanTour), tự động loại trừ dịch vụ Đã hủy và theo dõi công nợ theo đoàn" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                                <TextBlock Text="BÁO BIỂU DOANH THU, BẢNG KÊ CHI TIẾT CHI PHÍ &amp; PHÂN TÍCH LỢI NHUẬN" FontSize="16.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Tổng hợp từ SQL Server, bóc tách từng khoản phí (Khách sạn, Nhà hàng, HDV, Xe, Vé thắng cảnh) và đối soát dòng tiền công nợ" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
 
                             <Border Grid.Column="1" Background="#F1F5F9" CornerRadius="10" Padding="4" VerticalAlignment="Center" Margin="16,0,0,0">
@@ -85,8 +101,8 @@
                                     <RadioButton x:Name="rdoKyHomNay" Content="Hôm nay" GroupName="QuickPeriod" Style="{StaticResource PeriodPillStyle}"/>
                                     <RadioButton x:Name="rdoKyThangNay" Content="Tháng này" GroupName="QuickPeriod" Style="{StaticResource PeriodPillStyle}"/>
                                     <RadioButton x:Name="rdoKyQuyNay" Content="Quý này" GroupName="QuickPeriod" Style="{StaticResource PeriodPillStyle}"/>
-                                    <RadioButton x:Name="rdoKyNamNay" Content="Năm nay" GroupName="QuickPeriod" IsChecked="True" Style="{StaticResource PeriodPillStyle}"/>
-                                    <RadioButton x:Name="rdoKyTatCa" Content="Tất cả" GroupName="QuickPeriod" Style="{StaticResource PeriodPillStyle}"/>
+                                    <RadioButton x:Name="rdoKyNamNay" Content="Năm nay" GroupName="QuickPeriod" Style="{StaticResource PeriodPillStyle}"/>
+                                    <RadioButton x:Name="rdoKyTatCa" Content="Tất cả" GroupName="QuickPeriod" IsChecked="True" Style="{StaticResource PeriodPillStyle}"/>
                                 </StackPanel>
                             </Border>
                         </Grid>
@@ -140,7 +156,7 @@
 
                             <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                                 <CheckBox x:Name="chkBaoGomDaHuy"
-                                          Content="Bao gồm đoàn 'Đã hủy'"
+                                          Content="Bao gồm đoàn 'Đã hủy' (0 đ)"
                                           FontSize="12.5"
                                           Foreground="{StaticResource TextSecondaryBrush}"
                                           VerticalAlignment="Center"
@@ -157,14 +173,14 @@
                                 <Button x:Name="btnXemChiTietDoan" Content="Chi tiết đoàn" Style="{StaticResource SmallActionBtnStyle}" Background="#475569" Tag="{StaticResource IconSearch}" Margin="0,0,10,0"/>
                                 <Button x:Name="btnLocBaoCao" Content="Lập Báo Biểu" Style="{StaticResource BtnPrimary}" Height="38" Padding="16,0" Margin="0,0,10,0"/>
                                 <Button x:Name="btnXuatBaoCao" Content="Xuất CSV (Excel)" Style="{StaticResource BtnUpdate}" Height="38" Padding="16,0" Margin="0,0,10,0"/>
-                                <Button x:Name="btnInBaoCao" Content="In / Xuất PDF" Style="{StaticResource SmallActionBtnStyle}" Background="#0F172A" Tag="{StaticResource IconChart}"/>
+                                <Button x:Name="btnInBaoCao" Content="Xem &amp; In PDF" Style="{StaticResource SmallActionBtnStyle}" Background="#0F172A" Tag="{StaticResource IconChart}"/>
                             </StackPanel>
                         </Grid>
                     </Grid>
                 </Border>
 
                 <!-- 2. 4 THẺ KPI TÀI CHÍNH TỔNG HỢP -->
-                <Grid Grid.Row="1" Margin="0,0,0,20">
+                <Grid Grid.Row="1" Margin="0,0,0,18">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
                         <ColumnDefinition Width="16"/>
@@ -177,164 +193,151 @@
 
                     <!-- KPI 1: DOANH THU HỢP ĐỒNG -->
                     <Border Grid.Column="0" Style="{StaticResource KpiCardStyle}">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="DOANH THU HỢP ĐỒNG" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            <TextBlock x:Name="lblTongDoanhThu" Grid.Row="1" Text="0 đ" FontSize="21" FontWeight="Bold" Foreground="#0284C7" Margin="0,8,0,4"/>
-                            <TextBlock x:Name="lblSoDoanTour" Grid.Row="2" Text="0 đoàn • 0 lượt khách" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
-                        </Grid>
+                        <StackPanel>
+                            <TextBlock Text="DOANH THU HỢP ĐỒNG" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="lblTongDoanhThu" Text="0 đ" FontSize="20.5" FontWeight="Bold" Foreground="#0284C7" Margin="0,7,0,4"/>
+                            <TextBlock x:Name="lblSoDoanTour" Text="0 đoàn • 0 lượt khách" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="lblDoanhThuBinhQuan" Text="TB: 0 đ / khách" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
                     </Border>
 
                     <!-- KPI 2: THỰC THU & CÔNG NỢ -->
                     <Border Grid.Column="2" Style="{StaticResource KpiCardStyle}">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="ĐÃ THU (CỌC / THANH TOÁN)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            <TextBlock x:Name="lblTongDaThu" Grid.Row="1" Text="0 đ" FontSize="21" FontWeight="Bold" Foreground="#7C3AED" Margin="0,8,0,4"/>
-                            <TextBlock x:Name="lblTongConLai" Grid.Row="2" Text="Còn phải thu: 0 đ" FontSize="11.5" FontWeight="SemiBold" Foreground="#D97706"/>
-                        </Grid>
+                        <StackPanel>
+                            <TextBlock Text="ĐÃ THU (CỌC / QUYẾT TOÁN)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="lblTongDaThu" Text="0 đ" FontSize="20.5" FontWeight="Bold" Foreground="#7C3AED" Margin="0,7,0,4"/>
+                            <TextBlock x:Name="lblTongConLai" Text="Còn phải thu: 0 đ" FontSize="11.5" FontWeight="SemiBold" Foreground="#D97706"/>
+                            <TextBlock x:Name="lblPhanBoThanhToan" Text="CK: 0 đ • TM: 0 đ" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
                     </Border>
 
                     <!-- KPI 3: TỔNG CHI PHÍ VẬN HÀNH -->
                     <Border Grid.Column="4" Style="{StaticResource KpiCardStyle}">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="CHI PHÍ VẬN HÀNH ĐOÀN" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            <TextBlock x:Name="lblTongChiPhi" Grid.Row="1" Text="0 đ" FontSize="21" FontWeight="Bold" Foreground="#D97706" Margin="0,8,0,4"/>
-                            <TextBlock x:Name="lblTyTrongChiPhi" Grid.Row="2" Text="Chiếm 0.0% doanh thu" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}"/>
-                        </Grid>
+                        <StackPanel>
+                            <TextBlock Text="CHI PHÍ VẬN HÀNH (5 HẠNG MỤC)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="lblTongChiPhi" Text="0 đ" FontSize="20.5" FontWeight="Bold" Foreground="#D97706" Margin="0,7,0,4"/>
+                            <TextBlock x:Name="lblTyTrongChiPhi" Text="Chiếm 0.0% doanh thu" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="lblChiPhiBinhQuan" Text="TB: 0 đ / khách • 0 khoản phí" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
                     </Border>
 
                     <!-- KPI 4: LỢI NHUẬN GỘP -->
                     <Border Grid.Column="6" Style="{StaticResource KpiCardStyle}">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-                            <TextBlock Grid.Row="0" Text="LỢI NHUẬN GỘP KINH DOANH" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                            <TextBlock x:Name="lblLoiNhuanGop" Grid.Row="1" Text="0 đ" FontSize="21" FontWeight="Bold" Foreground="#059669" Margin="0,8,0,4"/>
-                            <TextBlock x:Name="lblTySuatLoiNhuan" Grid.Row="2" Text="Tỷ suất lợi nhuận: 0.0%" FontSize="11.5" FontWeight="SemiBold" Foreground="#059669"/>
-                        </Grid>
+                        <StackPanel>
+                            <TextBlock Text="LỢI NHUẬN GỘP KINH DOANH" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock x:Name="lblLoiNhuanGop" Text="0 đ" FontSize="20.5" FontWeight="Bold" Foreground="#059669" Margin="0,7,0,4"/>
+                            <TextBlock x:Name="lblTySuatLoiNhuan" Text="Tỷ suất lợi nhuận: 0.0%" FontSize="11.5" FontWeight="SemiBold" Foreground="#059669"/>
+                            <TextBlock x:Name="lblLoiNhuanBinhQuan" Text="TB lãi: 0 đ / khách" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                        </StackPanel>
                     </Border>
                 </Grid>
 
-                <!-- 3. SUB-TAB SWITCHER -->
-                <Border Grid.Row="2" Background="#E2E8F0" CornerRadius="10" Padding="4" HorizontalAlignment="Left" Margin="0,0,0,16">
+                <!-- 3. DẢI CƠ CẤU 5 HẠNG MỤC CHI PHÍ (CLICK ĐỂ LỌC NHANH BẢNG KÊ CHI TIẾT) -->
+                <Border Grid.Row="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="20,16" Margin="0,0,0,18" Effect="{StaticResource CardDropShadow}">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,12">
+                            <TextBlock Text="CƠ CẤU CHI PHÍ VẬN HÀNH THEO 5 HẠNG MỤC (NHẤN VÀO TỪNG THẺ ĐỂ XEM BẢNG KÊ CHI TIẾT KHOẢN PHÍ)" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="lblTongSoKhoanPhi" Text="0 khoản phí chi tiết" FontSize="12" FontWeight="SemiBold" Foreground="#0284C7" HorizontalAlignment="Right"/>
+                        </Grid>
+
+                        <Grid Grid.Row="1">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="12"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Khách sạn -->
+                            <Border x:Name="cardCostKs" Grid.Column="0" Style="{StaticResource CostCardClickableStyle}" ToolTip="Nhấn để xem toàn bộ phiếu đặt phòng Khách sạn">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="🏨 Khách sạn" FontSize="12" FontWeight="Bold" Foreground="#0369A1"/>
+                                        <TextBlock x:Name="lblPctKs" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#0284C7" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <TextBlock x:Name="lblCostKs" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,2"/>
+                                    <TextBlock x:Name="lblMetaKs" Text="0 phiếu • 0 đ/khách" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,7"/>
+                                    <ProgressBar x:Name="pbCostKs" Value="0" Foreground="#0284C7" Style="{StaticResource CostProgressBarStyle}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Nhà hàng -->
+                            <Border x:Name="cardCostNh" Grid.Column="2" Style="{StaticResource CostCardClickableStyle}" ToolTip="Nhấn để xem toàn bộ phiếu đặt bàn Nhà hàng">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="🍽 Nhà hàng" FontSize="12" FontWeight="Bold" Foreground="#B45309"/>
+                                        <TextBlock x:Name="lblPctNh" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#D97706" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <TextBlock x:Name="lblCostNh" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,2"/>
+                                    <TextBlock x:Name="lblMetaNh" Text="0 bữa • 0 đ/khách" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,7"/>
+                                    <ProgressBar x:Name="pbCostNh" Value="0" Foreground="#D97706" Style="{StaticResource CostProgressBarStyle}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Vận chuyển xe -->
+                            <Border x:Name="cardCostXe" Grid.Column="4" Style="{StaticResource CostCardClickableStyle}" ToolTip="Nhấn để xem chi tiết Phương tiện xe từng đoàn">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="🚌 Phương tiện xe" FontSize="12" FontWeight="Bold" Foreground="#047857"/>
+                                        <TextBlock x:Name="lblPctXe" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#10B981" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <TextBlock x:Name="lblCostXe" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,2"/>
+                                    <TextBlock x:Name="lblMetaXe" Text="0 xe • 0 đ/khách" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,7"/>
+                                    <ProgressBar x:Name="pbCostXe" Value="0" Foreground="#10B981" Style="{StaticResource CostProgressBarStyle}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- HDV -->
+                            <Border x:Name="cardCostHdv" Grid.Column="6" Style="{StaticResource CostCardClickableStyle}" ToolTip="Nhấn để xem chi tiết Thù lao Hướng dẫn viên">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="🧭 Thù lao HDV" FontSize="12" FontWeight="Bold" Foreground="#6D28D9"/>
+                                        <TextBlock x:Name="lblPctHdv" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#7C3AED" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <TextBlock x:Name="lblCostHdv" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,2"/>
+                                    <TextBlock x:Name="lblMetaHdv" Text="0 lượt • 0 đ/khách" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,7"/>
+                                    <ProgressBar x:Name="pbCostHdv" Value="0" Foreground="#7C3AED" Style="{StaticResource CostProgressBarStyle}"/>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Vé tham quan -->
+                            <Border x:Name="cardCostVe" Grid.Column="8" Style="{StaticResource CostCardClickableStyle}" ToolTip="Nhấn để xem chi tiết Vé thắng cảnh &amp; Di tích">
+                                <StackPanel>
+                                    <Grid>
+                                        <TextBlock Text="🎟 Vé thắng cảnh" FontSize="12" FontWeight="Bold" Foreground="#BE185D"/>
+                                        <TextBlock x:Name="lblPctVe" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#EC4899" HorizontalAlignment="Right"/>
+                                    </Grid>
+                                    <TextBlock x:Name="lblCostVe" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,2"/>
+                                    <TextBlock x:Name="lblMetaVe" Text="0 điểm • 0 đ/khách" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,7"/>
+                                    <ProgressBar x:Name="pbCostVe" Value="0" Foreground="#EC4899" Style="{StaticResource CostProgressBarStyle}"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- 4. SUB-TAB SWITCHER (3 TAB BÁO BIỂU) -->
+                <Border Grid.Row="3" Background="#E2E8F0" CornerRadius="10" Padding="4" HorizontalAlignment="Left" Margin="0,0,0,16">
                     <StackPanel Orientation="Horizontal">
-                        <RadioButton x:Name="tabChiTietDoan" Content="📊 Chi tiết theo Đoàn &amp; Cơ cấu Chi phí" GroupName="BaoCaoSubTabs" IsChecked="True" Padding="18,8" Style="{StaticResource KpiDetailTabStyle}"/>
-                        <RadioButton x:Name="tabHieuQuaTour" Content="🧭 Tổng hợp Hiệu quả theo Chương trình Tour" GroupName="BaoCaoSubTabs" Padding="18,8" Style="{StaticResource KpiDetailTabStyle}"/>
+                        <RadioButton x:Name="tabChiTietDoan" Content="📊 Tổng hợp theo Đoàn" GroupName="BaoCaoSubTabs" IsChecked="True" Padding="18,8" Style="{StaticResource KpiDetailTabStyle}"/>
+                        <RadioButton x:Name="tabBangKeChiPhi" Content="🧾 Bảng kê Chi tiết từng Khoản Phí" GroupName="BaoCaoSubTabs" Padding="18,8" Style="{StaticResource KpiDetailTabStyle}"/>
+                        <RadioButton x:Name="tabHieuQuaTour" Content="🧭 Hiệu quả theo Chương trình Tour" GroupName="BaoCaoSubTabs" Padding="18,8" Style="{StaticResource KpiDetailTabStyle}"/>
                     </StackPanel>
                 </Border>
 
-                <!-- 4A. TAB 1: CƠ CẤU CHI PHÍ + BẢNG CHI TIẾT ĐOÀN -->
-                <Grid x:Name="pnlTabDoan" Grid.Row="3" Visibility="Visible">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- CARD CƠ CẤU 5 KHOẢN CHI PHÍ VẬN HÀNH -->
-                    <Border Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="20,18" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
-                        <Grid>
-                            <Grid.RowDefinitions>
-                                <RowDefinition Height="Auto"/>
-                                <RowDefinition Height="Auto"/>
-                            </Grid.RowDefinitions>
-
-                            <TextBlock Grid.Row="0" Text="CƠ CẤU CHI PHÍ VẬN HÀNH THEO HẠNG MỤC (TỶ TRỌNG % TRÊN TỔNG CHI PHÍ)" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,14"/>
-
-                            <Grid Grid.Row="1">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="16"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="16"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="16"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="16"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <!-- Khách sạn -->
-                                <Border Grid.Column="0" Background="#F8FAFC" CornerRadius="10" Padding="12">
-                                    <StackPanel>
-                                        <Grid>
-                                            <TextBlock Text="Khách sạn" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                            <TextBlock x:Name="lblPctKs" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#0284C7" HorizontalAlignment="Right"/>
-                                        </Grid>
-                                        <TextBlock x:Name="lblCostKs" Text="0 đ" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,8"/>
-                                        <ProgressBar x:Name="pbCostKs" Value="0" Foreground="#0284C7" Style="{StaticResource CostProgressBarStyle}"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- Nhà hàng -->
-                                <Border Grid.Column="2" Background="#F8FAFC" CornerRadius="10" Padding="12">
-                                    <StackPanel>
-                                        <Grid>
-                                            <TextBlock Text="Nhà hàng" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                            <TextBlock x:Name="lblPctNh" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#D97706" HorizontalAlignment="Right"/>
-                                        </Grid>
-                                        <TextBlock x:Name="lblCostNh" Text="0 đ" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,8"/>
-                                        <ProgressBar x:Name="pbCostNh" Value="0" Foreground="#D97706" Style="{StaticResource CostProgressBarStyle}"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- Vận chuyển xe -->
-                                <Border Grid.Column="4" Background="#F8FAFC" CornerRadius="10" Padding="12">
-                                    <StackPanel>
-                                        <Grid>
-                                            <TextBlock Text="Vận chuyển xe" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                            <TextBlock x:Name="lblPctXe" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#10B981" HorizontalAlignment="Right"/>
-                                        </Grid>
-                                        <TextBlock x:Name="lblCostXe" Text="0 đ" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,8"/>
-                                        <ProgressBar x:Name="pbCostXe" Value="0" Foreground="#10B981" Style="{StaticResource CostProgressBarStyle}"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- HDV -->
-                                <Border Grid.Column="6" Background="#F8FAFC" CornerRadius="10" Padding="12">
-                                    <StackPanel>
-                                        <Grid>
-                                            <TextBlock Text="Thù lao HDV" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                            <TextBlock x:Name="lblPctHdv" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#7C3AED" HorizontalAlignment="Right"/>
-                                        </Grid>
-                                        <TextBlock x:Name="lblCostHdv" Text="0 đ" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,8"/>
-                                        <ProgressBar x:Name="pbCostHdv" Value="0" Foreground="#7C3AED" Style="{StaticResource CostProgressBarStyle}"/>
-                                    </StackPanel>
-                                </Border>
-
-                                <!-- Vé tham quan -->
-                                <Border Grid.Column="8" Background="#F8FAFC" CornerRadius="10" Padding="12">
-                                    <StackPanel>
-                                        <Grid>
-                                            <TextBlock Text="Vé thắng cảnh" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                            <TextBlock x:Name="lblPctVe" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#EC4899" HorizontalAlignment="Right"/>
-                                        </Grid>
-                                        <TextBlock x:Name="lblCostVe" Text="0 đ" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,8"/>
-                                        <ProgressBar x:Name="pbCostVe" Value="0" Foreground="#EC4899" Style="{StaticResource CostProgressBarStyle}"/>
-                                    </StackPanel>
-                                </Border>
-                            </Grid>
-                        </Grid>
-                    </Border>
-
-                    <!-- DATA GRID: CHI TIẾT DOANH THU, CÔNG NỢ & CHI PHÍ TỪNG ĐOÀN -->
-                    <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
+                <!-- 5A. TAB 1: BẢNG TỔNG HỢP DOANH THU & 5 KHOẢN CHI PHÍ THEO ĐOÀN -->
+                <Grid x:Name="pnlTabDoan" Grid.Row="4" Visibility="Visible">
+                    <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -348,13 +351,13 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="CHI TIẾT DOANH SỐ, CÔNG NỢ VÀ CÁC KHOẢN CHI PHÍ THEO ĐOÀN KHÁCH" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                    <TextBlock Text="Nhấp đúp vào một dòng (hoặc chọn dòng rồi bấm 'Chi tiết đoàn') để xem từng phiếu đặt phòng, nhà hàng, xe, HDV và vé thắng cảnh" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                    <TextBlock Text="TỔNG HỢP DOANH SỐ, CÔNG NỢ VÀ 5 KHOẢN CHI PHÍ THEO ĐOÀN KHÁCH" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Nhấp đúp vào một dòng (hoặc bấm 'Chi tiết đoàn') để xem bảng kê chi tiết từng phiếu đặt phòng, bữa ăn, HDV, xe và vé thắng cảnh của đoàn đó" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                                 </StackPanel>
                                 <TextBlock x:Name="lblTongBanGhi" Grid.Column="1" Text="Hiển thị: 0 đoàn" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             </Grid>
 
-                            <DataGrid x:Name="dgvBaoCao" Grid.Row="1" MinHeight="380" MaxHeight="520" ScrollViewer.HorizontalScrollBarVisibility="Visible" CanUserResizeColumns="True" Style="{StaticResource ModernDataGridStyle}">
+                            <DataGrid x:Name="dgvBaoCao" Grid.Row="1" MinHeight="380" MaxHeight="540" ScrollViewer.HorizontalScrollBarVisibility="Visible" CanUserResizeColumns="True" Style="{StaticResource ModernDataGridStyle}">
                                 <DataGrid.Columns>
                                     <DataGridTextColumn Header="Mã ĐK" Binding="{Binding MaDK}" Width="95">
                                         <DataGridTextColumn.ElementStyle>
@@ -365,44 +368,61 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Tên Đoàn / Đại Diện" Binding="{Binding TenDoan}" Width="200" FontWeight="SemiBold"/>
-                                    <DataGridTextColumn Header="Chương Trình Tour" Binding="{Binding TenTour}" Width="240" FontWeight="SemiBold" Foreground="#0284C7"/>
-                                    <DataGridTextColumn Header="Phân Loại Tour" Binding="{Binding PhanLoai}" Width="180"/>
-                                    <DataGridTextColumn Header="Khởi Hành" Binding="{Binding NgayKhoiHanhFormatted}" Width="105">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                            </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Kết Thúc" Binding="{Binding NgayKetThucFormatted}" Width="105">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                            </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Số Khách" Binding="{Binding SoLuongKhach}" Width="88">
-                                        <DataGridTextColumn.ElementStyle>
-                                            <Style TargetType="TextBlock">
-                                                <Setter Property="HorizontalAlignment" Value="Center"/>
-                                                <Setter Property="VerticalAlignment" Value="Center"/>
-                                                <Setter Property="FontWeight" Value="SemiBold"/>
-                                            </Style>
-                                        </DataGridTextColumn.ElementStyle>
-                                    </DataGridTextColumn>
-                                    <DataGridTemplateColumn Header="Trạng Thái ĐK" Width="150">
+                                    <DataGridTextColumn Header="Tên Đoàn / Đại Diện" Binding="{Binding TenDoan}" Width="205" FontWeight="SemiBold"/>
+                                    <DataGridTextColumn Header="Chương Trình Tour" Binding="{Binding TenTour}" Width="235" FontWeight="SemiBold" Foreground="#0284C7"/>
+                                    <DataGridTextColumn Header="Phân Loại Tour" Binding="{Binding PhanLoai}" Width="175"/>
+                                    <DataGridTemplateColumn Header="Trạng Thái Tour" Width="155">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
-                                                <Border CornerRadius="10" Background="{Binding TrangThaiBgColor}" Padding="10,4" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                    <TextBlock Text="{Binding TrangThaiDangKy}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding TrangThaiTextColor}"/>
+                                                <Border CornerRadius="10" Background="{Binding TrangThaiTourBgColor}" Padding="10,4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding TrangThaiTour}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding TrangThaiTourTextColor}"/>
                                                 </Border>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="Doanh Thu" Binding="{Binding DoanhThuFormatted}" Width="140">
+                                    <DataGridTextColumn Header="Khởi Hành" Binding="{Binding NgayKhoiHanhFormatted}" Width="100">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Kết Thúc" Binding="{Binding NgayKetThucFormatted}" Width="100">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Khách" Binding="{Binding SoLuongKhach}" Width="72">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTemplateColumn Header="Trạng Thái ĐK" Width="145">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border CornerRadius="10" Background="{Binding TrangThaiBgColor}" Padding="10,4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding TrangThaiDangKy}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding TrangThaiTextColor}"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Thanh Toán" Binding="{Binding PhuongThucThanhToan}" Width="115">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Doanh Thu" Binding="{Binding DoanhThuFormatted}" Width="135">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -413,7 +433,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Đã Thu" Binding="{Binding DaThuFormatted}" Width="130">
+                                    <DataGridTextColumn Header="Đã Thu" Binding="{Binding DaThuFormatted}" Width="125">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -424,7 +444,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Còn Lại (Nợ)" Binding="{Binding ConLaiFormatted}" Width="130">
+                                    <DataGridTextColumn Header="Còn Lại (Nợ)" Binding="{Binding ConLaiFormatted}" Width="125">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -435,7 +455,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Tiền KS" Binding="{Binding ChiPhiKSFormatted}" Width="125">
+                                    <DataGridTextColumn Header="Tiền KS" Binding="{Binding ChiPhiKSFormatted}" Width="120">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -444,7 +464,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Tiền Nhà Hàng" Binding="{Binding ChiPhiNHFormatted}" Width="130">
+                                    <DataGridTextColumn Header="Tiền Nhà Hàng" Binding="{Binding ChiPhiNHFormatted}" Width="125">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -453,7 +473,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Thù Lao HDV" Binding="{Binding ChiPhiHDVFormatted}" Width="120">
+                                    <DataGridTextColumn Header="Thù Lao HDV" Binding="{Binding ChiPhiHDVFormatted}" Width="118">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -462,7 +482,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Vận Chuyển Xe" Binding="{Binding ChiPhiXeFormatted}" Width="130">
+                                    <DataGridTextColumn Header="Vận Chuyển Xe" Binding="{Binding ChiPhiXeFormatted}" Width="125">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -471,7 +491,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Vé Thắng Cảnh" Binding="{Binding ChiPhiVeFormatted}" Width="130">
+                                    <DataGridTextColumn Header="Vé Thắng Cảnh" Binding="{Binding ChiPhiVeFormatted}" Width="122">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -480,7 +500,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Tổng Chi Phí" Binding="{Binding TongChiPhiFormatted}" Width="140">
+                                    <DataGridTextColumn Header="Tổng Chi Phí" Binding="{Binding TongChiPhiFormatted}" Width="135">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -491,7 +511,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Lợi Nhuận Gộp" Binding="{Binding LoiNhuanGopFormatted}" Width="145">
+                                    <DataGridTextColumn Header="Lợi Nhuận Gộp" Binding="{Binding LoiNhuanGopFormatted}" Width="140">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -502,7 +522,17 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Tỷ Suất LN" Binding="{Binding TySuatFormatted}" Width="95">
+                                    <DataGridTextColumn Header="LN / Khách" Binding="{Binding LoiNhuanKhachFormatted}" Width="120">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="Foreground" Value="{Binding LoiNhuanTextColor}"/>
+                                                <Setter Property="Margin" Value="0,0,8,0"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Tỷ Suất LN" Binding="{Binding TySuatFormatted}" Width="90">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -515,28 +545,174 @@
                                 </DataGrid.Columns>
                             </DataGrid>
 
-                            <!-- FOOTER SUMMARY BAR -->
+                            <!-- FOOTER SUMMARY BAR TAB 1 -->
                             <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,12,0,0">
+                                <StackPanel>
+                                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
+                                        <TextBlock Text="TỔNG CỘNG ĐOÀN HOẠT ĐỘNG:" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="lblSumKhach" Text="0 đoàn • 0 khách" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="lblSumDoanhThu" Text="Doanh thu: 0 đ" FontSize="12" FontWeight="Bold" Foreground="#0284C7" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="lblSumDaThu" Text="Đã thu: 0 đ" FontSize="12" FontWeight="SemiBold" Foreground="#7C3AED" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="lblSumConLai" Text="Còn lại: 0 đ" FontSize="12" FontWeight="SemiBold" Foreground="#D97706" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="lblSumChiPhi" Text="Tổng CP: 0 đ" FontSize="12" FontWeight="Bold" Foreground="#D97706" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="lblSumLoiNhuan" Text="Lợi nhuận: 0 đ" FontSize="12" FontWeight="Bold" Foreground="#059669" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="lblSumTySuat" Text="(0.0%)" FontSize="12" FontWeight="Bold" Foreground="#059669" VerticalAlignment="Center"/>
+                                    </WrapPanel>
+                                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="CHI TIẾT 5 KHOẢN PHÍ:" FontSize="11.2" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,12,0"/>
+                                        <TextBlock x:Name="lblSum5Costs" Text="KS: 0 đ  •  NH: 0 đ  •  HDV: 0 đ  •  Xe: 0 đ  •  Vé TC: 0 đ" FontSize="11.2" FontWeight="SemiBold" Foreground="#334155"/>
+                                    </WrapPanel>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <!-- 5B. TAB 2: BẢNG KÊ CHI TIẾT TỪNG KHOẢN PHÍ VẬN HÀNH -->
+                <Grid x:Name="pnlTabChiTietPhi" Grid.Row="4" Visibility="Collapsed">
+                    <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Header Tab 2 -->
+                            <Grid Grid.Row="0" Margin="0,0,0,12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="BẢNG KÊ CHI TIẾT TỪNG KHOẢN CHI PHÍ VẬN HÀNH (ĐỐI SOÁT ĐẾN TỪNG PHIẾU DỊCH VỤ &amp; ĐIỂM THAM QUAN)" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Liệt kê từng phiếu đặt phòng KS, bữa ăn nhà hàng, lượt phân công HDV, xe vận chuyển và vé từng điểm tham quan kèm đơn giá, quy cách và tỷ trọng" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                </StackPanel>
+                                <TextBlock x:Name="lblTongKhoanPhiCount" Grid.Column="1" Text="Hiển thị: 0 khoản phí" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <!-- Filter bar inside Tab 2 -->
+                            <Border Grid.Row="1" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,14">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="220"/>
+                                        <ColumnDefinition Width="12"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <ComboBox x:Name="cboLocNhomPhi" Grid.Column="0" Style="{StaticResource ModernComboBoxStyle}" Height="36"/>
+                                    <TextBox x:Name="txtTimKiemPhi" Grid.Column="2" Style="{StaticResource ModernTextBoxStyle}" Height="36" Tag="Lọc theo đối tác, mã phiếu, tên khách sạn, nhà hàng, HDV, điểm tham quan..."/>
+                                    <CheckBox x:Name="chkAnPhiKhongDong" Grid.Column="4" Content="Ẩn khoản 0 đ (miễn phí / đã hủy)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+
+                            <!-- DataGrid Tab 2 -->
+                            <DataGrid x:Name="dgvBangKeChiPhi" Grid.Row="2" MinHeight="400" MaxHeight="560" ScrollViewer.HorizontalScrollBarVisibility="Visible" CanUserResizeColumns="True" Style="{StaticResource ModernDataGridStyle}">
+                                <DataGrid.Columns>
+                                    <DataGridTemplateColumn Header="Hạng Mục" Width="135">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border CornerRadius="8" Background="{Binding NhomBgColor}" Padding="10,4" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding NhomDichVu}" FontSize="11.2" FontWeight="SemiBold" Foreground="{Binding NhomTextColor}"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Mã ĐK" Binding="{Binding MaDK}" Width="92">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Đoàn Khách (Mã Tour)" Binding="{Binding DoanVaTourDisplay}" Width="215" FontWeight="SemiBold"/>
+                                    <DataGridTextColumn Header="Mã Phiếu / ĐĐ" Binding="{Binding MaThamChieu}" Width="105">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                <Setter Property="Foreground" Value="#0284C7"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Đối Tác / Nội Dung Khoản Phí" Binding="{Binding TenDichVu}" Width="265" FontWeight="SemiBold"/>
+                                    <DataGridTextColumn Header="Thời Gian Thực Hiện" Binding="{Binding ThoiGianThucHien}" Width="175">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Số Lượng / Quy Cách" Binding="{Binding SoLuongQuyCach}" Width="155"/>
+                                    <DataGridTextColumn Header="Đơn Giá" Binding="{Binding DonGiaFormatted}" Width="150">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="Margin" Value="0,0,8,0"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTemplateColumn Header="Trạng Thái" Width="130">
+                                        <DataGridTemplateColumn.CellTemplate>
+                                            <DataTemplate>
+                                                <Border CornerRadius="8" Background="{Binding TrangThaiBgColor}" Padding="9,3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding TrangThai}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding TrangThaiTextColor}"/>
+                                                </Border>
+                                            </DataTemplate>
+                                        </DataGridTemplateColumn.CellTemplate>
+                                    </DataGridTemplateColumn>
+                                    <DataGridTextColumn Header="Thành Tiền" Binding="{Binding ThanhTienFormatted}" Width="135">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="FontWeight" Value="Bold"/>
+                                                <Setter Property="Foreground" Value="#D97706"/>
+                                                <Setter Property="Margin" Value="0,0,8,0"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="% Tổng CP" Binding="{Binding TyTrongFormatted}" Width="88">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
+                                                <Setter Property="Foreground" Value="#475569"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Ghi Chú / Diễn Giải" Binding="{Binding GhiChu}" Width="240"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+
+                            <!-- Footer Summary Bar Tab 2 -->
+                            <Border Grid.Row="3" Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,12,0,0">
                                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="TỔNG CỘNG ĐANG HIỂN THỊ:" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,18,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="lblSumKhach" Text="0 khách" FontSize="12.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,18,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="lblSumDoanhThu" Text="Doanh thu: 0 đ" FontSize="12.5" FontWeight="Bold" Foreground="#0284C7" Margin="0,0,18,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="lblSumDaThu" Text="Đã thu: 0 đ" FontSize="12.5" FontWeight="SemiBold" Foreground="#7C3AED" Margin="0,0,18,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="lblSumConLai" Text="Còn lại: 0 đ" FontSize="12.5" FontWeight="SemiBold" Foreground="#D97706" Margin="0,0,18,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="lblSumChiPhi" Text="Chi phí: 0 đ" FontSize="12.5" FontWeight="Bold" Foreground="#D97706" Margin="0,0,18,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="lblSumLoiNhuan" Text="Lợi nhuận: 0 đ" FontSize="12.5" FontWeight="Bold" Foreground="#059669" Margin="0,0,12,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="lblSumTySuat" Text="(0.0%)" FontSize="12.5" FontWeight="Bold" Foreground="#059669" VerticalAlignment="Center"/>
+                                    <TextBlock Text="TỔNG BẢNG KÊ ĐANG LỌC:" FontSize="12" FontWeight="Bold" Foreground="#92400E" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="lblSumPhiItemsCount" Text="0 khoản mục" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="lblSumPhiGrandTotal" Text="Tổng tiền: 0 đ" FontSize="12.5" FontWeight="Bold" Foreground="#D97706" Margin="0,0,18,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="lblSumPhiBreakdown" Text="KS: 0 đ • NH: 0 đ • HDV: 0 đ • Xe: 0 đ • Vé: 0 đ" FontSize="11.5" FontWeight="SemiBold" Foreground="#475569" VerticalAlignment="Center"/>
                                 </WrapPanel>
                             </Border>
                         </Grid>
                     </Border>
                 </Grid>
 
-                <!-- 4B. TAB 2: HIỆU QUẢ THEO CHƯƠNG TRÌNH TOUR -->
-                <Grid x:Name="pnlTabTour" Grid.Row="3" Visibility="Collapsed">
+                <!-- 5C. TAB 3: HIỆU QUẢ THEO CHƯƠNG TRÌNH TOUR -->
+                <Grid x:Name="pnlTabTour" Grid.Row="4" Visibility="Collapsed">
                     <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
                         <Grid>
                             <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                                 <RowDefinition Height="Auto"/>
                             </Grid.RowDefinitions>
@@ -547,15 +723,15 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="PHÂN TÍCH HIỆU QUẢ KINH DOANH THEO TỪNG CHƯƠNG TRÌNH TOUR" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                    <TextBlock Text="Gom nhóm số liệu theo chương trình Tour giúp đánh giá tuyến Tour Bạc Liêu có tỷ suất sinh lời cao nhất hoặc cần tối ưu giá/chi phí" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                    <TextBlock Text="PHÂN TÍCH HIỆU QUẢ KINH DOANH &amp; CƠ CẤU CHI PHÍ THEO TỪNG CHƯƠNG TRÌNH TOUR" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Gom nhóm đầy đủ doanh thu, 5 khoản chi phí và tỷ suất sinh lời theo từng tuyến Tour (nhấp đúp vào 1 Tour để lọc nhanh các đoàn thuộc Tour đó)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                                 </StackPanel>
                                 <TextBlock x:Name="lblTongTourCount" Grid.Column="1" Text="Hiển thị: 0 chương trình Tour" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             </Grid>
 
-                            <DataGrid x:Name="dgvBaoCaoTheoTour" Grid.Row="1" MinHeight="420" ScrollViewer.HorizontalScrollBarVisibility="Visible" CanUserResizeColumns="True" Style="{StaticResource ModernDataGridStyle}">
+                            <DataGrid x:Name="dgvBaoCaoTheoTour" Grid.Row="1" MinHeight="380" MaxHeight="520" ScrollViewer.HorizontalScrollBarVisibility="Visible" CanUserResizeColumns="True" Style="{StaticResource ModernDataGridStyle}">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Mã Tour" Binding="{Binding MaTour}" Width="95">
+                                    <DataGridTextColumn Header="Mã Tour" Binding="{Binding MaTour}" Width="90">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -564,9 +740,9 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Chương Trình Tour" Binding="{Binding TenTour}" Width="260" FontWeight="SemiBold" Foreground="#0284C7"/>
-                                    <DataGridTextColumn Header="Phân Loại" Binding="{Binding PhanLoai}" Width="190"/>
-                                    <DataGridTextColumn Header="Số Đoàn" Binding="{Binding SoDoan}" Width="85">
+                                    <DataGridTextColumn Header="Chương Trình Tour" Binding="{Binding TenTour}" Width="245" FontWeight="SemiBold" Foreground="#0284C7"/>
+                                    <DataGridTextColumn Header="Phân Loại" Binding="{Binding PhanLoai}" Width="180"/>
+                                    <DataGridTextColumn Header="Số Đoàn" Binding="{Binding SoDoanDisplay}" Width="98">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -575,29 +751,30 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Tổng Khách" Binding="{Binding TongKhach}" Width="95">
+                                    <DataGridTextColumn Header="Khách" Binding="{Binding TongKhach}" Width="75">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Center"/>
                                                 <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="FontWeight" Value="SemiBold"/>
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTemplateColumn Header="Tỷ Trọng Doanh Thu" Width="165">
+                                    <DataGridTemplateColumn Header="Tỷ Trọng DT" Width="150">
                                         <DataGridTemplateColumn.CellTemplate>
                                             <DataTemplate>
                                                 <Grid VerticalAlignment="Center" Margin="6,0">
                                                     <Grid.ColumnDefinitions>
                                                         <ColumnDefinition Width="*"/>
-                                                        <ColumnDefinition Width="48"/>
+                                                        <ColumnDefinition Width="46"/>
                                                     </Grid.ColumnDefinitions>
                                                     <ProgressBar Grid.Column="0" Value="{Binding TyTrongDoanhThu, Mode=OneWay}" Foreground="#0EA5E9" Style="{StaticResource CostProgressBarStyle}" VerticalAlignment="Center"/>
-                                                    <TextBlock Grid.Column="1" Text="{Binding TyTrongFormatted}" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding TyTrongFormatted}" FontSize="11.2" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                                 </Grid>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
                                     </DataGridTemplateColumn>
-                                    <DataGridTextColumn Header="Doanh Thu" Binding="{Binding DoanhThuFormatted}" Width="145">
+                                    <DataGridTextColumn Header="Doanh Thu" Binding="{Binding DoanhThuFormatted}" Width="135">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -608,7 +785,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Đã Thu" Binding="{Binding DaThuFormatted}" Width="135">
+                                    <DataGridTextColumn Header="Đã Thu" Binding="{Binding DaThuFormatted}" Width="125">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -618,7 +795,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Còn Lại" Binding="{Binding ConLaiFormatted}" Width="135">
+                                    <DataGridTextColumn Header="Còn Lại" Binding="{Binding ConLaiFormatted}" Width="125">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -628,7 +805,52 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Tổng Chi Phí" Binding="{Binding TongChiPhiFormatted}" Width="145">
+                                    <DataGridTextColumn Header="Tiền KS" Binding="{Binding ChiPhiKSFormatted}" Width="120">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="Margin" Value="0,0,8,0"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Tiền NH" Binding="{Binding ChiPhiNHFormatted}" Width="120">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="Margin" Value="0,0,8,0"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Thù Lao HDV" Binding="{Binding ChiPhiHDVFormatted}" Width="115">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="Margin" Value="0,0,8,0"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Tiền Xe" Binding="{Binding ChiPhiXeFormatted}" Width="120">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="Margin" Value="0,0,8,0"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Vé TC" Binding="{Binding ChiPhiVeFormatted}" Width="115">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="Margin" Value="0,0,8,0"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Tổng Chi Phí" Binding="{Binding TongChiPhiFormatted}" Width="135">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -639,7 +861,7 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Lợi Nhuận Gộp" Binding="{Binding LoiNhuanGopFormatted}" Width="150">
+                                    <DataGridTextColumn Header="Lợi Nhuận Gộp" Binding="{Binding LoiNhuanGopFormatted}" Width="140">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Right"/>
@@ -650,7 +872,17 @@
                                             </Style>
                                         </DataGridTextColumn.ElementStyle>
                                     </DataGridTextColumn>
-                                    <DataGridTextColumn Header="Tỷ Suất LN" Binding="{Binding TySuatFormatted}" Width="95">
+                                    <DataGridTextColumn Header="LN / Khách" Binding="{Binding LoiNhuanKhachFormatted}" Width="120">
+                                        <DataGridTextColumn.ElementStyle>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                                <Setter Property="VerticalAlignment" Value="Center"/>
+                                                <Setter Property="Foreground" Value="{Binding LoiNhuanTextColor}"/>
+                                                <Setter Property="Margin" Value="0,0,8,0"/>
+                                            </Style>
+                                        </DataGridTextColumn.ElementStyle>
+                                    </DataGridTextColumn>
+                                    <DataGridTextColumn Header="Tỷ Suất LN" Binding="{Binding TySuatFormatted}" Width="90">
                                         <DataGridTextColumn.ElementStyle>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -662,17 +894,29 @@
                                     </DataGridTextColumn>
                                 </DataGrid.Columns>
                             </DataGrid>
+
+                            <!-- FOOTER SUMMARY BAR TAB 3 -->
+                            <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,12,0,0">
+                                <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock Text="TỔNG CỘNG TẤT CẢ TOUR:" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="lblTourSumMeta" Text="0 Tour • 0 đoàn • 0 khách" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="lblTourSumDoanhThu" Text="Doanh thu: 0 đ" FontSize="12" FontWeight="Bold" Foreground="#0284C7" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="lblTourSumChiPhi" Text="Tổng CP: 0 đ" FontSize="12" FontWeight="Bold" Foreground="#D97706" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="lblTourSumLoiNhuan" Text="Lợi nhuận: 0 đ (0.0%)" FontSize="12" FontWeight="Bold" Foreground="#059669" VerticalAlignment="Center"/>
+                                </WrapPanel>
+                            </Border>
                         </Grid>
                     </Border>
                 </Grid>
             </Grid>
         </ScrollViewer>
 
-        <!-- 5. MODAL DRILL-DOWN XEM BẢNG KÊ CHI TIẾT DỊCH VỤ ĐOÀN -->
+        <!-- 6. MODAL DRILL-DOWN XEM BẢNG KÊ CHI TIẾT DỊCH VỤ ĐOÀN -->
         <Grid x:Name="pnlModalChiTiet" Background="#800F172A" Visibility="Collapsed" Panel.ZIndex="1000">
-            <Border Background="#FFFFFF" CornerRadius="16" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" MaxWidth="980" MaxHeight="660" Margin="32" Padding="24" VerticalAlignment="Center" HorizontalAlignment="Center" Effect="{StaticResource CardHoverDropShadow}">
+            <Border Background="#FFFFFF" CornerRadius="16" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" MaxWidth="1120" MaxHeight="720" Margin="28" Padding="24" VerticalAlignment="Center" HorizontalAlignment="Center" Effect="{StaticResource CardHoverDropShadow}">
                 <Grid>
                     <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="Auto"/>
                         <RowDefinition Height="*"/>
@@ -680,20 +924,20 @@
                     </Grid.RowDefinitions>
 
                     <!-- Modal Header -->
-                    <Grid Grid.Row="0" Margin="0,0,0,16">
+                    <Grid Grid.Row="0" Margin="0,0,0,14">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
                             <TextBlock x:Name="lblModalTitle" Text="BẢNG KÊ CHI TIẾT CHI PHÍ ĐOÀN" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock x:Name="lblModalSub" Text="Thông tin tour và thời gian..." FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                            <TextBlock x:Name="lblModalSub" Text="Thông tin tour và thời gian..." FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <Button x:Name="btnDongModalTop" Grid.Column="1" Content="Đóng" Style="{StaticResource BtnReset}" Height="36" Width="90" Tag="{x:Null}" VerticalAlignment="Top"/>
+                        <Button x:Name="btnDongModalTop" Grid.Column="1" Content="Đóng" Style="{StaticResource BtnReset}" Height="36" Width="90" Tag="{x:Null}" VerticalAlignment="Top" Margin="14,0,0,0"/>
                     </Grid>
 
                     <!-- Modal 4 Summary Metrics -->
-                    <Grid Grid.Row="1" Margin="0,0,0,16">
+                    <Grid Grid.Row="1" Margin="0,0,0,10">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="12"/>
@@ -708,14 +952,15 @@
                             <StackPanel>
                                 <TextBlock Text="DOANH THU ĐOÀN" FontSize="10.5" FontWeight="Bold" Foreground="#0369A1"/>
                                 <TextBlock x:Name="lblModalDoanhThu" Text="0 đ" FontSize="15.5" FontWeight="Bold" Foreground="#0284C7" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="lblModalDonGia" Text="Đơn giá vé: 0 đ" FontSize="10.8" Foreground="#64748B"/>
                             </StackPanel>
                         </Border>
 
                         <Border Grid.Column="2" Background="#F5F3FF" CornerRadius="10" Padding="12,10">
                             <StackPanel>
                                 <TextBlock Text="ĐÃ THU / CÒN LẠI" FontSize="10.5" FontWeight="Bold" Foreground="#6D28D9"/>
-                                <TextBlock x:Name="lblModalDaThu" Text="0 đ" FontSize="14.5" FontWeight="Bold" Foreground="#7C3AED" Margin="0,4,0,0"/>
-                                <TextBlock x:Name="lblModalConLai" Text="Còn lại: 0 đ" FontSize="11" Foreground="#D97706"/>
+                                <TextBlock x:Name="lblModalDaThu" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="#7C3AED" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="lblModalConLai" Text="Còn lại: 0 đ" FontSize="10.8" Foreground="#D97706"/>
                             </StackPanel>
                         </Border>
 
@@ -723,6 +968,7 @@
                             <StackPanel>
                                 <TextBlock Text="TỔNG CHI PHÍ DỊCH VỤ" FontSize="10.5" FontWeight="Bold" Foreground="#B45309"/>
                                 <TextBlock x:Name="lblModalChiPhi" Text="0 đ" FontSize="15.5" FontWeight="Bold" Foreground="#D97706" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="lblModalChiPhiKhach" Text="TB: 0 đ / khách" FontSize="10.8" Foreground="#64748B"/>
                             </StackPanel>
                         </Border>
 
@@ -730,23 +976,29 @@
                             <StackPanel>
                                 <TextBlock Text="LỢI NHUẬN GỘP" FontSize="10.5" FontWeight="Bold" Foreground="#047857"/>
                                 <TextBlock x:Name="lblModalLoiNhuan" Text="0 đ" FontSize="15.5" FontWeight="Bold" Foreground="#059669" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="lblModalLoiNhuanKhach" Text="TB lãi: 0 đ / khách" FontSize="10.8" Foreground="#64748B"/>
                             </StackPanel>
                         </Border>
                     </Grid>
 
+                    <!-- Modal Mini 5-Cost Strip -->
+                    <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                        <TextBlock x:Name="lblModal5Costs" Text="Khách sạn: 0 đ  |  Nhà hàng: 0 đ  |  HDV: 0 đ  |  Xe: 0 đ  |  Vé thắng cảnh: 0 đ" FontSize="11.5" FontWeight="SemiBold" Foreground="#334155" TextWrapping="Wrap"/>
+                    </Border>
+
                     <!-- Modal Detail Table -->
-                    <DataGrid x:Name="dgvChiTietDichVu" Grid.Row="2" MinHeight="260" Style="{StaticResource ModernDataGridStyle}">
+                    <DataGrid x:Name="dgvChiTietDichVu" Grid.Row="3" MinHeight="260" ScrollViewer.HorizontalScrollBarVisibility="Auto" Style="{StaticResource ModernDataGridStyle}">
                         <DataGrid.Columns>
-                            <DataGridTemplateColumn Header="Hạng Mục" Width="135">
+                            <DataGridTemplateColumn Header="Hạng Mục" Width="130">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Border CornerRadius="8" Background="{Binding NhomBgColor}" Padding="10,4" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding NhomDichVu}" FontSize="11.5" FontWeight="SemiBold" Foreground="{Binding NhomTextColor}"/>
+                                        <Border CornerRadius="8" Background="{Binding NhomBgColor}" Padding="9,3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding NhomDichVu}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding NhomTextColor}"/>
                                         </Border>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Mã Phiếu" Binding="{Binding MaThamChieu}" Width="95">
+                            <DataGridTextColumn Header="Mã Phiếu" Binding="{Binding MaThamChieu}" Width="92">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="HorizontalAlignment" Value="Center"/>
@@ -755,24 +1007,45 @@
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
-                            <DataGridTextColumn Header="Đối Tác / Nội Dung Dịch Vụ" Binding="{Binding TenDichVu}" Width="240" FontWeight="SemiBold"/>
-                            <DataGridTextColumn Header="Quy Cách &amp; Đơn Giá" Binding="{Binding ChiTiet}" Width="245"/>
-                            <DataGridTemplateColumn Header="Trạng Thái" Width="120">
+                            <DataGridTextColumn Header="Đối Tác / Nội Dung Dịch Vụ" Binding="{Binding TenDichVu}" Width="225" FontWeight="SemiBold"/>
+                            <DataGridTextColumn Header="Thời Gian" Binding="{Binding ThoiGianThucHien}" Width="145"/>
+                            <DataGridTextColumn Header="SL / Quy Cách" Binding="{Binding SoLuongQuyCach}" Width="125"/>
+                            <DataGridTextColumn Header="Đơn Giá" Binding="{Binding DonGiaFormatted}" Width="130">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Right"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="Margin" Value="0,0,6,0"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTemplateColumn Header="Trạng Thái" Width="115">
                                 <DataGridTemplateColumn.CellTemplate>
                                     <DataTemplate>
-                                        <Border CornerRadius="8" Background="{Binding TrangThaiBgColor}" Padding="9,3" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <TextBlock Text="{Binding TrangThai}" FontSize="11" FontWeight="SemiBold" Foreground="{Binding TrangThaiTextColor}"/>
+                                        <Border CornerRadius="8" Background="{Binding TrangThaiBgColor}" Padding="8,3" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding TrangThai}" FontSize="10.8" FontWeight="SemiBold" Foreground="{Binding TrangThaiTextColor}"/>
                                         </Border>
                                     </DataTemplate>
                                 </DataGridTemplateColumn.CellTemplate>
                             </DataGridTemplateColumn>
-                            <DataGridTextColumn Header="Thành Tiền" Binding="{Binding ThanhTienFormatted}" Width="125">
+                            <DataGridTextColumn Header="Thành Tiền" Binding="{Binding ThanhTienFormatted}" Width="120">
                                 <DataGridTextColumn.ElementStyle>
                                     <Style TargetType="TextBlock">
                                         <Setter Property="HorizontalAlignment" Value="Right"/>
                                         <Setter Property="VerticalAlignment" Value="Center"/>
                                         <Setter Property="FontWeight" Value="Bold"/>
+                                        <Setter Property="Foreground" Value="#D97706"/>
                                         <Setter Property="Margin" Value="0,0,8,0"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                            <DataGridTextColumn Header="% CP" Binding="{Binding TyTrongFormatted}" Width="66">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                        <Setter Property="VerticalAlignment" Value="Center"/>
+                                        <Setter Property="FontWeight" Value="SemiBold"/>
+                                        <Setter Property="Foreground" Value="#475569"/>
                                     </Style>
                                 </DataGridTextColumn.ElementStyle>
                             </DataGridTextColumn>
@@ -780,9 +1053,16 @@
                     </DataGrid>
 
                     <!-- Modal Footer -->
-                    <Grid Grid.Row="3" Margin="0,14,0,0">
-                        <TextBlock Text="* Các phiếu dịch vụ trạng thái 'Đã hủy' được hiển thị với 0 đ để phục vụ đối soát và không cộng vào chi phí đoàn." FontSize="11.5" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
-                        <Button x:Name="btnDongModalBottom" Content="Đóng cửa sổ" Style="{StaticResource BtnReset}" Width="130" Height="36" HorizontalAlignment="Right"/>
+                    <Grid Grid.Row="4" Margin="0,14,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Grid.Column="0" Text="* Phiếu dịch vụ 'Đã hủy' hiển thị 0 đ để đối soát; chênh lệch giá vé chốt (nếu có) được tự động ghi rõ để khớp 100% tổng chi phí đoàn." FontSize="11.2" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="14,0,0,0">
+                            <Button x:Name="btnInChiTietDoan" Content="Xem &amp; In PDF đoàn này" Style="{StaticResource SmallActionBtnStyle}" Background="#0F172A" Tag="{StaticResource IconChart}" Margin="0,0,10,0"/>
+                            <Button x:Name="btnDongModalBottom" Content="Đóng cửa sổ" Style="{StaticResource BtnReset}" Width="125" Height="38"/>
+                        </StackPanel>
                     </Grid>
                 </Grid>
             </Border>

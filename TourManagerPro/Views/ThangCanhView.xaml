@@ -273,7 +273,24 @@
                                 <TextBox x:Name="txtMaDiaDiem" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: DD009" Margin="0,0,0,14"/>
 
                                 <TextBlock Text="TÊN THẮNG CẢNH / DI TÍCH * (TỐI THIỂU 10 KÝ TỰ)" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
-                                <TextBox x:Name="txtTenDiaDiem" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: Nhà Công Tử Bạc Liêu (ít nhất 10 ký tự)"/>
+                                <TextBox x:Name="txtTenDiaDiem" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: Nhà Công Tử Bạc Liêu (ít nhất 10 ký tự)" Margin="0,0,0,14"/>
+
+                                <!-- Ảnh minh họa cho Brochure PDF & Chi tiết Tour -->
+                                <TextBlock Text="ẢNH MINH HỌA ĐIỂM ĐẾN (HIỂN THỊ TRONG CHI TIẾT TOUR &amp; PDF)" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="78"/>
+                                        <ColumnDefinition Width="10"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="8"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Height="46" CornerRadius="7" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" ClipToBounds="True">
+                                        <Image x:Name="imgPreviewDD" Stretch="UniformToFill"/>
+                                    </Border>
+                                    <TextBox x:Name="txtHinhAnhDD" Grid.Column="2" Style="{StaticResource ModernTextBoxStyle}" IsReadOnly="True" Tag="Chưa chọn ảnh minh họa..." VerticalAlignment="Center"/>
+                                    <Button x:Name="btnChonAnhDD" Grid.Column="4" Content="Chọn ảnh..." Height="38" Padding="12,0" Background="#E0F2FE" Foreground="#0369A1" BorderBrush="#7DD3FC" BorderThickness="1" FontWeight="SemiBold" Cursor="Hand" VerticalAlignment="Center"/>
+                                </Grid>
                             </StackPanel>
 
                             <!-- Cột Phải: Chủ đề + Giá vé & Mô tả nổi bật -->

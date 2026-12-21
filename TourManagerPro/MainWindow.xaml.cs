@@ -72,6 +72,7 @@ namespace TourManagerPro
 
             btnMenuDangKyKhach.Visibility = allowDangKyKhach ? Visibility.Visible : Visibility.Collapsed;
             btnMenuTour.Visibility = allowQuanLyTour ? Visibility.Visible : Visibility.Collapsed;
+            btnMenuChiTietTour.Visibility = Visibility.Visible;
             btnMenuHDV.Visibility = allowHdv ? Visibility.Visible : Visibility.Collapsed;
             btnMenuKhachSan.Visibility = allowKsNh ? Visibility.Visible : Visibility.Collapsed;
             btnMenuNhaHang.Visibility = allowKsNh ? Visibility.Visible : Visibility.Collapsed;
@@ -95,6 +96,10 @@ namespace TourManagerPro
             // 3. Quản lý các Tour du lịch
             btnMenuTour.Click += (s, e) =>
                 NavigateTo("TourRegistration", "QUẢN LÝ CÁC TOUR DU LỊCH", "Hệ thống > Quản lý các Tour du lịch", () => new TourRegistrationView());
+
+            // 3b. Chi Tiết Tour (Gói dịch vụ, Chiết tính giá vé & Brochure PDF)
+            btnMenuChiTietTour.Click += (s, e) =>
+                NavigateTo("TourDetail", "CHI TIẾT GÓI TOUR & CHIẾT TÍNH GIÁ VÉ", "Hệ thống > Chi Tiết Tour", () => new TourDetailView());
 
             // 4. Phân công hướng dẫn viên du lịch (Kèm trigger chống trùng lịch)
             btnMenuHDV.Click += (s, e) =>
@@ -271,6 +276,10 @@ namespace TourManagerPro
                 targetView = viewFactory();
                 _viewCache[viewKey] = targetView;
             }
+            else if (targetView is DashboardView cachedDash)
+            {
+                cachedDash.RefreshData();
+            }
 
             ucMainContentPresenter.Content = targetView;
 
@@ -437,6 +446,27 @@ namespace TourManagerPro
                     btnMenuThangCanh.IsChecked = true;
                     NavigateTo("ThangCanh", "LỘ TRÌNH THAM QUAN THẮNG CẢNH & DI TÍCH BẠC LIÊU", "Khám phá > Danh lam thắng cảnh", () => new ThangCanhView());
                     break;
+            }
+        }
+
+        public void OpenTourDetail(string maTour)
+        {
+            btnMenuChiTietTour.IsChecked = true;
+            NavigateTo("TourDetail", "CHI TIẾT GÓI TOUR & CHIẾT TÍNH GIÁ VÉ", "Hệ thống > Chi Tiết Tour", () => new TourDetailView());
+            if (_viewCache.TryGetValue("TourDetail", out var view) && view is TourDetailView detailView)
+            {
+                detailView.SelectTourByCode(maTour);
+            }
+        }
+
+        public void OpenBookingForTour(string maTour)
+        {
+            if (btnMenuDangKyKhach.Visibility != Visibility.Visible) return;
+            btnMenuDangKyKhach.IsChecked = true;
+            NavigateTo("BookingTour", "TIẾP NHẬN ĐĂNG KÝ TOUR CỦA KHÁCH HÀNG (CÁ NHÂN / ĐOÀN)", "Nghiệp vụ > Đăng ký tour & khách", () => new BookingTourView());
+            if (_viewCache.TryGetValue("BookingTour", out var view) && view is BookingTourView bookingView)
+            {
+                bookingView.SelectTourForNewBooking(maTour);
             }
         }
 

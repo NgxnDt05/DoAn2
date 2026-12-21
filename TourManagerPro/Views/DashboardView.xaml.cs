@@ -39,8 +39,11 @@ namespace TourManagerPro.Views
             };
         }
 
+        public void RefreshData() => LoadDashboardData();
+
         private void OpenKpiDetail(KpiDetailWindow.KpiType type)
         {
+            LoadDashboardData();
             var win = new KpiDetailWindow(type);
             var parent = Window.GetWindow(this);
             if (parent != null)
@@ -48,28 +51,41 @@ namespace TourManagerPro.Views
                 win.Owner = parent;
             }
             win.ShowDialog();
+            LoadDashboardData();
         }
 
         private void LoadDashboardData()
         {
-            // 1. Nạp dữ liệu thực tế từ SQL Server
-            var dbTours = _dbService.GetAllTours();
+            // 1. Nạp dữ liệu thực tế từ SQL Server (đồng bộ trạng thái Tour mới nhất)
+            var dbTours = _dbService.GetAllTours(syncStatuses: true);
+            var cancelledTourCodes = new HashSet<string>(
+                dbTours.Where(t => t.TrangThai == "Đã hủy").Select(t => t.MaTour),
+                StringComparer.OrdinalIgnoreCase);
+            var dayTourCodes = new HashSet<string>(
+                dbTours.Where(t => t.SoDem <= 0).Select(t => t.MaTour),
+                StringComparer.OrdinalIgnoreCase);
+
             var allBookings = _dbService.GetAllDangKyTour();
             var activeBookings = allBookings
-                .Where(d => !string.Equals(d.TrangThaiDisplay, "Đã hủy", StringComparison.OrdinalIgnoreCase))
+                .Where(d => !string.Equals(d.TrangThaiDisplay, "Đã hủy", StringComparison.OrdinalIgnoreCase)
+                         && !cancelledTourCodes.Contains(d.MaTour))
                 .ToList();
+            var activeBookingCodes = new HashSet<string>(activeBookings.Select(b => b.MaDK), StringComparer.OrdinalIgnoreCase);
             var baoCao = _dbService.GetBaoCaoDoanhThuVaLoiNhuan(null, null, includeCancelled: false);
             var hdvs = _dbService.GetAllHuongDanVien();
-            var phanCongs = _dbService.GetAllPhanCongHdv();
+            var phanCongs = _dbService.GetAllPhanCongHdv()
+                .Where(p => activeBookingCodes.Contains(p.MaDK))
+                .ToList();
             var datPhongs = _dbService.GetAllDatPhongKs();
             var datBans = _dbService.GetAllDatBanNh();
 
-            // 2. Cập nhật 4 Thẻ KPI (100% số liệu thật)
+            // 2. Cập nhật 4 Thẻ KPI (100% số liệu thật, khớp tuyệt đối với 4 bảng phân tích KpiDetailWindow)
             int openTours = dbTours.Count(t => t.TrangThai == "Sẵn sàng nhận khách" || t.TrangThai == "Đang nhận khách");
             int fullTours = dbTours.Count(t => t.TrangThai == "Đã đủ chỗ");
+            int doneTours = dbTours.Count(t => t.TrangThai == "Đã hoàn thành");
             lblKpiTourCount.Text = $"{dbTours.Count} Tour";
             lblKpiTourHeaderSub.Text = $"{dbTours.Count(t => t.TrangThai != "Đã hủy")} chương trình hoạt động";
-            lblKpiTourSub.Text = $"{openTours} đang mở • {fullTours} đã đủ chỗ";
+            lblKpiTourSub.Text = $"{openTours} đang mở • {fullTours} đủ chỗ • {doneTours} hoàn thành";
 
             int tongKhach = activeBookings.Sum(b => b.SoLuongKhach);
             int tongChoToiDa = dbTours.Where(t => t.TrangThai != "Đã hủy").Sum(t => t.SoCho);
@@ -86,14 +102,28 @@ namespace TourManagerPro.Views
             lblKpiDoanhThuSub.Text = $"Còn phải thu: {FormatCurrency(tongConLai)}";
             lblKpiDoanhThuSub.Foreground = CreateBrush(tongConLai > 0 ? "#D97706" : "#059669");
 
-            int hdvSanSang = hdvs.Count(h => h.TrangThai == "san_sang");
-            int hdvDangDi = hdvs.Count(h => h.TrangThai == "dang_di_tour");
+            DateTime today = DateTime.Today;
+            var leadingTodayIds = new HashSet<string>(
+                phanCongs.Where(p => p.NgayBatDau.Date <= today && today <= p.NgayKetThuc.Date).Select(p => p.MaHDV),
+                StringComparer.OrdinalIgnoreCase);
+            int hdvDangDi = 0, hdvNghiPhep = 0, hdvSanSang = 0;
+            foreach (var h in hdvs)
+            {
+                if (leadingTodayIds.Contains(h.MaHDV) || string.Equals(h.TrangThai, "dang_di_tour", StringComparison.OrdinalIgnoreCase))
+                    hdvDangDi++;
+                else if (string.Equals(h.TrangThai, "nghi_phep", StringComparison.OrdinalIgnoreCase))
+                    hdvNghiPhep++;
+                else
+                    hdvSanSang++;
+            }
             lblKpiHdvCount.Text = $"{hdvs.Count} HDV";
-            lblKpiHdvHeaderSub.Text = $"{hdvSanSang} sẵn sàng • {hdvDangDi} đang dẫn";
+            lblKpiHdvHeaderSub.Text = hdvNghiPhep > 0
+                ? $"{hdvSanSang} sẵn sàng • {hdvDangDi} đang dẫn • {hdvNghiPhep} nghỉ phép"
+                : $"{hdvSanSang} sẵn sàng • {hdvDangDi} đang dẫn";
             lblKpiHdvSub.Text = $"{phanCongs.Count} lượt phân công thực địa";
 
             // 3. Khối Cảnh báo điều hành cần rà soát ngay (Nhóm 2)
-            UpdateOperationalAlerts(activeBookings, baoCao, phanCongs, datPhongs, datBans);
+            UpdateOperationalAlerts(activeBookings, dayTourCodes, baoCao, phanCongs, datPhongs, datBans);
 
             // 4. Bảng trái: Sắp xếp ưu tiên Tour đang mở/sắp khởi hành lên đầu
             var orderedTours = dbTours
@@ -106,7 +136,7 @@ namespace TourManagerPro.Views
             // 5. Bảng phải: Tổng hợp Điều phối dịch vụ thật (HDV, Phương tiện theo phiếu ĐK, KS, NH)
             var serviceList = new List<ServiceCoordinationModel>();
 
-            foreach (var pc in phanCongs)
+            foreach (var pc in phanCongs.Where(p => activeBookingCodes.Contains(p.MaDK)))
             {
                 serviceList.Add(new ServiceCoordinationModel
                 {
@@ -134,7 +164,7 @@ namespace TourManagerPro.Views
                 });
             }
 
-            foreach (var dp in datPhongs)
+            foreach (var dp in datPhongs.Where(p => activeBookingCodes.Contains(p.MaDK)))
             {
                 serviceList.Add(new ServiceCoordinationModel
                 {
@@ -148,7 +178,7 @@ namespace TourManagerPro.Views
                 });
             }
 
-            foreach (var db in datBans)
+            foreach (var db in datBans.Where(b => activeBookingCodes.Contains(b.MaDK)))
             {
                 serviceList.Add(new ServiceCoordinationModel
                 {
@@ -165,12 +195,13 @@ namespace TourManagerPro.Views
             dgvDieuPhoiDichVu.ItemsSource = null;
             dgvDieuPhoiDichVu.ItemsSource = serviceList
                 .OrderByDescending(x => x.NgayThucHien)
-                .Take(15)
+                .Take(30)
                 .ToList();
         }
 
         private void UpdateOperationalAlerts(
             List<DangKyTourModel> activeBookings,
+            HashSet<string> dayTourCodes,
             List<BaoCaoLoiNhuanModel> baoCao,
             List<PhanCongHdvModel> phanCongs,
             List<DatPhongKsModel> datPhongs,
@@ -178,13 +209,13 @@ namespace TourManagerPro.Views
         {
             lblAlertUpdatedAt.Text = $"Cập nhật lúc {DateTime.Now:HH:mm:ss} • {activeBookings.Count} đoàn hoạt động";
 
-            // Alert 1: Rà soát dịch vụ còn thiếu cho các đoàn đang hoạt động (HDV, Khách sạn, Nhà hàng)
+            // Alert 1: Rà soát dịch vụ còn thiếu cho các đoàn đang hoạt động (HDV, Khách sạn với Tour có lưu trú đêm, Nhà hàng)
             var dkHasHdv = new HashSet<string>(phanCongs.Select(x => x.MaDK), StringComparer.OrdinalIgnoreCase);
             var dkHasKs = new HashSet<string>(datPhongs.Where(x => x.TrangThaiDisplay != "Đã hủy").Select(x => x.MaDK), StringComparer.OrdinalIgnoreCase);
             var dkHasNh = new HashSet<string>(datBans.Where(x => x.TrangThaiDisplay != "Đã hủy").Select(x => x.MaDK), StringComparer.OrdinalIgnoreCase);
 
             int thieuHdv = activeBookings.Count(b => !dkHasHdv.Contains(b.MaDK));
-            int thieuKs = activeBookings.Count(b => !dkHasKs.Contains(b.MaDK));
+            int thieuKs = activeBookings.Count(b => !dayTourCodes.Contains(b.MaTour) && !dkHasKs.Contains(b.MaDK));
             int thieuNh = activeBookings.Count(b => !dkHasNh.Contains(b.MaDK));
 
             var missingParts = new List<string>();

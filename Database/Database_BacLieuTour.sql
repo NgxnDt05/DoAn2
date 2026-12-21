@@ -25,6 +25,8 @@ IF OBJECT_ID('DANHGIA_DICHVU', 'U') IS NOT NULL DROP TABLE DANHGIA_DICHVU;
 IF OBJECT_ID('PHIEU_THU', 'U') IS NOT NULL DROP TABLE PHIEU_THU;
 IF OBJECT_ID('DATXE_TOUR', 'U') IS NOT NULL DROP TABLE DATXE_TOUR;
 IF OBJECT_ID('DOITAC_XE', 'U') IS NOT NULL DROP TABLE DOITAC_XE;
+IF OBJECT_ID('TOUR_NHAHANG', 'U') IS NOT NULL DROP TABLE TOUR_NHAHANG;
+IF OBJECT_ID('TOUR_KHACHSAN', 'U') IS NOT NULL DROP TABLE TOUR_KHACHSAN;
 IF OBJECT_ID('TOUR_DIADIEM', 'U') IS NOT NULL DROP TABLE TOUR_DIADIEM;
 IF OBJECT_ID('DATBAN_NH', 'U') IS NOT NULL DROP TABLE DATBAN_NH;
 IF OBJECT_ID('DATPHONG_KS', 'U') IS NOT NULL DROP TABLE DATPHONG_KS;
@@ -67,6 +69,12 @@ CREATE TABLE TOUR (
     SoDem INT NOT NULL CHECK (SoDem >= 0),
     GiaCoBan DECIMAL(18, 2) NOT NULL CHECK (GiaCoBan >= 0),
     SoKhachToiDa INT NOT NULL CHECK (SoKhachToiDa > 0),
+    SoKhachTieuChuan INT NULL,
+    MaHDVMacDinh VARCHAR(20) NULL,
+    ThuLaoHdvNgay DECIMAL(18, 2) DEFAULT 700000 CHECK (ThuLaoHdvNgay >= 0),
+    LoaiPhuongTienMacDinh NVARCHAR(100) DEFAULT N'Xe du lịch (29 - 35 chỗ)',
+    ChiPhiXeNgay DECIMAL(18, 2) DEFAULT 3500000 CHECK (ChiPhiXeNgay >= 0),
+    TyLeLoiNhuan DECIMAL(5, 2) DEFAULT 25 CHECK (TyLeLoiNhuan >= 0),
     PhuongTien NVARCHAR(100) DEFAULT N'Xe du lịch chất lượng cao',
     MoTa NVARCHAR(MAX) NULL,
     TrangThai NVARCHAR(50) DEFAULT N'DangHoatDong'
@@ -128,11 +136,13 @@ CREATE TABLE DANGKY_TOUR (
     PhuongThucThanhToan NVARCHAR(100) DEFAULT N'Chuyển khoản',
     LoaiPhuongTien NVARCHAR(100) DEFAULT N'Xe du lịch (16 chỗ)',
     ChiPhiPhuongTien DECIMAL(18, 2) DEFAULT 0 CHECK (ChiPhiPhuongTien >= 0),
+    ChiPhiVeThamQuanSnapshot DECIMAL(18, 2) NULL CHECK (ChiPhiVeThamQuanSnapshot >= 0),
     NguoiTao VARCHAR(50) NULL, -- Tài khoản nhân viên lập phiếu
     GhiChu NVARCHAR(MAX) NULL,
     NgayTao DATETIME DEFAULT GETDATE(),
 
     CONSTRAINT CK_TienCoc_ToiThieu CHECK (TienCoc >= (TongTien * 0.3)),
+    CONSTRAINT CK_TienCoc_KhongVuotTongTien CHECK (TienCoc <= TongTien),
     CONSTRAINT CK_DangKy_NgayKhoiHanh_KetThuc CHECK (NgayKhoiHanh <= NgayKetThuc),
     CONSTRAINT FK_DangKy_Tour FOREIGN KEY (MaTour) REFERENCES TOUR(MaTour),
     CONSTRAINT FK_DangKy_Lich FOREIGN KEY (MaLich) REFERENCES LICH_KHOI_HANH(MaLich),
@@ -171,6 +181,9 @@ CREATE TABLE HUONGDANVIEN (
     ThuLaoNgay DECIMAL(18, 2) NOT NULL CHECK (ThuLaoNgay >= 0),
     TrangThai NVARCHAR(50) DEFAULT N'san_sang'
 );
+GO
+
+ALTER TABLE TOUR ADD CONSTRAINT FK_Tour_HDVMacDinh FOREIGN KEY (MaHDVMacDinh) REFERENCES HUONGDANVIEN(MaHDV);
 GO
 
 CREATE TABLE PHANCONG_HDV (
@@ -225,7 +238,7 @@ CREATE TABLE DATPHONG_KS (
     SoDem INT NOT NULL CHECK (SoDem > 0),
     NgayNhan DATE NOT NULL,
     NgayTra DATE NOT NULL,
-    DonGia DECIMAL(18, 2) NOT NULL,
+    DonGia DECIMAL(18, 2) NOT NULL CHECK (DonGia >= 0),
     TongChiPhi AS (SoLuongPhong * SoDem * DonGia) PERSISTED,
     TrangThai NVARCHAR(50) DEFAULT N'da_xac_nhan',
 
@@ -256,7 +269,7 @@ CREATE TABLE DATBAN_NH (
     SoSuatAn INT NOT NULL CHECK (SoSuatAn > 0),
     BuaAn NVARCHAR(50), -- Sáng, Trưa, Tối, Tiệc Gala
     NgayAn DATE NOT NULL,
-    DonGiaSuat DECIMAL(18, 2) NOT NULL,
+    DonGiaSuat DECIMAL(18, 2) NOT NULL CHECK (DonGiaSuat >= 0),
     TongChiPhi AS (SoSuatAn * DonGiaSuat) PERSISTED,
     TrangThai NVARCHAR(50) DEFAULT N'da_xac_nhan',
 
@@ -306,7 +319,8 @@ CREATE TABLE DIADIEM_THAMQUAN (
     DiaChi NVARCHAR(255) NOT NULL,
     MoTa NVARCHAR(MAX) NULL,
     GiaVe DECIMAL(18, 2) DEFAULT 0 CHECK (GiaVe >= 0),
-    ChuDe NVARCHAR(100) NULL
+    ChuDe NVARCHAR(100) NULL,
+    HinhAnh NVARCHAR(255) NULL
 );
 GO
 
@@ -319,6 +333,40 @@ CREATE TABLE TOUR_DIADIEM (
     PRIMARY KEY (MaTour, MaDiaDiem),
     CONSTRAINT FK_TourDiaDiem_Tour FOREIGN KEY (MaTour) REFERENCES TOUR(MaTour),
     CONSTRAINT FK_TourDiaDiem_DiaDiem FOREIGN KEY (MaDiaDiem) REFERENCES DIADIEM_THAMQUAN(MaDiaDiem)
+);
+GO
+
+-- =========================================================================
+-- 11b. ĐỊNH MỨC DỊCH VỤ GÓI TOUR CHUẨN (KHÁCH SẠN & NHÀ HÀNG GẮN VỚI TOUR)
+-- =========================================================================
+CREATE TABLE TOUR_KHACHSAN (
+    MaTourKS VARCHAR(20) PRIMARY KEY,
+    MaTour VARCHAR(20) NOT NULL,
+    MaKS VARCHAR(20) NOT NULL,
+    MaLoaiPhong VARCHAR(20) NULL,
+    TenLoaiPhong NVARCHAR(100) NOT NULL,
+    DonGiaDem DECIMAL(18, 2) NOT NULL CHECK (DonGiaDem >= 0),
+    SoDem INT NOT NULL DEFAULT 1 CHECK (SoDem > 0),
+    SoKhachMoiPhong INT NOT NULL DEFAULT 2 CHECK (SoKhachMoiPhong >= 1),
+    GhiChu NVARCHAR(255) NULL,
+
+    CONSTRAINT FK_TourKS_Tour FOREIGN KEY (MaTour) REFERENCES TOUR(MaTour),
+    CONSTRAINT FK_TourKS_KS FOREIGN KEY (MaKS) REFERENCES KHACHSAN(MaKS),
+    CONSTRAINT FK_TourKS_LoaiPhong FOREIGN KEY (MaLoaiPhong) REFERENCES LOAIPHONG_KS(MaLoaiPhong)
+);
+GO
+
+CREATE TABLE TOUR_NHAHANG (
+    MaTourNH VARCHAR(20) PRIMARY KEY,
+    MaTour VARCHAR(20) NOT NULL,
+    MaNH VARCHAR(20) NOT NULL,
+    BuaAn NVARCHAR(50) DEFAULT N'Trưa',
+    SoBuaAn INT NOT NULL DEFAULT 1 CHECK (SoBuaAn > 0),
+    DonGiaSuat DECIMAL(18, 2) NOT NULL CHECK (DonGiaSuat >= 0),
+    GhiChu NVARCHAR(255) NULL,
+
+    CONSTRAINT FK_TourNH_Tour FOREIGN KEY (MaTour) REFERENCES TOUR(MaTour),
+    CONSTRAINT FK_TourNH_NH FOREIGN KEY (MaNH) REFERENCES NHAHANG(MaNH)
 );
 GO
 
@@ -343,28 +391,49 @@ GO
 -- TRIGGERS NGHIỆP VỤ NÂNG CAO
 -- =========================================================================
 
--- Trigger 1: Chống trùng lịch công tác của Hướng dẫn viên
+-- Trigger 1: Chống trùng lịch công tác của Hướng dẫn viên (hỗ trợ ghép khách cùng 1 chuyến Tour có sẵn)
 CREATE OR ALTER TRIGGER trg_KiemTraTrungLichHDV
 ON PHANCONG_HDV
 AFTER INSERT, UPDATE
 AS
 BEGIN
     SET NOCOUNT ON;
+
+    IF EXISTS (
+        SELECT 1
+        FROM PHANCONG_HDV p1
+        JOIN inserted i ON p1.MaHDV = i.MaHDV AND p1.MaDK = i.MaDK AND p1.MaPhanCong <> i.MaPhanCong
+    )
+    BEGIN
+        RAISERROR (N'Lỗi nghiệp vụ: Hướng dẫn viên này đã được phân công cho đoàn đăng ký này rồi!', 16, 1);
+        ROLLBACK TRANSACTION;
+        RETURN;
+    END
+
     IF EXISTS (
         SELECT 1
         FROM PHANCONG_HDV p1
         JOIN inserted i ON p1.MaHDV = i.MaHDV AND p1.MaPhanCong <> i.MaPhanCong
-        WHERE (i.NgayBatDau <= p1.NgayKetThuc AND i.NgayKetThuc >= p1.NgayBatDau)
+        JOIN DANGKY_TOUR dk1 ON p1.MaDK = dk1.MaDK
+        JOIN DANGKY_TOUR dk2 ON i.MaDK = dk2.MaDK
+        WHERE ISNULL(dk1.TrangThai, N'') NOT IN (N'Đã hủy', N'da_huy')
+          AND ISNULL(dk2.TrangThai, N'') NOT IN (N'Đã hủy', N'da_huy')
+          AND (i.NgayBatDau <= p1.NgayKetThuc AND i.NgayKetThuc >= p1.NgayBatDau)
+          AND NOT (
+              dk1.MaTour = dk2.MaTour
+              AND dk1.NgayKhoiHanh = dk2.NgayKhoiHanh
+              AND dk1.NgayKetThuc = dk2.NgayKetThuc
+          )
     )
     BEGIN
-        RAISERROR (N'Lỗi nghiệp vụ: Hướng dẫn viên đã có lịch dẫn đoàn trong khoảng thời gian này!', 16, 1);
+        RAISERROR (N'Lỗi nghiệp vụ: Hướng dẫn viên đã có lịch dẫn chuyến Tour khác trong khoảng thời gian này!', 16, 1);
         ROLLBACK TRANSACTION;
         RETURN;
     END
 END;
 GO
 
--- Trigger 2: Tự động cập nhật số chỗ đã đặt trong Lịch Khởi Hành & Chặn nếu quá tải
+-- Trigger 2: Tự động cập nhật số chỗ đã đặt trong Lịch Khởi Hành (xử lý đủ INSERT, UPDATE, DELETE) & Chặn nếu quá tải
 CREATE OR ALTER TRIGGER trg_CapNhatSoChoLichTour
 ON DANGKY_TOUR
 AFTER INSERT, UPDATE, DELETE
@@ -372,31 +441,37 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Kiểm tra nếu thêm hoặc cập nhật đăng ký
-    IF EXISTS (SELECT 1 FROM inserted WHERE MaLich IS NOT NULL)
+    DECLARE @AffectedLich TABLE (MaLich VARCHAR(20) PRIMARY KEY);
+    INSERT INTO @AffectedLich (MaLich)
+    SELECT DISTINCT MaLich FROM inserted WHERE MaLich IS NOT NULL
+    UNION
+    SELECT DISTINCT MaLich FROM deleted WHERE MaLich IS NOT NULL;
+
+    IF EXISTS (SELECT 1 FROM @AffectedLich)
     BEGIN
-        -- Cập nhật lại số chỗ đã đặt
         UPDATE l
         SET l.SoChoDaDat = ISNULL(d.TongKhach, 0),
-            l.TrangThai = CASE 
-                            WHEN ISNULL(d.TongKhach, 0) >= l.SoChoToiDa THEN N'Het_cho'
-                            ELSE N'Mo_ban'
-                          END
+            l.TrangThai = CASE
+                WHEN l.TrangThai = N'Da_huy' THEN N'Da_huy'
+                WHEN l.NgayKetThuc <= CAST(GETDATE() AS DATE) THEN N'Hoan_thanh'
+                WHEN ISNULL(d.TongKhach, 0) >= l.SoChoToiDa THEN N'Het_cho'
+                ELSE N'Mo_ban'
+            END
         FROM LICH_KHOI_HANH l
+        JOIN @AffectedLich a ON l.MaLich = a.MaLich
         LEFT JOIN (
             SELECT MaLich, SUM(SoLuongKhach) AS TongKhach
             FROM DANGKY_TOUR
             WHERE MaLich IS NOT NULL AND ISNULL(TrangThai, N'') NOT IN (N'da_huy', N'Đã hủy')
             GROUP BY MaLich
-        ) d ON l.MaLich = d.MaLich
-        WHERE l.MaLich IN (SELECT DISTINCT MaLich FROM inserted WHERE MaLich IS NOT NULL);
+        ) d ON l.MaLich = d.MaLich;
 
-        -- Kiểm tra nếu vượt quá số chỗ tối đa của chuyến đi
         IF EXISTS (
-            SELECT 1 
+            SELECT 1
             FROM LICH_KHOI_HANH l
             JOIN inserted i ON l.MaLich = i.MaLich
-            WHERE l.SoChoDaDat > l.SoChoToiDa
+            WHERE ISNULL(i.TrangThai, N'') NOT IN (N'da_huy', N'Đã hủy')
+              AND l.SoChoDaDat > l.SoChoToiDa
         )
         BEGIN
             RAISERROR (N'Lỗi nghiệp vụ: Số lượng khách đăng ký vượt quá số chỗ tối đa còn lại của lịch khởi hành này!', 16, 1);
@@ -409,8 +484,8 @@ GO
 
 -- =========================================================================
 -- STORED PROCEDURE: BÁO CÁO DOANH THU, TOÀN BỘ CHI PHÍ VÀ LỢI NHUẬN GỘP
--- (Tích hợp Chi phí Phương tiện xe từ DANGKY_TOUR + Khách sạn + Nhà hàng + HDV + Vé tham quan,
---  loại trừ dịch vụ Đã hủy và hỗ trợ lọc/bao gồm đoàn Đã hủy + Công nợ)
+-- (Tích hợp Chi phí Phương tiện xe từ DANGKY_TOUR + Snapshot Vé tham quan + Khách sạn + Nhà hàng + HDV,
+--  loại trừ dịch vụ Đã hủy và không cộng ảo doanh thu/công nợ của đoàn Đã hủy)
 -- =========================================================================
 CREATE OR ALTER PROCEDURE sp_BaoCaoDoanhThuVaLoiNhuanTour
     @TuNgay DATE = NULL,
@@ -420,7 +495,7 @@ AS
 BEGIN
     SET NOCOUNT ON;
 
-    SELECT 
+    SELECT
         dk.MaDK,
         dk.MaTour,
         ISNULL(dk.TenDoan, ISNULL(kh.TenDoan, kh.HoTen)) AS TenDoan,
@@ -430,17 +505,36 @@ BEGIN
         dk.NgayKhoiHanh,
         dk.NgayKetThuc,
         dk.SoLuongKhach,
+        ISNULL(dk.DonGia, 0) AS DonGiaVe,
+        ISNULL(dk.PhuongThucThanhToan, N'Chuyển khoản') AS PhuongThucThanhToan,
+        ISNULL(dk.LoaiPhuongTien, N'Xe du lịch (16 chỗ)') AS LoaiPhuongTien,
+        ISNULL(dk.NguoiTao, '') AS NguoiTao,
         ISNULL(dk.TrangThai, N'Mới đăng ký') AS TrangThaiDangKy,
-        dk.TongTien AS DoanhThu,
-        ISNULL(dk.TienCoc, 0) AS DaThu,
-        ISNULL(dk.ConLai, 0) AS ConLai,
-        ISNULL(ks.ChiPhiKS, 0) AS ChiPhiKhachSan,
-        ISNULL(nh.ChiPhiNH, 0) AS ChiPhiNhaHang,
-        ISNULL(hdv.ChiPhiHDV, 0) AS ChiPhiHDV,
-        ISNULL(dk.ChiPhiPhuongTien, 0) AS ChiPhiXe,
-        ISNULL(ve.ChiPhiVe * dk.SoLuongKhach, 0) AS ChiPhiVeThamQuan,
-        (ISNULL(ks.ChiPhiKS, 0) + ISNULL(nh.ChiPhiNH, 0) + ISNULL(hdv.ChiPhiHDV, 0) + ISNULL(dk.ChiPhiPhuongTien, 0) + ISNULL(ve.ChiPhiVe * dk.SoLuongKhach, 0)) AS TongChiPhi,
-        (dk.TongTien - (ISNULL(ks.ChiPhiKS, 0) + ISNULL(nh.ChiPhiNH, 0) + ISNULL(hdv.ChiPhiHDV, 0) + ISNULL(dk.ChiPhiPhuongTien, 0) + ISNULL(ve.ChiPhiVe * dk.SoLuongKhach, 0))) AS LoiNhuanGop
+        CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE dk.TongTien END AS DoanhThu,
+        CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(dk.TienCoc, 0) END AS DaThu,
+        CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(dk.ConLai, 0) END AS ConLai,
+        CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(ks.ChiPhiKS, 0) END AS ChiPhiKhachSan,
+        CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(nh.ChiPhiNH, 0) END AS ChiPhiNhaHang,
+        CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(hdv.ChiPhiHDV, 0) END AS ChiPhiHDV,
+        CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(dk.ChiPhiPhuongTien, 0) END AS ChiPhiXe,
+        CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(dk.ChiPhiVeThamQuanSnapshot, ISNULL(ve.ChiPhiVe * dk.SoLuongKhach, 0)) END AS ChiPhiVeThamQuan,
+        (
+            CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(ks.ChiPhiKS, 0) END +
+            CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(nh.ChiPhiNH, 0) END +
+            CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(hdv.ChiPhiHDV, 0) END +
+            CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(dk.ChiPhiPhuongTien, 0) END +
+            CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(dk.ChiPhiVeThamQuanSnapshot, ISNULL(ve.ChiPhiVe * dk.SoLuongKhach, 0)) END
+        ) AS TongChiPhi,
+        (
+            CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE dk.TongTien END
+            - (
+                CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(ks.ChiPhiKS, 0) END +
+                CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(nh.ChiPhiNH, 0) END +
+                CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(hdv.ChiPhiHDV, 0) END +
+                CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(dk.ChiPhiPhuongTien, 0) END +
+                CASE WHEN ISNULL(dk.TrangThai, N'') IN (N'Đã hủy', N'da_huy') THEN CAST(0 AS DECIMAL(18, 2)) ELSE ISNULL(dk.ChiPhiVeThamQuanSnapshot, ISNULL(ve.ChiPhiVe * dk.SoLuongKhach, 0)) END
+            )
+        ) AS LoiNhuanGop
     FROM DANGKY_TOUR dk
     JOIN TOUR t ON dk.MaTour = t.MaTour
     JOIN KHACHHANG kh ON dk.MaKH = kh.MaKH
@@ -481,57 +575,84 @@ GO
 -- 1. Tài khoản hệ thống
 INSERT INTO TAIKHOAN (TenDangNhap, MatKhauHash, HoTen, Email, SoDienThoai, VaiTro, TrangThai, NgayTao) VALUES
 ('admin', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Quản Trị Viên Hệ Thống', 'admin@baclieutour.vn', '0912.000.111', N'Admin', 1, '2026-11-19 17:18:14.390'),
-('dieuhanh', '123456', N'Lê Văn Điều Hành', 'dieuhanh@baclieutour.vn', '0913.111.222', N'DieuHanh', 1, '2026-11-19 17:18:14.390'),
-('ketoan', '123456', N'Trần Thị Kế Toán', 'ketoan@baclieutour.vn', '0914.222.333', N'KeToan', 1, '2026-11-19 17:18:14.390'),
-('kinhdoanh', '123456', N'Nguyễn Văn Sale', 'sale@baclieutour.vn', '0915.333.444', N'KinhDoanh', 1, '2026-11-19 17:18:14.390');
+('dieuhanh', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Lê Văn Điều Hành', 'dieuhanh@baclieutour.vn', '0913.111.222', N'DieuHanh', 1, '2026-11-19 17:18:14.390'),
+('hdv', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Lê Minh Triết (HDV)', 'hdv@baclieutour.vn', '0913.887.766', N'HuongDanVien', 1, '2026-12-20 19:07:10.807'),
+('ketoan', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Trần Thị Kế Toán', 'ketoan@baclieutour.vn', '0914.222.333', N'KeToan', 1, '2026-11-19 17:18:14.390'),
+('kinhdoanh', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Nguyễn Văn Sale', 'sale@baclieutour.vn', '0915.333.444', N'KinhDoanh', 1, '2026-11-19 17:18:14.390');
 
 -- 2. Tour du lịch
-INSERT INTO TOUR (MaTour, TenTour, PhanLoai, SoNgay, SoDem, GiaCoBan, SoKhachToiDa, PhuongTien, MoTa, TrangThai) VALUES
-('TOUR001', N'Khám Phá Xứ Công Tử & Miền Tây Đệ Nhất', N'Tour Văn hóa - Lịch sử', 2, 1, 1850000, 30, N'Xe du lịch Universe 45 chỗ', N'Hành trình thăm Nhà Công Tử Bạc Liêu, Cánh đồng Điện Gió, Chùa Xiêm Cán, thưởng thức đờn ca tài tử.', N'Đã hủy'),
-('TOUR002', N'Hành Hương Mẹ Nam Hải & Cha Diệp Tắc Sậy', N'Tour Tâm linh - Hành hương', 1, 1, 1200000, 45, N'Xe Hyundai 45 chỗ VIP', N'Viếng Phật Bà Nam Hải (Quán Âm Phật Đài) và Nhà thờ Cha Diệp Tắc Sậy linh thiêng.', N'Đã hoàn thành'),
-('TOUR003', N'Văn Hóa Khmer & Đờn Ca Tài Tử Bạc Liêu', N'Tour Văn hóa - Lịch sử', 2, 1, 2650000, 25, N'Xe Limousine 29 chỗ', N'Trải nghiệm văn hóa Khmer, viếng Chùa Ghositaram rực rỡ, tham quan Khu lưu niệm Nhạc sĩ Cao Văn Lầu.', N'Đã hoàn thành'),
-('TOUR004', N'Tour Sinh Thái Rừng Ngập Mặn & Biển Bạc Liêu', N'Tour Sinh thái - Rừng ngập mặn', 15, 14, 1550000, 35, N'Xe Samco 34 chỗ', N'Tham quan Vườn chim Bạc Liêu, Cây xoài di sản 300 năm, thưởng thức đặc sản tôm cá tươi sống.', N'Đã hoàn thành');
+INSERT INTO TOUR (MaTour, TenTour, PhanLoai, SoNgay, SoDem, GiaCoBan, SoKhachToiDa, SoKhachTieuChuan, MaHDVMacDinh, ThuLaoHdvNgay, LoaiPhuongTienMacDinh, ChiPhiXeNgay, TyLeLoiNhuan, PhuongTien, MoTa, TrangThai) VALUES
+('TOUR001', N'Khám Phá Xứ Công Tử & Miền Tây Đệ Nhất', N'Tour Văn hóa - Lịch sử', 2, 1, 1850000, 30, 21, 'HDV001', 750000, N'Xe du lịch (29 - 35 chỗ)', 3500000, 20, N'Xe du lịch (29 - 35 chỗ)', N'Hành trình thăm Nhà Công Tử Bạc Liêu, Khu lưu niệm Cao Văn Lầu, Cánh đồng Điện Gió và Chùa Xiêm Cán, thưởng thức đặc sản lẩu mắm và hải sản Nhà Mát.', N'Đang nhận khách'),
+('TOUR002', N'Hành Hương Mẹ Nam Hải & Cha Diệp Tắc Sậy', N'Tour Tâm linh - Hành hương', 2, 1, 1450000, 45, 32, 'HDV003', 500000, N'Xe du lịch (45 - 47 chỗ)', 4500000, 20, N'Xe du lịch (45 - 47 chỗ)', N'Chiêm bái Quán Âm Phật Đài (Mẹ Nam Hải), viếng Nhà thờ Cha Diệp Tắc Sậy, dâng hương Đền thờ Bác Hồ Châu Thới và thăm Nhà Công Tử.', N'Đã hoàn thành'),
+('TOUR003', N'Văn Hóa Khmer & Đờn Ca Tài Tử Bạc Liêu (3N2Đ)', N'Tour Văn hóa - Lịch sử', 3, 2, 2650000, 25, 18, 'HDV002', 650000, N'Xe du lịch (29 - 35 chỗ)', 3500000, 25, N'Xe du lịch (29 - 35 chỗ)', N'Khám phá kiến trúc Angkor tại Chùa Xiêm Cán, Chùa Ghositaram, di tích Óc Eo Tháp Cổ Vĩnh Hưng và giao lưu nghệ nhân Đờn ca tài tử.', N'Đã hoàn thành'),
+('TOUR004', N'Sinh Thái Rừng Ngập Mặn, Vườn Chim & Biển Bạc Liêu', N'Tour Sinh thái - Rừng ngập mặn', 2, 1, 1650000, 35, 25, 'HDV004', 700000, N'Xe du lịch (29 - 35 chỗ)', 3500000, 20, N'Xe du lịch (29 - 35 chỗ)', N'Tham quan Vườn chim Bạc Liêu, Vườn nhãn cổ trăm năm, Cây xoài di sản 300 năm và đón hoàng hôn tại Cánh đồng Điện gió ven biển.', N'Đang nhận khách'),
+('TOUR005', N'Bạc Liêu Trong Ngày: Công Tử – Điện Gió – Đồng Muối', N'Tour 1 Ngày (Nội tỉnh Bạc Liêu)', 1, 0, 890000, 15, 11, 'HDV005', 650000, N'Xe du lịch (16 chỗ)', 2200000, 20, N'Xe du lịch (16 chỗ)', N'Chuyến đi gọn nhẹ trong ngày khám phá Nhà Công Tử Bạc Liêu, Nhà hát Ba Nón Lá, Cánh đồng Điện gió và làng nghề Di sản Muối Bạc Liêu.', N'Sẵn sàng nhận khách'),
+('TOUR006', N'Nghỉ Dưỡng Cao Cấp Bạc Liêu – Biển Nhà Mát & Gala Dinner', N'Tour Tuyến Liên tỉnh (2N1Đ - 3N2Đ)', 3, 2, 3650000, 16, 12, 'HDV003', 500000, N'Xe du lịch (16 chỗ)', 2200000, 22, N'Xe du lịch (16 chỗ)', N'Trải nghiệm nghỉ dưỡng tiêu chuẩn cao tại KS Thiên Ân Vincom, vui chơi KDL Nhà Mát, thưởng thức tiệc hải sản Gala Dinner và tham quan 5 điểm biểu tượng Bạc Liêu.', N'Đã đủ chỗ'),
+('TOUR007', N'Di Sản Đờn Ca Tài Tử & Biển Đông Bạc Liêu (Cuối Tuần)', N'Tour Văn hóa - Lịch sử', 2, 1, 1950000, 20, 14, 'HDV004', 700000, N'Xe du lịch (29 - 35 chỗ)', 3500000, 20, N'Xe du lịch (29 - 35 chỗ)', N'Chương trình cuối tuần về nguồn nghe Dạ Cổ Hoài Lang, tham quan Nhà hát Ba Nón Lá, Điện gió Bạc Liêu và vui chơi biển nhân tạo Nhà Mát.', N'Đã ngưng nhận khách');
 
 -- 3. Khách hàng
 INSERT INTO KHACHHANG (MaKH, LoaiKhach, HoTen, SoDienThoai, Email, DiaChi, TenDoan, SoLuongNguoi, NgayTao) VALUES
-('KH001', 'doan', N'Trần Văn Long', '0903123456', 'long.tran@saigontex.vn', N'Quận 1, TP. Hồ Chí Minh', N'Công ty Dệt May Sài Gòn', 28, '2026-11-19 17:18:14.393'),
-('KH002', 'ca_nhan', N'Nguyễn Thị Mai', '0918765432', 'mai.nguyen@gmail.com', N'Quận Ninh Kiều, Cần Thơ', NULL, 4, '2026-11-19 17:18:14.393'),
-('KH003', 'doan', N'Lê Hoàng Phúc', '0988665544', 'phuc.le@vietbank.com.vn', N'TP. Biên Hòa, Đồng Nai', N'VietBank Chi nhánh Đồng Nai', 35, '2026-11-19 17:18:14.393'),
-('KH004', 'ca_nhan', N'Phạm Minh Tuấn', '0933221100', 'tuan.pham@fpt.com.vn', N'Quận Bình Thạnh, TP. Hồ Chí Minh', N'Nhóm bạn Tuấn - Lan', 2, '2026-11-19 17:18:14.393');
+('KH001', 'doan', N'Trần Văn Long', '0903123456', 'long.tran@saigontex.vn', N'Quận 1, TP. Hồ Chí Minh', N'Công ty Dệt May Sài Gòn', 20, '2026-11-19 17:18:14'),
+('KH002', 'ca_nhan', N'Nguyễn Thị Mai', '0918765432', 'mai.nguyen@gmail.com', N'Quận Ninh Kiều, Cần Thơ', NULL, 4, '2026-11-02 10:15:00'),
+('KH003', 'doan', N'Lê Hoàng Phúc', '0988665544', 'phuc.le@vietbank.com.vn', N'TP. Biên Hòa, Đồng Nai', N'VietBank Chi nhánh Đồng Nai', 25, '2026-10-15 09:00:00'),
+('KH004', 'ca_nhan', N'Phạm Minh Tuấn', '0933221100', 'tuan.pham@fpt.com.vn', N'Quận Bình Thạnh, TP. Hồ Chí Minh', NULL, 2, '2026-12-10 14:20:00'),
+('KH005', 'ca_nhan', N'Hoàng Minh Khôi', '0912889900', 'khoi.hoang@gmail.com', N'TP. Cà Mau, Tỉnh Cà Mau', NULL, 4, '2026-12-14 08:45:00'),
+('KH006', 'doan', N'Đặng Thu Thảo', '0977556677', 'thao.dang@mekongtech.vn', N'Quận 7, TP. Hồ Chí Minh', N'Công ty Phần Mềm Mekong Tech', 16, '2026-12-15 11:30:00'),
+('KH007', 'ca_nhan', N'Bùi Quang Huy', '0944332211', 'huy.bui@gmail.com', N'TP. Sóc Trăng, Sóc Trăng', NULL, 2, '2026-12-16 16:10:00'),
+('KH008', 'doan', N'Nguyễn Ngọc Ánh', '0909445566', 'anh.nguyen@chuyenbaclieu.edu.vn', N'Phường 1, TP. Bạc Liêu', N'Trường THPT Chuyên Bạc Liêu', 15, '2026-12-12 09:20:00');
 
 -- 4. Lịch khởi hành
 INSERT INTO LICH_KHOI_HANH (MaLich, MaTour, NgayKhoiHanh, NgayKetThuc, SoChoToiDa, SoChoDaDat, GiaTour, TrangThai, GhiChu) VALUES
-('LICH2026-01', 'TOUR001', '2026-10-18', '2026-10-19', 30, 28, 1850000, N'Mo_ban', N'Khởi hành sáng Chủ Nhật từ TP. Bạc Liêu'),
-('LICH2026-02', 'TOUR002', '2026-11-20', '2026-11-21', 45, 4, 1200000, N'Mo_ban', N'Tour ngày rằm viếng Mẹ Nam Hải'),
-('LICH2026-03', 'TOUR003', '2026-11-27', '2026-11-28', 35, 25, 2650000, N'Mo_ban', N'Đoàn độc quyền của VietBank Đồng Nai'),
-('LICH2026-04', 'TOUR004', '2026-11-12', '2026-11-26', 35, 2, 1550000, N'Mo_ban', N'Tour sinh thái ngắm chim sinh sản');
+('LICH2026-01', 'TOUR001', '2026-12-27', '2026-12-28', 30, 24, 1850000, N'Mo_ban', N'Đợt khởi hành cuối tháng 12/2026 từ TP. Bạc Liêu'),
+('LICH2026-02', 'TOUR002', '2026-11-20', '2026-11-21', 45, 4, 1450000, N'Hoan_thanh', N'Tour hành hương rằm tháng 10 âm lịch'),
+('LICH2026-03', 'TOUR003', '2026-11-05', '2026-11-07', 25, 25, 2650000, N'Hoan_thanh', N'Đoàn văn hóa Khmer – Đờn ca tài tử VietBank'),
+('LICH2026-04', 'TOUR004', '2027-01-02', '2027-01-03', 35, 2, 1650000, N'Mo_ban', N'Tour sinh thái đầu năm mới 2027'),
+('LICH2026-05', 'TOUR005', '2027-01-10', '2027-01-10', 15, 0, 890000, N'Mo_ban', N'Tour đi về trong ngày 1N0Đ (chưa có khách)'),
+('LICH2026-06', 'TOUR006', '2027-01-15', '2027-01-17', 16, 16, 3650000, N'Het_cho', N'Tour nghỉ dưỡng cao cấp 3N2Đ đã đủ chỗ 16/16'),
+('LICH2026-07', 'TOUR007', '2026-12-20', '2026-12-21', 20, 15, 1950000, N'Mo_ban', N'Đoàn đang khởi hành hôm nay tại Bạc Liêu');
 
 -- 5. Đăng ký Tour
-INSERT INTO DANGKY_TOUR (MaDK, MaTour, MaLich, MaKH, TenDoan, NgayKhoiHanh, NgayKetThuc, SoLuongKhach, DonGia, TongTien, TienCoc, TrangThai, PhuongThucThanhToan, LoaiPhuongTien, ChiPhiPhuongTien, NguoiTao, GhiChu, NgayTao) VALUES
-('DK2026001', 'TOUR001', 'LICH2026-01', 'KH001', N'Công ty Dệt May Sài Gòn', '2026-10-18', '2026-10-19', 28, 1850000, 51800000, 25000000, N'Đã đặt cọc', N'Chuyển khoản', N'Xe du lịch (29 - 35 chỗ)', 7000000, 'kinhdoanh', N'Đoàn yêu cầu bố trí tiệc gala dinner tối 18/10', '2026-11-19 17:18:14.400'),
-('DK2026002', 'TOUR002', 'LICH2026-02', 'KH002', N'Gia đình chị Mai', '2026-10-25', '2026-10-25', 4, 1200000, 4800000, 4800000, N'Đã thanh toán đủ', N'Tiền mặt', N'Xe du lịch (4 - 5 chỗ)', 3500000, 'kinhdoanh', N'Hành hương ngày rằm, gia đình có người cao tuổi', '2026-11-19 17:18:14.400'),
-('DK2026003', 'TOUR003', 'LICH2026-03', 'KH003', N'VietBank Chi nhánh Đồng Nai', '2026-11-05', '2026-11-07', 25, 2650000, 66250000, 66250000, N'Đã thanh toán đủ', N'Chuyển khoản', N'Xe du lịch (29 - 35 chỗ)', 10500000, 'kinhdoanh', N'Tổ chức teambuilding và giao lưu đờn ca tài tử', '2026-11-19 17:18:14.400'),
-('DK2026004', 'TOUR004', 'LICH2026-04', 'KH004', N'Nhóm bạn Tuấn - Lan', '2026-11-12', '2026-11-13', 2, 1550000, 3100000, 1500000, N'Đã thanh toán đủ', N'Chuyển khoản', N'Xe du lịch (4 - 5 chỗ)', 5000000, 'kinhdoanh', N'Phòng đôi view sông', '2026-11-19 17:18:14.400');
+INSERT INTO DANGKY_TOUR (MaDK, MaTour, MaLich, MaKH, TenDoan, NgayKhoiHanh, NgayKetThuc, SoLuongKhach, DonGia, TongTien, TienCoc, TrangThai, PhuongThucThanhToan, LoaiPhuongTien, ChiPhiPhuongTien, ChiPhiVeThamQuanSnapshot, NguoiTao, GhiChu, NgayTao) VALUES
+('DK2026001', 'TOUR001', 'LICH2026-01', 'KH001', N'Công ty Dệt May Sài Gòn', '2026-12-27', '2026-12-28', 20, 1850000, 37000000, 20000000, N'Đã đặt cọc', N'Chuyển khoản', N'Xe du lịch (29 - 35 chỗ)', 6666667, 1900000, 'kinhdoanh', N'Đoàn doanh nghiệp, bố trí 2 HDV (1 Trưởng đoàn + 1 Thuyết minh viên)', '2026-11-19 17:18:14'),
+('DK2026002', 'TOUR002', 'LICH2026-02', 'KH002', N'Nguyễn Thị Mai', '2026-11-20', '2026-11-21', 4, 1450000, 5800000, 5800000, N'Đã thanh toán đủ', N'Tiền mặt', N'Xe du lịch (45 - 47 chỗ)', 1125000, 180000, 'kinhdoanh', N'Gia đình hành hương có người lớn tuổi', '2026-11-02 10:15:00'),
+('DK2026003', 'TOUR003', 'LICH2026-03', 'KH003', N'VietBank Chi nhánh Đồng Nai', '2026-11-05', '2026-11-07', 25, 2650000, 66250000, 66250000, N'Đã thanh toán đủ', N'Chuyển khoản', N'Xe du lịch (29 - 35 chỗ)', 10500000, 500000, 'kinhdoanh', N'Đoàn trọn gói 3N2Đ 2 khách sạn, có HDV chuyên tiếng Khmer', '2026-10-15 09:00:00'),
+('DK2026004', 'TOUR004', 'LICH2026-04', 'KH004', N'Phạm Minh Tuấn', '2027-01-02', '2027-01-03', 2, 1650000, 3300000, 3300000, N'Đã thanh toán đủ', N'Chuyển khoản', N'Xe du lịch (29 - 35 chỗ)', 560000, 180000, 'kinhdoanh', N'Yêu cầu phòng view hồ sinh thái', '2026-12-10 14:20:00'),
+('DK2026005', 'TOUR001', 'LICH2026-01', 'KH005', N'Hoàng Minh Khôi', '2026-12-27', '2026-12-28', 4, 1850000, 7400000, 7400000, N'Đã thanh toán đủ', N'Chuyển khoản', N'Xe du lịch (29 - 35 chỗ)', 1333333, 380000, 'kinhdoanh', N'Gia đình 4 khách ghép chuyến TOUR001 cuối tháng 12', '2026-12-14 08:45:00'),
+('DK2026006', 'TOUR006', 'LICH2026-06', 'KH006', N'Công ty Phần Mềm Mekong Tech', '2027-01-15', '2027-01-17', 16, 3650000, 58400000, 25000000, N'Đã đặt cọc', N'Chuyển khoản', N'Xe du lịch (16 chỗ)', 6600000, 2480000, 'kinhdoanh', N'Tổ chức Year-End Party Gala Dinner tại Làng Nướng 89', '2026-12-15 11:30:00'),
+('DK2026007', 'TOUR006', 'LICH2026-06', 'KH007', N'Bùi Quang Huy', '2027-01-15', '2027-01-17', 2, 3650000, 7300000, 2190000, N'Đã hủy', N'Tiền mặt', N'Xe du lịch (16 chỗ)', 1100000, 310000, 'kinhdoanh', N'Khách báo hủy do thay đổi lịch công tác', '2026-12-16 16:10:00'),
+('DK2026008', 'TOUR007', 'LICH2026-07', 'KH008', N'Trường THPT Chuyên Bạc Liêu', '2026-12-20', '2026-12-21', 15, 1950000, 29250000, 15000000, N'Đã đặt cọc', N'Chuyển khoản', N'Xe du lịch (29 - 35 chỗ)', 7000000, 1500000, 'dieuhanh', N'Đoàn giáo viên & học sinh tiêu biểu đang tham gia hành trình hôm nay', '2026-12-12 09:20:00');
 
 -- 6. Phiếu thu tiền
 INSERT INTO PHIEU_THU (MaPhieu, MaDK, NgayThu, SoTien, HinhThuc, NoiDung, NguoiThu) VALUES
-('PT2026-001', 'DK2026001', '2026-10-01 09:30:00', 25000000, N'Chuyển khoản', N'Thu tiền đặt cọc 50% tour Công Tử Bạc Liêu', 'ketoan'),
-('PT2026-002', 'DK2026002', '2026-10-05 14:15:00', 4800000, N'Tiền mặt', N'Thu đủ 100% tour hành hương Mẹ Nam Hải', 'ketoan'),
-('PT2026-003', 'DK2026003', '2026-10-10 10:00:00', 50000000, N'Chuyển khoản', N'Tạm ứng đợt 1 tour văn hóa Khmer đoàn VietBank', 'ketoan'),
-('PT2026-004', 'DK2026004', '2026-10-12 16:45:00', 1500000, N'Chuyển khoản', N'Cọc giữ chỗ 2 khách tour sinh thái rừng', 'ketoan');
+('PT2026-001', 'DK2026001', '2026-11-20 09:30:00', 20000000, N'Chuyển khoản', N'Thu đặt cọc Công ty Dệt May Sài Gòn', 'ketoan'),
+('PT2026-002', 'DK2026002', '2026-11-05 14:15:00', 5800000, N'Tiền mặt', N'Thu đủ 100% tour hành hương Mẹ Nam Hải', 'ketoan'),
+('PT2026-003', 'DK2026003', '2026-10-20 10:00:00', 50000000, N'Chuyển khoản', N'Tạm ứng đợt 1 đoàn VietBank Đồng Nai', 'ketoan'),
+('PT2026-004', 'DK2026003', '2026-11-04 15:00:00', 16250000, N'Chuyển khoản', N'Quyết toán đủ phần còn lại đoàn VietBank', 'ketoan'),
+('PT2026-005', 'DK2026004', '2026-12-10 15:00:00', 3300000, N'Chuyển khoản', N'Thanh toán đủ 100% tour sinh thái Vườn Chim', 'ketoan'),
+('PT2026-006', 'DK2026005', '2026-12-14 09:10:00', 7400000, N'Chuyển khoản', N'Thanh toán đủ 100% gia đình Hoàng Minh Khôi', 'ketoan'),
+('PT2026-007', 'DK2026006', '2026-12-15 14:00:00', 25000000, N'Chuyển khoản', N'Thu cọc đoàn Công ty Mekong Tech', 'ketoan'),
+('PT2026-008', 'DK2026008', '2026-12-13 10:00:00', 15000000, N'Chuyển khoản', N'Thu cọc đoàn THPT Chuyên Bạc Liêu', 'ketoan');
 
 -- 7. Hướng dẫn viên
 INSERT INTO HUONGDANVIEN (MaHDV, HoTen, SoDienThoai, SoTheHDV, NgonNgu, KinhNghiemNam, ThuLaoNgay, TrangThai) VALUES
-('HDV001', N'Lê Minh Triết', '0913887766', 'HDV-BL-001', N'Tiếng Việt, Tiếng Anh', 6, 750000, N'dang_di_tour'),
+('HDV001', N'Lê Minh Triết', '0913887766', 'HDV-BL-001', N'Tiếng Việt, Tiếng Anh', 6, 750000, N'san_sang'),
 ('HDV002', N'Thạch Thị Sô Phia', '0945112233', 'HDV-BL-002', N'Tiếng Việt, Tiếng Khmer', 4, 650000, N'san_sang'),
 ('HDV003', N'Nguyễn Thanh Tùng', '0978998877', 'HDV-BL-003', N'Tiếng Việt', 3, 500000, N'san_sang'),
-('HDV004', N'Huỳnh Kim Ngân', '0939554433', 'HDV-BL-004', N'Tiếng Việt, Tiếng Hoa', 5, 700000, N'san_sang');
+('HDV004', N'Huỳnh Kim Ngân', '0939554433', 'HDV-BL-004', N'Tiếng Việt, Tiếng Hoa', 5, 700000, N'san_sang'),
+('HDV005', N'Võ Hoàng Khang', '0907665544', 'HDV-BL-005', N'Tiếng Việt, Tiếng Anh', 4, 650000, N'san_sang'),
+('HDV006', N'Lâm Thị Ngọc Hân', '0916443322', 'HDV-BL-006', N'Tiếng Việt, Tiếng Khmer', 3, 600000, N'san_sang'),
+('HDV007', N'Phạm Quốc Bảo', '0983221199', 'HDV-BL-007', N'Tiếng Việt, Tiếng Anh, Tiếng Pháp', 7, 800000, N'nghi_phep');
 
 -- 8. Phân công hướng dẫn viên
 INSERT INTO PHANCONG_HDV (MaPhanCong, MaDK, MaHDV, NgayBatDau, NgayKetThuc, VaiTro, ThuLaoDuKien, GhiChu) VALUES
-('PC001', 'DK2026001', 'HDV001', '2026-10-18', '2026-10-19', N'truong_doan', 1500000, N'Phụ trách chính thuyết minh lịch sử Công tử Bạc Liêu'),
-('PC002', 'DK2026002', 'HDV003', '2026-10-25', '2026-10-25', N'truong_doan', 500000, N'Dẫn đoàn viếng Mẹ Nam Hải và Tắc Sậy'),
-('PC003', 'DK2026003', 'HDV002', '2026-11-05', '2026-11-07', N'truong_doan', 1950000, N'Thuyết minh văn hóa chùa Khmer và phong tục');
+('PC001', 'DK2026001', 'HDV001', '2026-12-27', '2026-12-28', N'Trưởng đoàn', 1500000, N'Trưởng đoàn điều hành toàn tuyến Công Tử Bạc Liêu'),
+('PC002', 'DK2026001', 'HDV005', '2026-12-27', '2026-12-28', N'Thuyết minh viên', 1300000, N'Thuyết minh song ngữ Anh-Việt tại Dinh thự Công tử & Điện gió'),
+('PC003', 'DK2026005', 'HDV001', '2026-12-27', '2026-12-28', N'Trưởng đoàn', 286000, N'Ghép nhóm gia đình 4 khách chung chuyến TOUR001'),
+('PC004', 'DK2026002', 'HDV003', '2026-11-20', '2026-11-21', N'Trưởng đoàn', 1000000, N'Dẫn đoàn viếng Mẹ Nam Hải, Cha Diệp và Đền Bác Hồ'),
+('PC005', 'DK2026003', 'HDV002', '2026-11-05', '2026-11-07', N'Trưởng đoàn', 1950000, N'Trưởng đoàn thuyết minh văn hóa Khmer & Chùa Ghositaram'),
+('PC006', 'DK2026003', 'HDV006', '2026-11-05', '2026-11-07', N'Thuyết minh viên', 1800000, N'Thuyết minh viên hỗ trợ đoàn 25 khách & giao lưu Đờn ca tài tử'),
+('PC007', 'DK2026006', 'HDV003', '2027-01-15', '2027-01-17', N'Trưởng đoàn', 1500000, N'Phụ trách đoàn Mekong Tech 3N2Đ & điều phối Gala Dinner'),
+('PC008', 'DK2026008', 'HDV004', '2026-12-20', '2026-12-21', N'Trưởng đoàn', 1400000, N'Đang dẫn đoàn Trường THPT Chuyên Bạc Liêu thực địa hôm nay');
 
 -- 9. Đối tác vận chuyển (Xe du lịch)
 INSERT INTO DOITAC_XE (MaNhaXe, TenNhaXe, SoDienThoai, DiaChi, LoaiXe, BienSoXe, SoChoNgoi, GiaThueNgay) VALUES
@@ -540,11 +661,7 @@ INSERT INTO DOITAC_XE (MaNhaXe, TenNhaXe, SoDienThoai, DiaChi, LoaiXe, BienSoXe,
 ('XE003', N'Công Ty Vận Tải Tuấn Hiệp', '0291.3666.999', N'Quốc Lộ 1A, Huyện Hòa Bình', N'Samco 34 chỗ', '94B-005.67', 34, 2500000);
 
 -- 10. Đặt xe cho Tour
-INSERT INTO DATXE_TOUR (MaDatXe, MaDK, MaNhaXe, NgayDon, NgayTra, SoLuongXe, DonGia, TrangThai) VALUES
-('DX001', 'DK2026001', 'XE001', '2026-10-18', '2026-10-19', 1, 7000000, N'Đã xác nhận'),
-('DX002', 'DK2026002', 'XE001', '2026-10-25', '2026-10-25', 1, 3500000, N'Đã xác nhận'),
-('DX003', 'DK2026003', 'XE002', '2026-11-05', '2026-11-07', 1, 9600000, N'Đã xác nhận'),
-('DX004', 'DK2026004', 'XE003', '2026-11-12', '2026-11-13', 1, 5000000, N'Đã xác nhận');
+-- (Chưa có dữ liệu)
 
 -- 11. Khách sạn
 INSERT INTO KHACHSAN (MaKS, TenKS, DiaChi, SoDienThoai, HangSao, GiaPhongDon, GiaPhongDoi, GiaPhongVIP) VALUES
@@ -617,8 +734,15 @@ INSERT INTO LOAIPHONG_KS (MaLoaiPhong, MaKS, TenLoaiPhong, GiaDem, GhiChu, ThuTu
 
 -- 12. Đặt phòng khách sạn
 INSERT INTO DATPHONG_KS (MaDatPhong, MaDK, MaKS, LoaiPhong, SoLuongPhong, SoDem, NgayNhan, NgayTra, DonGia, TrangThai) VALUES
-('DP001', 'DK2026001', 'KS001', N'Đôi Standard', 14, 1, '2026-10-18', '2026-10-19', 750000, N'Đã xác nhận'),
-('DP002', 'DK2026003', 'KS002', N'Đôi Deluxe', 18, 2, '2026-11-05', '2026-11-07', 1150000, N'Đã xác nhận');
+('DP001', 'DK2026001', 'KS002', N'Deluxe Double/Twin', 10, 1, '2026-12-27', '2026-12-28', 750000, N'Đã xác nhận'),
+('DP002', 'DK2026002', 'KS005', N'Deluxe', 2, 1, '2026-11-20', '2026-11-21', 500000, N'Đã xác nhận'),
+('DP003', 'DK2026003', 'KS003', N'Standard Double/Twin', 13, 1, '2026-11-05', '2026-11-06', 600000, N'Đã xác nhận'),
+('DP004', 'DK2026003', 'KS011', N'Superior Twin/Double', 13, 1, '2026-11-06', '2026-11-07', 1200000, N'Đã xác nhận'),
+('DP005', 'DK2026004', 'KS004', N'Resort', 1, 1, '2027-01-02', '2027-01-03', 550000, N'Đã xác nhận'),
+('DP006', 'DK2026005', 'KS002', N'Deluxe Double/Twin', 2, 1, '2026-12-27', '2026-12-28', 750000, N'Đã xác nhận'),
+('DP007', 'DK2026006', 'KS010', N'Deluxe', 8, 2, '2027-01-15', '2027-01-17', 1500000, N'Đã xác nhận'),
+('DP008', 'DK2026007', 'KS010', N'Deluxe', 1, 2, '2027-01-15', '2027-01-17', 1500000, N'Đã hủy'),
+('DP009', 'DK2026008', 'KS001', N'Đôi Standard', 8, 1, '2026-12-20', '2026-12-21', 750000, N'Đã xác nhận');
 
 -- 13. Nhà hàng ẩm thực
 INSERT INTO NHAHANG (MaNH, TenNH, DiaChi, SoDienThoai, DacSan, GiaSuatAn) VALUES
@@ -634,42 +758,107 @@ INSERT INTO NHAHANG (MaNH, TenNH, DiaChi, SoDienThoai, DacSan, GiaSuatAn) VALUES
 
 -- 14. Đặt bàn nhà hàng
 INSERT INTO DATBAN_NH (MaDatBan, MaDK, MaNH, SoLuongBan, SoSuatAn, BuaAn, NgayAn, DonGiaSuat, TrangThai) VALUES
-('DB001', 'DK2026001', 'NH001', 5, 28, N'Trưa', '2026-10-18', 220000, N'Đã xác nhận'),
-('DB002', 'DK2026001', 'NH003', 5, 28, N'Tối', '2026-10-18', 250000, N'Đã xác nhận'),
-('DB003', 'DK2026002', 'NH002', 1, 4, N'Trưa', '2026-10-25', 180000, N'Đã xác nhận');
+('DB001', 'DK2026001', 'NH001', 4, 20, N'Trưa', '2026-12-27', 220000, N'Đã xác nhận'),
+('DB002', 'DK2026001', 'NH003', 4, 20, N'Tối', '2026-12-27', 250000, N'Đã xác nhận'),
+('DB003', 'DK2026001', 'NH004', 4, 20, N'Trưa', '2026-12-28', 200000, N'Đã xác nhận'),
+('DB004', 'DK2026002', 'NH002', 1, 4, N'Trưa', '2026-11-20', 180000, N'Đã xác nhận'),
+('DB005', 'DK2026002', 'NH009', 1, 4, N'Tối', '2026-11-20', 240000, N'Đã xác nhận'),
+('DB006', 'DK2026003', 'NH006', 5, 25, N'Trưa', '2026-11-05', 210000, N'Đã xác nhận'),
+('DB007', 'DK2026003', 'NH007', 5, 25, N'Tối', '2026-11-06', 170000, N'Đã xác nhận'),
+('DB008', 'DK2026004', 'NH009', 1, 2, N'Trưa', '2027-01-02', 240000, N'Đã xác nhận'),
+('DB009', 'DK2026004', 'NH007', 1, 2, N'Tối', '2027-01-02', 170000, N'Đã xác nhận'),
+('DB010', 'DK2026005', 'NH001', 1, 4, N'Trưa', '2026-12-27', 220000, N'Đã xác nhận'),
+('DB011', 'DK2026005', 'NH003', 1, 4, N'Tối', '2026-12-27', 250000, N'Đã xác nhận'),
+('DB012', 'DK2026006', 'NH004', 3, 16, N'Trưa', '2027-01-15', 200000, N'Đã xác nhận'),
+('DB013', 'DK2026006', 'NH003', 3, 16, N'Tối', '2027-01-15', 250000, N'Đã xác nhận'),
+('DB014', 'DK2026006', 'NH008', 3, 16, N'Tiệc Gala', '2027-01-16', 230000, N'Đã xác nhận'),
+('DB015', 'DK2026007', 'NH008', 1, 2, N'Tiệc Gala', '2027-01-16', 230000, N'Đã hủy'),
+('DB016', 'DK2026008', 'NH001', 3, 15, N'Trưa', '2026-12-20', 220000, N'Đã xác nhận'),
+('DB017', 'DK2026008', 'NH008', 3, 15, N'Tối', '2026-12-20', 230000, N'Đã xác nhận');
 
 -- 15. Điểm tham quan
-INSERT INTO DIADIEM_THAMQUAN (MaDiaDiem, TenDiaDiem, DiaChi, MoTa, GiaVe, ChuDe) VALUES
-('DD001', N'Nhà Công Tử Bạc Liêu', N'13 Điện Biên Phủ, Phường 3, TP. Bạc Liêu', N'Dinh thự phong cách Pháp xây năm 1919 gắn liền với huyền thoại Công tử Trần Trinh Huy (Vé người lớn 45.000 đ, trẻ em 20.000 đ gồm thuyết minh).', 45000, N'Lịch sử & Di sản'),
-('DD002', N'Cánh Đồng Điện Gió Bạc Liêu', N'Ấp Biển Đông A, Xã Vĩnh Trạch Đông, TP. Bạc Liêu', N'Hàng chục turbin gió khổng lồ vươn ra biển Đông tạo nên khung cảnh tráng lệ, điểm check-in biểu tượng.', 30000, N'Cảnh quan & Năng lượng xanh'),
-('DD003', N'Chùa Xiêm Cán', N'Ấp Biển Đông B, Xã Vĩnh Trạch Đông, TP. Bạc Liêu', N'Ngôi chùa Khmer cổ kính và lộng lẫy bậc nhất miền Tây với kiến trúc Angkor tráng lệ.', 0, N'Văn hóa Khmer'),
-('DD004', N'Khu Lưu Niệm Nhạc Sĩ Cao Văn Lầu', N'Đường Ninh Bình, Phường 2, TP. Bạc Liêu', N'Nơi vinh danh bản Dạ Cổ Hoài Lang bất hủ và nghệ thuật Đờn ca tài tử Nam Bộ được UNESCO công nhận.', 20000, N'Âm nhạc & Nghệ thuật'),
-('DD005', N'Quán Âm Phật Đài (Mẹ Nam Hải)', N'Đường Bạch Đằng, Phường Nhà Mát, TP. Bạc Liêu', N'Tượng Phật Bà Quan Âm cao 11m ngự giữa trời biển bao la, chốn hành hương tâm linh nổi tiếng phương Nam.', 0, N'Tâm linh & Hành hương'),
-('DD006', N'Nhà Thờ Tắc Sậy (Cha Diệp)', N'Ấp 2, Xã Tân Phong, TX. Giá Rai, Bạc Liêu', N'Nơi an nghỉ của Linh mục Trương Bửu Diệp, điểm hành hương Công giáo thu hút hàng triệu lượt khách mỗi năm.', 0, N'Tâm linh & Tôn giáo'),
-('DD007', N'Chùa Ghositaram', N'Ấp Cù Lao, Xã Hưng Hội, Huyện Vĩnh Lợi, Bạc Liêu', N'Bảo tàng mỹ thuật điêu khắc Khmer sống động với hoa văn vàng rực rỡ và các pho tượng thần linh.', 0, N'Văn hóa & Tôn giáo'),
-('DD008', N'Vườn Chim Bạc Liêu', N'Xã Hiệp Thành, TP. Bạc Liêu', N'Khu bảo tồn đất ngập nước tự nhiên với hơn 40 loài chim quý cư trú sinh sản giữa rừng ngập mặn (Giá vé tham khảo: 20.000 – 40.000 đ/người).', 30000, N'Thiên nhiên & Sinh thái'),
-('DD010', N'Vườn Nhãn Cổ Bạc Liêu', N'Xã Hiệp Thành, Bạc Liêu', N'Vườn nhãn cổ hàng trăm năm tuổi nổi tiếng xứ Bạc Liêu, không gian miệt vườn thanh bình (giá vé tham khảo: miễn phí – 60.000 đ/người).', 30000, N'Thiên nhiên & Sinh thái'),
-('DD011', N'Quảng Trường Hùng Vương – Nhà Hát Cao Văn Lầu', N'Phường Bạc Liêu', N'Quảng trường trung tâm với biểu tượng cây đờn kìm cách điệu và Nhà hát Ba Nón Lá độc đáo (tham quan bên ngoài miễn phí).', 0, N'Âm nhạc & Nghệ thuật'),
-('DD012', N'Tháp Cổ Vĩnh Hưng', N'Xã Vĩnh Hưng A, Vĩnh Lợi, Bạc Liêu', N'Di tích kiến trúc văn hóa Óc Eo cổ kính hiếm có còn lưu giữ tại đồng bằng sông Cửu Long (miễn phí vé tham quan).', 0, N'Lịch sử & Di sản'),
-('DD013', N'Khu Du Lịch Nhà Mát', N'Đường Bạch Đằng, khóm Nhà Mát, Bạc Liêu', N'Khu vui chơi giải trí, biển nhân tạo và nghỉ dưỡng ven biển nổi tiếng (giá vé tham khảo: 30.000 – 100.000 đ/người).', 50000, N'Cảnh quan & Năng lượng xanh');
+INSERT INTO DIADIEM_THAMQUAN (MaDiaDiem, TenDiaDiem, DiaChi, MoTa, GiaVe, ChuDe, HinhAnh) VALUES
+('DD001', N'Nhà Công Tử Bạc Liêu', N'13 Điện Biên Phủ, Phường 3, TP. Bạc Liêu', N'Dinh thự phong cách Pháp xây năm 1919 gắn liền với huyền thoại Công tử Trần Trinh Huy (Vé người lớn 45.000 đ, trẻ em 20.000 đ gồm thuyết minh).', 45000, N'Lịch sử & Di sản', N'nha_cong_tu.jpg'),
+('DD002', N'Cánh Đồng Điện Gió Bạc Liêu', N'Ấp Biển Đông A, Xã Vĩnh Trạch Đông, TP. Bạc Liêu', N'Hàng chục turbin gió khổng lồ vươn ra biển Đông tạo nên khung cảnh tráng lệ, điểm check-in biểu tượng.', 30000, N'Cảnh quan & Năng lượng xanh', N'dien_gio.jpg'),
+('DD003', N'Chùa Xiêm Cán', N'Ấp Biển Đông B, Xã Vĩnh Trạch Đông, TP. Bạc Liêu', N'Ngôi chùa Khmer cổ kính và lộng lẫy bậc nhất miền Tây với kiến trúc Angkor tráng lệ.', 0, N'Văn hóa Khmer', N'chua_xiem_can.jpg'),
+('DD004', N'Khu Lưu Niệm Nhạc Sĩ Cao Văn Lầu', N'Đường Ninh Bình, Phường 2, TP. Bạc Liêu', N'Nơi vinh danh bản Dạ Cổ Hoài Lang bất hủ và nghệ thuật Đờn ca tài tử Nam Bộ được UNESCO công nhận.', 20000, N'Âm nhạc & Nghệ thuật', N'cao_van_lau.jpg'),
+('DD005', N'Quán Âm Phật Đài (Mẹ Nam Hải)', N'Đường Bạch Đằng, Phường Nhà Mát, TP. Bạc Liêu', N'Tượng Phật Bà Quan Âm cao 11m ngự giữa trời biển bao la, chốn hành hương tâm linh nổi tiếng phương Nam.', 0, N'Tâm linh & Hành hương', N'me_nam_hai.jpg'),
+('DD006', N'Nhà Thờ Tắc Sậy (Cha Diệp)', N'Ấp 2, Xã Tân Phong, TX. Giá Rai, Bạc Liêu', N'Nơi an nghỉ của Linh mục Trương Bửu Diệp, điểm hành hương Công giáo thu hút hàng triệu lượt khách mỗi năm.', 0, N'Tâm linh & Tôn giáo', N'nha_tho_tac_say.jpg'),
+('DD007', N'Chùa Ghositaram', N'Ấp Cù Lao, Xã Hưng Hội, Huyện Vĩnh Lợi, Bạc Liêu', N'Bảo tàng mỹ thuật điêu khắc Khmer sống động với hoa văn vàng rực rỡ và các pho tượng thần linh.', 0, N'Văn hóa & Tôn giáo', N'chua_ghositaram.jpg'),
+('DD008', N'Vườn Chim Bạc Liêu', N'Xã Hiệp Thành, TP. Bạc Liêu', N'Khu bảo tồn đất ngập nước tự nhiên với hơn 40 loài chim quý cư trú sinh sản giữa rừng ngập mặn (Giá vé tham khảo: 20.000 – 40.000 đ/người).', 30000, N'Thiên nhiên & Sinh thái', N'vuon_chim.jpg'),
+('DD010', N'Vườn Nhãn Cổ Bạc Liêu', N'Xã Hiệp Thành, Bạc Liêu', N'Vườn nhãn cổ hàng trăm năm tuổi nổi tiếng xứ Bạc Liêu, không gian miệt vườn thanh bình (giá vé tham khảo: miễn phí – 60.000 đ/người).', 30000, N'Thiên nhiên & Sinh thái', N'vuon_nhan_co.jpg'),
+('DD011', N'Quảng Trường Hùng Vương – Nhà Hát Cao Văn Lầu', N'Phường Bạc Liêu', N'Quảng trường trung tâm với biểu tượng cây đờn kìm cách điệu và Nhà hát Ba Nón Lá độc đáo (tham quan bên ngoài miễn phí).', 0, N'Âm nhạc & Nghệ thuật', N'quang_truong_hung_vuong.jpg'),
+('DD012', N'Tháp Cổ Vĩnh Hưng', N'Xã Vĩnh Hưng A, Vĩnh Lợi, Bạc Liêu', N'Di tích kiến trúc văn hóa Óc Eo cổ kính hiếm có còn lưu giữ tại đồng bằng sông Cửu Long (miễn phí vé tham quan).', 0, N'Lịch sử & Di sản', N'thap_co_vinh_hung.jpg'),
+('DD013', N'Khu Du Lịch Nhà Mát', N'Đường Bạch Đằng, khóm Nhà Mát, Bạc Liêu', N'Khu vui chơi giải trí, biển nhân tạo và nghỉ dưỡng ven biển nổi tiếng (giá vé tham khảo: 30.000 – 100.000 đ/người).', 50000, N'Cảnh quan & Năng lượng xanh', N'kdl_nha_mat.jpg'),
+('DD014', N'Đền Thờ Chủ Tịch Hồ Chí Minh (Châu Thới)', N'Xã Châu Thới, Huyện Vĩnh Lợi, Bạc Liêu', N'Di tích lịch sử Quốc gia được nhân dân Bạc Liêu xây dựng năm 1972 giữa vùng căn cứ kháng chiến, không gian trang nghiêm và vườn cây xanh mát (miễn phí vé vào cổng).', 0, N'Lịch sử & Di sản', N'den_tho_bac_ho.jpg'),
+('DD015', N'Cây Xoài Cổ Thụ 300 Năm Bạc Liêu', N'Ấp Biển Tây B, Xã Vĩnh Trạch Đông, TP. Bạc Liêu', N'Cây Di sản Việt Nam có tuổi đời hơn 300 năm với tán rộng hơn 300m², chứng nhân lịch sử khai hoang mở cõi vùng đất Bạc Liêu (miễn phí tham quan).', 0, N'Thiên nhiên & Sinh thái', N'cay_xoai_300_nam.jpg'),
+('DD016', N'Cánh Đồng Muối Bạc Liêu (Hòa Bình)', N'Xã Vĩnh Thịnh, Huyện Hòa Bình, Bạc Liêu', N'Nghề làm muối truyền thống hơn 100 năm được công nhận Di sản Văn hóa Phi vật thể Quốc gia, khung cảnh ruộng muối trắng xóa soi bóng trời mây tuyệt đẹp.', 0, N'Cảnh quan & Năng lượng xanh', N'canh_dong_muoi.jpg');
 
 -- 16. Lộ trình tham quan của Tour
 INSERT INTO TOUR_DIADIEM (MaTour, MaDiaDiem, ThuTuThamQuan, GhiChu) VALUES
-('TOUR001', 'DD001', 1, N'không có'),
-('TOUR001', 'DD004', 2, N'Nghe đờn ca tài tử đầu giờ chiều'),
-('TOUR001', 'DD002', 3, N'Đón hoàng hôn tại cầu điện gió'),
-('TOUR001', 'DD003', 4, N'Viếng chùa Xiêm Cán sáng ngày 2'),
-('TOUR002', 'DD005', 1, N'Hành hương Mẹ Nam Hải sáng sớm'),
-('TOUR002', 'DD006', 2, N'Viếng Cha Diệp Tắc Sậy buổi chiều'),
-('TOUR003', 'DD003', 1, N'Tìm hiểu kiến trúc Khmer'),
-('TOUR003', 'DD007', 2, N'Chiêm bái chùa Ghositaram'),
-('TOUR003', 'DD004', 3, N'Giao lưu nghệ nhân Dạ Cổ'),
-('TOUR004', 'DD008', 1, N'Ngắm chim rừng ngập mặn'),
-('TOUR004', 'DD002', 2, N'Check-in cánh đồng điện gió');
+('TOUR001', 'DD001', 1, N'Tham quan dinh thự & nghe giai thoại Công tử Bạc Liêu'),
+('TOUR001', 'DD004', 2, N'Thưởng thức nghệ thuật Đờn ca tài tử Nam Bộ'),
+('TOUR001', 'DD002', 3, N'Đón hoàng hôn & chụp ảnh cầu cánh đồng điện gió'),
+('TOUR001', 'DD003', 4, N'Viếng chùa Khmer Xiêm Cán cổ kính sáng ngày 2'),
+('TOUR002', 'DD005', 1, N'Hành hương chiêm bái Phật Bà Nam Hải sáng sớm'),
+('TOUR002', 'DD006', 2, N'Viếng Nhà thờ Cha Diệp Tắc Sậy buổi trưa'),
+('TOUR002', 'DD014', 3, N'Dâng hương tại Đền thờ Chủ tịch Hồ Chí Minh (Châu Thới)'),
+('TOUR002', 'DD001', 4, N'Tham quan Nhà Công Tử Bạc Liêu trước khi về'),
+('TOUR003', 'DD003', 1, N'Tìm hiểu kiến trúc Angkor tại Chùa Xiêm Cán'),
+('TOUR003', 'DD007', 2, N'Chiêm bái Chùa Ghositaram rực rỡ sắc vàng'),
+('TOUR003', 'DD012', 3, N'Khám phá di tích văn hóa Óc Eo Tháp Cổ Vĩnh Hưng'),
+('TOUR003', 'DD004', 4, N'Giao lưu nghệ nhân Đờn ca tài tử Dạ Cổ Hoài Lang'),
+('TOUR004', 'DD008', 1, N'Ngắm hơn 40 loài chim quý tại Vườn chim Bạc Liêu'),
+('TOUR004', 'DD010', 2, N'Trải nghiệm miệt vườn tại Vườn nhãn cổ trăm năm'),
+('TOUR004', 'DD015', 3, N'Check-in Cây xoài cổ thụ di sản 300 năm tuổi'),
+('TOUR004', 'DD002', 4, N'Ngắm biển & turbin điện gió buổi chiều'),
+('TOUR005', 'DD001', 1, N'Tham quan Nhà Công Tử Bạc Liêu buổi sáng'),
+('TOUR005', 'DD011', 2, N'Chụp hình Quảng trường Hùng Vương & Nhà hát Ba Nón Lá'),
+('TOUR005', 'DD002', 3, N'Check-in Cánh đồng Điện gió Bạc Liêu buổi chiều'),
+('TOUR005', 'DD016', 4, N'Trải nghiệm nghề làm muối truyền thống tại Đồng muối Hòa Bình'),
+('TOUR006', 'DD001', 1, N'Tham quan Dinh thự Công tử Bạc Liêu ngày 1'),
+('TOUR006', 'DD011', 2, N'Dạo Quảng trường Hùng Vương & biểu tượng Đờn Kìm'),
+('TOUR006', 'DD013', 3, N'Vui chơi biển nhân tạo & nghỉ dưỡng tại KDL Nhà Mát'),
+('TOUR006', 'DD002', 4, N'Ngắm bình minh Cánh đồng Điện gió'),
+('TOUR006', 'DD010', 5, N'Thưởng thức trái cây miệt vườn tại Vườn nhãn cổ'),
+('TOUR007', 'DD004', 1, N'Nghe bản Dạ Cổ Hoài Lang tại Khu lưu niệm Cao Văn Lầu'),
+('TOUR007', 'DD011', 2, N'Check-in Nhà hát Ba Nón Lá & Quảng trường trung tâm'),
+('TOUR007', 'DD002', 3, N'Hoàng hôn Cánh đồng Điện gió Bạc Liêu'),
+('TOUR007', 'DD013', 4, N'Vui chơi & thưởng thức hải sản tại KDL Nhà Mát');
+
+-- 16b. Định mức Khách sạn của gói Tour
+INSERT INTO TOUR_KHACHSAN (MaTourKS, MaTour, MaKS, MaLoaiPhong, TenLoaiPhong, DonGiaDem, SoDem, SoKhachMoiPhong, GhiChu) VALUES
+('TKS001', 'TOUR001', 'KS002', 'LP007', N'Deluxe Double/Twin', 750000, 1, 2, N'KS 3 sao trung tâm Bạc Liêu (2 khách/phòng)'),
+('TKS002', 'TOUR002', 'KS005', 'LP025', N'Deluxe', 500000, 1, 2, N'Nghỉ dưỡng ven biển gần khu Mẹ Nam Hải'),
+('TKS003', 'TOUR003', 'KS003', 'LP014', N'Standard Double/Twin', 600000, 1, 2, N'Đêm 1 tại KS Trần Vinh trung tâm'),
+('TKS004', 'TOUR003', 'KS011', 'LP051', N'Superior Twin/Double', 1200000, 1, 2, N'Đêm 2 trải nghiệm KS Công Tử Bạc Liêu'),
+('TKS005', 'TOUR004', 'KS004', 'LP022', N'Resort', 550000, 1, 2, N'Không gian sinh thái hồ sinh thái Hồ Nam'),
+('TKS006', 'TOUR006', 'KS010', 'LP048', N'Deluxe', 1500000, 2, 2, N'Lưu trú 2 đêm cao cấp tại KS Thiên Ân Vincom'),
+('TKS007', 'TOUR007', 'KS001', 'LP002', N'Đôi Standard', 750000, 1, 2, N'KS Bạc Liêu trung tâm (2 khách/phòng)');
+
+-- 16c. Định mức Nhà hàng của gói Tour
+INSERT INTO TOUR_NHAHANG (MaTourNH, MaTour, MaNH, BuaAn, SoBuaAn, DonGiaSuat, GhiChu) VALUES
+('TNH001', 'TOUR001', 'NH001', N'Trưa', 1, 220000, N'Đặc sản Lẩu mắm Dạ Cổ & Ba khía Bạc Liêu'),
+('TNH002', 'TOUR001', 'NH003', N'Tối', 1, 250000, N'Tiệc hải sản tươi sống ven biển Nhà Mát'),
+('TNH003', 'TOUR001', 'NH004', N'Trưa', 1, 200000, N'Cơm đoàn ngày 2 tại NH KS Sài Gòn - Bạc Liêu'),
+('TNH004', 'TOUR002', 'NH002', N'Trưa', 2, 180000, N'Bánh xèo Nam Bộ & cơm đoàn hành hương'),
+('TNH005', 'TOUR002', 'NH009', N'Tối', 1, 240000, N'Hải sản ven biển Nhà Mát'),
+('TNH006', 'TOUR003', 'NH006', N'Trưa', 2, 210000, N'Đặc sản Nam Bộ không gian rộng'),
+('TNH007', 'TOUR003', 'NH007', N'Tối', 2, 170000, N'Lẩu mắm Hồng Gấm trứ danh Bạc Liêu'),
+('TNH008', 'TOUR004', 'NH009', N'Trưa', 2, 240000, N'Hải sản tươi sống đặc sản ven biển'),
+('TNH009', 'TOUR004', 'NH007', N'Tối', 1, 170000, N'Lẩu mắm & món dân dã miền Tây'),
+('TNH010', 'TOUR005', 'NH001', N'Trưa', 1, 220000, N'Cơm trưa đặc sản Công Tử Bạc Liêu'),
+('TNH011', 'TOUR005', 'NH005', N'Tối', 1, 180000, N'Cơm tối đặc sản miền Tây trước khi kết thúc tour'),
+('TNH012', 'TOUR006', 'NH004', N'Trưa', 2, 200000, N'Cơm đoàn cao cấp KS Sài Gòn - Bạc Liêu'),
+('TNH013', 'TOUR006', 'NH003', N'Tối', 1, 250000, N'Hải sản Cua Gành Hào tối ngày 1'),
+('TNH014', 'TOUR006', 'NH008', N'Tiệc Gala', 1, 230000, N'Tiệc Gala Dinner nướng & hải sản Làng Nướng 89'),
+('TNH015', 'TOUR007', 'NH001', N'Trưa', 1, 220000, N'Lẩu mắm Dạ Cổ trưa ngày 1'),
+('TNH016', 'TOUR007', 'NH008', N'Tối', 1, 230000, N'Ẩm thực nướng & hải sản tối ngày 1'),
+('TNH017', 'TOUR007', 'NH002', N'Trưa', 1, 180000, N'Bánh xèo Nam Bộ trưa ngày 2');
 
 -- 17. Đánh giá chất lượng dịch vụ
 INSERT INTO DANHGIA_DICHVU (MaDanhGia, MaDK, DiemTour, DiemHDV, DiemKhachSan, DiemNhaHang, NhanXet, NgayDanhGia) VALUES
-('DG001', 'DK2026001', 5, 5, 4, 5, N'Chuyến đi rất tuyệt vời, HDV Triết thuyết minh cực kỳ cuốn hút, ẩm thực lẩu mắm đậm đà.', '2026-11-19 17:18:14.550'),
-('DG002', 'DK2026002', 5, 5, 4, 4, N'Gia đình đi hành hương thuận lợi, xe chạy êm, bác tài và HDV rất chu đáo với người lớn tuổi.', '2026-11-19 17:18:14.550');
+('DG001', 'DK2026002', 5, 5, 4, 5, N'Gia đình đi hành hương Mẹ Nam Hải và Cha Diệp rất thuận lợi, HDV Tùng tận tâm với người lớn tuổi.', '2026-11-22 09:00:00'),
+('DG002', 'DK2026003', 5, 5, 5, 5, N'Hành trình 3N2Đ tuyệt vời! Hai bạn HDV Sô Phia và Ngọc Hân thuyết minh văn hóa Khmer rất sâu sắc, khách sạn Công Tử ấn tượng.', '2026-11-08 15:30:00');
 
 GO
