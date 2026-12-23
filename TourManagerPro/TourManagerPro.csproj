@@ -8,14 +8,23 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>TourManagerPro</RootNamespace>
     <AssemblyName>TourManagerPro</AssemblyName>
+    <ApplicationIcon>Assets\app_logo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
-    <Resource Include="Resources\Images\**\*" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.2" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
+    <Resource Include="Assets\login_baclieu_poster.jpg" />
+    <Resource Include="Assets\app_logo.png" />
+    <Resource Include="Assets\app_logo.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\Places\**\*.*">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

@@ -1,55 +1,84 @@
 using System;
 using System.Collections.Generic;
-using System.Data;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
 using TourManagerPro.Models;
+using TourManagerPro.Services;
 using TourManagerPro.Views;
 
 namespace TourManagerPro
 {
     public partial class MainWindow : Window
     {
+        private sealed record GlobalSearchItem(string Category, string TargetKey, string Title, string Subtitle, string BadgeBg, string BadgeFg);
+        private const string GlobalSearchPlaceholder = "Tìm kiếm nhanh tour, khách...";
         private bool _isSidebarCollapsed = false;
         private readonly Dictionary<string, UserControl> _viewCache = new();
-        private readonly UserModel _currentUser;
+        private readonly DatabaseService _dbService = DatabaseService.Instance;
 
-        public MainWindow() : this(new UserModel { FullName = "Admin Điều Hành", Email = "admin@baclieu.travel", Role = "Admin" })
-        {
-        }
+        public bool IsLogoutRequested { get; private set; } = false;
 
-        public MainWindow(UserModel currentUser)
+        public MainWindow()
         {
-            _currentUser = currentUser;
             InitializeComponent();
-            ApplyUserRole();
+            ApplyCurrentUserSession();
+            ApplyRolePermissions();
             RegisterEvents();
 
             // Mở đầu vào màn hình Dashboard Tổng quan điều hành
             NavigateTo("Dashboard", "TỔNG QUAN ĐIỀU HÀNH DOANH NGHIỆP", "Trang chủ > Tổng quan điều hành", () => new DashboardView());
         }
 
-        private void ApplyUserRole()
+        private void ApplyCurrentUserSession()
         {
-            if (FindName("txtAvatarInitials") is TextBlock txtAvatar)
+            var user = UserSession.CurrentUser ?? new TaiKhoanModel
             {
-                txtAvatar.Text = _currentUser.Initials;
-            }
-            if (FindName("txtDisplayName") is TextBlock txtName)
-            {
-                txtName.Text = _currentUser.FullName;
-            }
-            if (FindName("txtUserRole") is TextBlock txtRole)
-            {
-                txtRole.Text = _currentUser.RoleDisplayName;
-            }
+                TenDangNhap = "admin",
+                HoTen = "Admin Điều Hành",
+                Email = "admin@baclieutour.vn",
+                SoDienThoai = "0912.000.111",
+                VaiTro = "Admin"
+            };
 
-            if (_currentUser.Role != "Admin")
-            {
-                btnMenuBaoCao.ToolTip = "Phân hệ chỉ dành cho Quản Trị Viên (Admin)";
-            }
+            lblAvatarInitials.Text = user.Initials;
+            lblUserFullName.Text = user.HoTen;
+            lblUserRole.Text = user.VaiTroDisplay;
+            badgeUserRole.Background = CreateBrush(user.VaiTroBgColor);
+            lblUserEmail.Text = user.EmailDisplay;
+
+            lblProfileAvatar.Text = user.Initials;
+            lblProfileHoTen.Text = user.HoTen;
+            lblProfileRole.Text = user.VaiTroDisplay;
+            badgeProfileRole.Background = CreateBrush(user.VaiTroBgColor);
+            lblProfileUsername.Text = $"@{user.TenDangNhap}";
+            lblProfileEmail.Text = user.EmailDisplay;
+            lblProfilePhone.Text = string.IsNullOrWhiteSpace(user.SoDienThoai) ? "Chưa cập nhật" : user.SoDienThoai;
+        }
+
+        private void ApplyRolePermissions()
+        {
+            string role = UserSession.CurrentUser?.VaiTro ?? "Admin";
+
+            bool allowDangKyKhach = role is "Admin" or "DieuHanh" or "KinhDoanh" or "KeToan";
+            bool allowQuanLyTour = role is "Admin" or "DieuHanh" or "KinhDoanh";
+            bool allowHdv = role is "Admin" or "DieuHanh" or "HuongDanVien";
+            bool allowKsNh = role is "Admin" or "DieuHanh" or "KeToan";
+            bool allowThangCanh = role is "Admin" or "DieuHanh" or "KinhDoanh" or "HuongDanVien";
+            bool allowBaoCao = role is "Admin" or "KeToan";
+
+            btnMenuDangKyKhach.Visibility = allowDangKyKhach ? Visibility.Visible : Visibility.Collapsed;
+            btnMenuTour.Visibility = allowQuanLyTour ? Visibility.Visible : Visibility.Collapsed;
+            btnMenuTourTheoMua.Visibility = Visibility.Visible;
+            btnMenuChiTietTour.Visibility = Visibility.Visible;
+            btnMenuHDV.Visibility = allowHdv ? Visibility.Visible : Visibility.Collapsed;
+            btnMenuKhachSan.Visibility = allowKsNh ? Visibility.Visible : Visibility.Collapsed;
+            btnMenuNhaHang.Visibility = allowKsNh ? Visibility.Visible : Visibility.Collapsed;
+            btnMenuThangCanh.Visibility = allowThangCanh ? Visibility.Visible : Visibility.Collapsed;
+            btnMenuBaoCao.Visibility = allowBaoCao ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void RegisterEvents()
@@ -57,46 +86,50 @@ namespace TourManagerPro
             // Toggle Sidebar Collapse / Expand
             btnToggleSidebar.Click += (s, e) => ToggleSidebar();
 
-            // Navigation Menu Events
+            // 1. Dashboard
             btnMenuDashboard.Click += (s, e) =>
                 NavigateTo("Dashboard", "TỔNG QUAN ĐIỀU HÀNH DOANH NGHIỆP", "Trang chủ > Tổng quan điều hành", () => new DashboardView());
 
-            btnMenuDangKyTour.Click += (s, e) =>
-                NavigateTo("TourRegistration", "ĐĂNG KÝ & QUẢN LÝ TOUR DU LỊCH", "Hệ thống > Đăng ký Tour & Khách", () => new TourRegistrationView());
+            // 2. Nhận đăng ký tour của khách (Cá nhân / Đoàn)
+            btnMenuDangKyKhach.Click += (s, e) =>
+                NavigateTo("BookingTour", "TIẾP NHẬN ĐĂNG KÝ TOUR CỦA KHÁCH HÀNG (CÁ NHÂN / ĐOÀN)", "Nghiệp vụ > Đăng ký tour & khách", () => new BookingTourView());
 
+            // 3. Quản lý các Tour du lịch
+            btnMenuTour.Click += (s, e) =>
+                NavigateTo("TourRegistration", "QUẢN LÝ CÁC TOUR DU LỊCH", "Hệ thống > Quản lý các Tour du lịch", () => new TourRegistrationView());
+
+            // 3a. Tour du lịch theo mùa (Xuân - Hè - Thu - Đông)
+            btnMenuTourTheoMua.Click += (s, e) =>
+                NavigateTo("SeasonalTours", "TOUR DU LỊCH BẠC LIÊU THEO MÙA (XUÂN • HÈ • THU • ĐÔNG)", "Khám phá > Tour theo mùa", () => new SeasonalToursView());
+
+            // 3b. Chi Tiết Tour (Gói dịch vụ, Chiết tính giá vé & Brochure PDF)
+            btnMenuChiTietTour.Click += (s, e) =>
+                NavigateTo("TourDetail", "CHI TIẾT GÓI TOUR & CHIẾT TÍNH GIÁ VÉ", "Hệ thống > Chi Tiết Tour", () => new TourDetailView());
+
+            // 4. Phân công hướng dẫn viên du lịch (Kèm trigger chống trùng lịch)
             btnMenuHDV.Click += (s, e) =>
-                NavigateTo("HDV", "HƯỚNG DẪN VIÊN & PHÂN CÔNG THỰC ĐỊA", "Nghiệp vụ > Quản lý hướng dẫn viên", CreateHDVModule);
+                NavigateTo("HDV", "HƯỚNG DẪN VIÊN & PHÂN CÔNG DẪN ĐOÀN THỰC ĐỊA", "Nghiệp vụ > Phân công hướng dẫn viên", () => new HuongDanVienView());
 
+            // 5. Đặt phòng khách sạn
             btnMenuKhachSan.Click += (s, e) =>
-                NavigateTo("KhachSan", "ĐẶT PHÒNG KHÁCH SẠN VÀ KHU NGHỈ DƯỠNG BẠC LIÊU", "Dịch vụ liên kết > Khách sạn", CreateKhachSanModule);
+                NavigateTo("KhachSan", "ĐẶT PHÒNG KHÁCH SẠN VÀ KHU NGHỈ DƯỠNG BẠC LIÊU", "Dịch vụ liên kết > Khách sạn & Lưu trú", () => new KhachSanView());
 
+            // 6. Đặt bàn nhà hàng
             btnMenuNhaHang.Click += (s, e) =>
-                NavigateTo("NhaHang", "ĐẶT BÀN & ẨM THỰC ĐẶC SẢN BẠC LIÊU", "Dịch vụ liên kết > Nhà hàng ẩm thực", CreateNhaHangModule);
+                NavigateTo("NhaHang", "ĐẶT BÀN & ẨM THỰC ĐẶC SẢN BẠC LIÊU", "Dịch vụ liên kết > Nhà hàng ẩm thực", () => new NhaHangView());
 
+            // 7. Tham quan các di tích thắng cảnh & lộ trình
             btnMenuThangCanh.Click += (s, e) =>
-                NavigateTo("ThangCanh", "DANH LAM THẮNG CẢNH & DI TÍCH LỊCH SỬ BẠC LIÊU", "Khám phá > Danh lam thắng cảnh", CreateThangCanhModule);
+                NavigateTo("ThangCanh", "LỘ TRÌNH THAM QUAN THẮNG CẢNH & DI TÍCH BẠC LIÊU", "Khám phá > Danh lam thắng cảnh", () => new ThangCanhView());
 
+            // 8. Lập báo biểu doanh thu & lợi nhuận gộp
             btnMenuBaoCao.Click += (s, e) =>
-            {
-                if (_currentUser.Role != "Admin")
-                {
-                    MessageBox.Show(
-                        $"Tài khoản [{_currentUser.FullName}] thuộc nhóm Nhân Viên Điều Hành.\n\nPhân hệ [Báo Biểu Thống Kê Doanh Thu] chỉ được phép truy cập bởi Quản Trị Viên (Admin).",
-                        "Giới hạn quyền truy cập",
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Warning
-                    );
-                    btnMenuDashboard.IsChecked = true;
-                    NavigateTo("Dashboard", "TỔNG QUAN ĐIỀU HÀNH DOANH NGHIỆP", "Trang chủ > Tổng quan điều hành", () => new DashboardView());
-                    return;
-                }
-                NavigateTo("BaoCao", "BÁO BIỂU THỐNG KÊ DOANH THU & HIỆU SUẤT", "Báo cáo thống kê > Doanh thu", CreateBaoCaoModule);
-            };
+                NavigateTo("BaoCao", "BÁO BIỂU THỐNG KÊ DOANH THU & PHÂN TÍCH LỢI NHUẬN GỘP", "Báo cáo thống kê > Doanh thu & Lợi nhuận", () => new BaoCaoView());
 
-            // Placeholder Search
+            // Global Quick Search (liên kết xuyên các phân hệ được phân quyền)
             txtGlobalSearch.GotFocus += (s, e) =>
             {
-                if (txtGlobalSearch.Text.Contains("Tìm kiếm nhanh"))
+                if (txtGlobalSearch.Text == GlobalSearchPlaceholder)
                 {
                     txtGlobalSearch.Text = "";
                 }
@@ -105,27 +138,134 @@ namespace TourManagerPro
             {
                 if (string.IsNullOrWhiteSpace(txtGlobalSearch.Text))
                 {
-                    txtGlobalSearch.Text = "Tìm kiếm nhanh tour, khách...";
+                    txtGlobalSearch.Text = GlobalSearchPlaceholder;
                 }
             };
+            txtGlobalSearch.TextChanged += (s, e) => RunGlobalSearch();
+            txtGlobalSearch.KeyDown += (s, e) =>
+            {
+                if (e.Key == Key.Escape)
+                {
+                    popupGlobalSearch.IsOpen = false;
+                }
+                else if (e.Key == Key.Enter && lstGlobalSearchResults.Items.Count > 0)
+                {
+                    if (lstGlobalSearchResults.Items[0] is GlobalSearchItem first)
+                    {
+                        NavigateFromGlobalSearch(first);
+                    }
+                }
+            };
+            lstGlobalSearchResults.SelectionChanged += (s, e) =>
+            {
+                if (lstGlobalSearchResults.SelectedItem is GlobalSearchItem item)
+                {
+                    NavigateFromGlobalSearch(item);
+                }
+            };
+
+            // Profile & Change Password Modal
+            btnUserProfile.Click += (s, e) => OpenProfileModal();
+            btnCloseProfileModal.Click += (s, e) => pnlProfileModal.Visibility = Visibility.Collapsed;
+            pnlProfileModal.MouseLeftButtonDown += (s, e) =>
+            {
+                if (e.OriginalSource == pnlProfileModal)
+                    pnlProfileModal.Visibility = Visibility.Collapsed;
+            };
+            btnSaveNewPassword.Click += BtnSaveNewPassword_Click;
+            btnModalLogout.Click += (s, e) => PerformLogout();
 
             // Logout Event
-            btnDangXuat.Click += (s, e) =>
-            {
-                var result = MessageBox.Show(
-                    $"Bạn có muốn kết thúc phiên làm việc của tài khoản [{_currentUser.FullName}] và đăng xuất khỏi hệ thống?",
-                    "Xác nhận đăng xuất",
-                    MessageBoxButton.YesNo,
-                    MessageBoxImage.Question
-                );
+            btnDangXuat.Click += (s, e) => PerformLogout();
+        }
 
-                if (result == MessageBoxResult.Yes)
-                {
-                    var loginWin = new Views.LoginWindow();
-                    loginWin.Show();
-                    this.Close();
-                }
-            };
+        private void OpenProfileModal()
+        {
+            pwdOldPass.Password = "";
+            pwdNewPass.Password = "";
+            pwdConfirmPass.Password = "";
+            pnlProfileMsg.Visibility = Visibility.Collapsed;
+            pnlProfileModal.Visibility = Visibility.Visible;
+        }
+
+        private void BtnSaveNewPassword_Click(object sender, RoutedEventArgs e)
+        {
+            var user = UserSession.CurrentUser;
+            if (user == null)
+            {
+                ShowProfileMessage("Không xác định được phiên đăng nhập hiện tại!", isError: true);
+                return;
+            }
+
+            string oldPass = pwdOldPass.Password;
+            string newPass = pwdNewPass.Password;
+            string confirmPass = pwdConfirmPass.Password;
+
+            if (string.IsNullOrEmpty(oldPass) || string.IsNullOrEmpty(newPass) || string.IsNullOrEmpty(confirmPass))
+            {
+                ShowProfileMessage("Vui lòng nhập đầy đủ Mật khẩu hiện tại, Mật khẩu mới và Xác nhận!", isError: true);
+                return;
+            }
+
+            if (newPass.Length < 6)
+            {
+                ShowProfileMessage("Mật khẩu mới phải có ít nhất 6 ký tự!", isError: true);
+                return;
+            }
+
+            if (newPass != confirmPass)
+            {
+                ShowProfileMessage("Mật khẩu xác nhận không khớp với mật khẩu mới!", isError: true);
+                return;
+            }
+
+            var (success, message) = _dbService.ChangePassword(user.TenDangNhap, oldPass, newPass);
+            if (success)
+            {
+                pwdOldPass.Password = "";
+                pwdNewPass.Password = "";
+                pwdConfirmPass.Password = "";
+                ShowProfileMessage(message, isError: false);
+            }
+            else
+            {
+                ShowProfileMessage(message, isError: true);
+            }
+        }
+
+        private void ShowProfileMessage(string message, bool isError)
+        {
+            lblProfileMsg.Text = message;
+            if (isError)
+            {
+                pnlProfileMsg.Background = CreateBrush("#FEF2F2");
+                pnlProfileMsg.BorderBrush = CreateBrush("#FCA5A5");
+                lblProfileMsg.Foreground = CreateBrush("#991B1B");
+            }
+            else
+            {
+                pnlProfileMsg.Background = CreateBrush("#ECFDF5");
+                pnlProfileMsg.BorderBrush = CreateBrush("#10B981");
+                lblProfileMsg.Foreground = CreateBrush("#065F46");
+            }
+            pnlProfileMsg.Visibility = Visibility.Visible;
+        }
+
+        private void PerformLogout()
+        {
+            string hoTen = UserSession.CurrentUser?.HoTen ?? "tài khoản hiện tại";
+            var result = MessageBox.Show(
+                $"Bạn có muốn đăng xuất tài khoản '{hoTen}' để quay lại màn hình đăng nhập?",
+                "Xác nhận đăng xuất",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question
+            );
+
+            if (result == MessageBoxResult.Yes)
+            {
+                IsLogoutRequested = true;
+                Close();
+            }
         }
 
         /// <summary>
@@ -140,6 +280,10 @@ namespace TourManagerPro
             {
                 targetView = viewFactory();
                 _viewCache[viewKey] = targetView;
+            }
+            else if (targetView is DashboardView cachedDash)
+            {
+                cachedDash.RefreshData();
             }
 
             ucMainContentPresenter.Content = targetView;
@@ -175,11 +319,15 @@ namespace TourManagerPro
             pnlBrandText.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
             pnlUserInfo.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
 
+            if (btnDangXuat.Template.FindName("txtLogout", btnDangXuat) is TextBlock txtLogout)
+            {
+                txtLogout.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+            }
+
             foreach (var child in pnlMenuContainer.Children)
             {
                 if (child is RadioButton rb)
                 {
-                    // Khi thu nhỏ sidebar, ẩn chữ trên button, chỉ hiển thị icon căn giữa
                     if (rb.Template.FindName("MenuText", rb) is TextBlock tb)
                     {
                         tb.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
@@ -188,103 +336,159 @@ namespace TourManagerPro
             }
         }
 
-        // ================= DỮ LIỆU CÁC PHÂN HỆ MỞ RỘNG BẠC LIÊU =================
-
-        private UserControl CreateHDVModule()
+        private void RunGlobalSearch()
         {
-            var dt = new DataTable();
-            dt.Columns.Add("Mã HDV");
-            dt.Columns.Add("Họ và Tên");
-            dt.Columns.Add("Điện Thoại");
-            dt.Columns.Add("Ngoại Ngữ");
-            dt.Columns.Add("Tour Đang Phụ Trách");
-            dt.Columns.Add("Trạng Thái");
+            string kw = (txtGlobalSearch.Text ?? "").Trim();
+            if (string.IsNullOrEmpty(kw) || kw == GlobalSearchPlaceholder)
+            {
+                popupGlobalSearch.IsOpen = false;
+                return;
+            }
 
-            dt.Rows.Add("HDV-01", "Trần Quốc Toàn", "0918.234.567", "Tiếng Anh, Hoa", "BL-001 (Nhà Công Tử - Điện Gió)", "Đang dẫn đoàn");
-            dt.Rows.Add("HDV-02", "Nguyễn Mỹ Duyên", "0945.789.123", "Tiếng Anh, Khmer", "BL-002 (Nhà Thờ Cha Diệp - Chùa Ghôsitaram)", "Đang dẫn đoàn");
-            dt.Rows.Add("HDV-03", "Lê Hoàng Kha", "0903.456.789", "Tiếng Anh", "BL-004 (Đờn Ca Tài Tử Cao Văn Lầu)", "Sẵn sàng nhận lịch");
-            dt.Rows.Add("HDV-04", "Phạm Thị Bích Trâm", "0977.112.233", "Tiếng Pháp, Khmer", "BL-003 (Vườn chim Bạc Liêu)", "Nghỉ phép");
+            string low = kw.ToLowerInvariant();
+            var hits = new List<GlobalSearchItem>();
 
-            return new GenericModuleView("QUẢN LÝ & PHÂN CÔNG HƯỚNG DẪN VIÊN DU LỊCH",
-                "Đội ngũ hướng dẫn viên, thuyết minh viên chuyên nghiệp phụ trách các tuyến điểm du lịch Bạc Liêu", dt);
+            if (btnMenuDangKyKhach.Visibility == Visibility.Visible)
+            {
+                foreach (var dk in _dbService.GetAllDangKyTour()
+                    .Where(x => x.MaDK.ToLowerInvariant().Contains(low) ||
+                                x.TenDoan.ToLowerInvariant().Contains(low) ||
+                                x.TenKhach.ToLowerInvariant().Contains(low) ||
+                                x.SoDienThoai.ToLowerInvariant().Contains(low) ||
+                                x.LoaiPhuongTien.ToLowerInvariant().Contains(low))
+                    .Take(4))
+                {
+                    hits.Add(new GlobalSearchItem("Phiếu ĐK", "BookingTour", $"{dk.MaDK} — {dk.TenDoan}", $"{dk.SoLuongKhach} khách • {dk.LoaiPhuongTien} • {dk.TrangThaiDisplay}", "#DCFCE7", "#059669"));
+                }
+            }
+
+            if (btnMenuTour.Visibility == Visibility.Visible)
+            {
+                foreach (var t in _dbService.GetAllTours(syncStatuses: false)
+                    .Where(x => x.MaTour.ToLowerInvariant().Contains(low) ||
+                                x.TenTour.ToLowerInvariant().Contains(low) ||
+                                x.PhanLoai.ToLowerInvariant().Contains(low) ||
+                                x.MuaDuLich.ToLowerInvariant().Contains(low) ||
+                                x.DiemNhanMua.ToLowerInvariant().Contains(low))
+                    .Take(3))
+                {
+                    hits.Add(new GlobalSearchItem("Tour", "TourRegistration", $"{t.MaTour} — {t.TenTour}", $"{t.MuaShortDisplay} • {t.DonGiaFormatted} • {t.TrangThai}", "#E0F2FE", "#0369A1"));
+                }
+            }
+
+            if (btnMenuHDV.Visibility == Visibility.Visible)
+            {
+                foreach (var h in _dbService.GetAllHuongDanVien()
+                    .Where(x => x.MaHDV.ToLowerInvariant().Contains(low) || x.HoTen.ToLowerInvariant().Contains(low))
+                    .Take(2))
+                {
+                    hits.Add(new GlobalSearchItem("HDV", "HDV", $"{h.MaHDV} — {h.HoTen}", $"{h.NgonNgu} • {h.TrangThaiDisplay}", "#F3E8FF", "#7C3AED"));
+                }
+            }
+
+            if (btnMenuKhachSan.Visibility == Visibility.Visible)
+            {
+                foreach (var ks in _dbService.GetAllKhachSan()
+                    .Where(x => x.TenKS.ToLowerInvariant().Contains(low) || x.DiaChi.ToLowerInvariant().Contains(low))
+                    .Take(2))
+                {
+                    hits.Add(new GlobalSearchItem("Khách sạn", "KhachSan", ks.DisplayCombo, $"{ks.DanhSachLoaiPhong.Count} hạng phòng • {ks.DiaChi}", "#E0F2FE", "#0284C7"));
+                }
+            }
+
+            if (btnMenuNhaHang.Visibility == Visibility.Visible)
+            {
+                foreach (var nh in _dbService.GetAllNhaHang()
+                    .Where(x => x.TenNH.ToLowerInvariant().Contains(low) || x.DacSan.ToLowerInvariant().Contains(low))
+                    .Take(2))
+                {
+                    hits.Add(new GlobalSearchItem("Nhà hàng", "NhaHang", nh.TenNH, $"{nh.GiaSuatAnFormatted} • {nh.DiaChi}", "#FEF3C7", "#B45309"));
+                }
+            }
+
+            if (btnMenuThangCanh.Visibility == Visibility.Visible)
+            {
+                foreach (var dd in _dbService.GetAllDiaDiemThamQuan()
+                    .Where(x => x.TenDiaDiem.ToLowerInvariant().Contains(low) || x.ChuDe.ToLowerInvariant().Contains(low))
+                    .Take(2))
+                {
+                    hits.Add(new GlobalSearchItem("Thắng cảnh", "ThangCanh", dd.TenDiaDiem, $"{dd.GiaVeFormatted} • {dd.ChuDe}", "#FCE7F3", "#BE185D"));
+                }
+            }
+
+            lstGlobalSearchResults.ItemsSource = hits;
+            lblGlobalSearchEmpty.Visibility = hits.Count == 0 ? Visibility.Visible : Visibility.Collapsed;
+            lstGlobalSearchResults.Visibility = hits.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+            popupGlobalSearch.IsOpen = true;
         }
 
-        private UserControl CreateKhachSanModule()
+        private void NavigateFromGlobalSearch(GlobalSearchItem item)
         {
-            var dt = new DataTable();
-            dt.Columns.Add("Mã KS");
-            dt.Columns.Add("Tên Khách Sạn / Resort");
-            dt.Columns.Add("Địa Chỉ");
-            dt.Columns.Add("Hạng Sao");
-            dt.Columns.Add("Giá Phòng / Đêm");
-            dt.Columns.Add("Hotline Đặt Phòng");
+            popupGlobalSearch.IsOpen = false;
+            lstGlobalSearchResults.SelectedItem = null;
 
-            dt.Rows.Add("KS-01", "Khách Sạn Bạc Liêu (Bac Lieu Hotel)", "04 - 06 Hoàng Văn Thụ, P.3, TP. Bạc Liêu", "★★★★", "850,000 đ", "0291.3822.429");
-            dt.Rows.Add("KS-02", "Resort Hồ Nam Bạc Liêu", "02 Trần Đình Triều, P.1, TP. Bạc Liêu", "★★★★", "1,200,000 đ", "0291.3989.999");
-            dt.Rows.Add("KS-03", "Khách Sạn Trần Vinh", "85 Hai Bà Trưng, P.3, TP. Bạc Liêu", "★★★", "650,000 đ", "0291.3958.888");
-            dt.Rows.Add("KS-04", "Khách Sạn Sài Gòn Bạc Liêu", "02 Hoàng Văn Thụ, P.3, TP. Bạc Liêu", "★★★", "700,000 đ", "0291.3959.697");
-
-            return new GenericModuleView("ĐẶT PHÒNG KHÁCH SẠN VÀ KHU NGHỈ DƯỠNG BẠC LIÊU",
-                "Mạng lưới liên kết khách sạn, homestay, resort đạt chuẩn đón tiếp khách lưu trú du lịch", dt);
+            switch (item.TargetKey)
+            {
+                case "BookingTour":
+                    btnMenuDangKyKhach.IsChecked = true;
+                    NavigateTo("BookingTour", "TIẾP NHẬN ĐĂNG KÝ TOUR CỦA KHÁCH HÀNG (CÁ NHÂN / ĐOÀN)", "Nghiệp vụ > Đăng ký tour & khách", () => new BookingTourView());
+                    break;
+                case "TourRegistration":
+                    btnMenuTour.IsChecked = true;
+                    NavigateTo("TourRegistration", "QUẢN LÝ CÁC TOUR DU LỊCH", "Hệ thống > Quản lý các Tour du lịch", () => new TourRegistrationView());
+                    break;
+                case "HDV":
+                    btnMenuHDV.IsChecked = true;
+                    NavigateTo("HDV", "HƯỚNG DẪN VIÊN & PHÂN CÔNG DẪN ĐOÀN THỰC ĐỊA", "Nghiệp vụ > Phân công hướng dẫn viên", () => new HuongDanVienView());
+                    break;
+                case "KhachSan":
+                    btnMenuKhachSan.IsChecked = true;
+                    NavigateTo("KhachSan", "ĐẶT PHÒNG KHÁCH SẠN VÀ KHU NGHỈ DƯỠNG BẠC LIÊU", "Dịch vụ liên kết > Khách sạn & Lưu trú", () => new KhachSanView());
+                    break;
+                case "NhaHang":
+                    btnMenuNhaHang.IsChecked = true;
+                    NavigateTo("NhaHang", "ĐẶT BÀN & ẨM THỰC ĐẶC SẢN BẠC LIÊU", "Dịch vụ liên kết > Nhà hàng ẩm thực", () => new NhaHangView());
+                    break;
+                case "ThangCanh":
+                    btnMenuThangCanh.IsChecked = true;
+                    NavigateTo("ThangCanh", "LỘ TRÌNH THAM QUAN THẮNG CẢNH & DI TÍCH BẠC LIÊU", "Khám phá > Danh lam thắng cảnh", () => new ThangCanhView());
+                    break;
+            }
         }
 
-        private UserControl CreateNhaHangModule()
+        public void OpenTourDetail(string maTour)
         {
-            var dt = new DataTable();
-            dt.Columns.Add("Mã NH");
-            dt.Columns.Add("Tên Nhà Hàng / Cơ Sở Ẩm Thực");
-            dt.Columns.Add("Món Ăn Đặc Sản Phục Vụ");
-            dt.Columns.Add("Sức Chứa Khách");
-            dt.Columns.Add("Khu Vực");
-            dt.Columns.Add("Đánh Giá");
-
-            dt.Rows.Add("NH-01", "Ẩm Thực Sinh Thái Giồng Nhãn", "Bánh xèo Bạc Liêu, Gỏi bồn bồn tép bạc", "400 khách", "Hiệp Thành, Bạc Liêu", "★★★★★");
-            dt.Rows.Add("NH-02", "Nhà Hàng Biển Nhân Tạo Nhà Mát", "Cua Cà Mau, Tôm sú nướng muối ớt, Lẩu mắm", "600 khách", "Phường Nhà Mát", "★★★★");
-            dt.Rows.Add("NH-03", "Quán Bún Nước Lèo Bạc Liêu", "Bún nước lèo cá lóc đồng, chả giò giòn", "150 khách", "Phường 1, TP. Bạc Liêu", "★★★★★");
-            dt.Rows.Add("NH-04", "Nhà Hàng Công Tử Bạc Liêu", "Cơm niêu miền Tây, Cá kho tộ, Canh chua bông điên điển", "300 khách", "Điện Biên Phủ, P.3", "★★★★");
-
-            return new GenericModuleView("ĐẶT BÀN & ĐIỀU PHỐI ẨM THỰC ĐẶC SẢN BẠC LIÊU",
-                "Mạng lưới đối tác ẩm thực truyền thống Bạc Liêu phục vụ các bữa ăn theo tiêu chuẩn tour", dt);
+            btnMenuChiTietTour.IsChecked = true;
+            NavigateTo("TourDetail", "CHI TIẾT GÓI TOUR & CHIẾT TÍNH GIÁ VÉ", "Hệ thống > Chi Tiết Tour", () => new TourDetailView());
+            if (_viewCache.TryGetValue("TourDetail", out var view) && view is TourDetailView detailView)
+            {
+                detailView.SelectTourByCode(maTour);
+            }
         }
 
-        private UserControl CreateThangCanhModule()
+        public void OpenBookingForTour(string maTour)
         {
-            var dt = new DataTable();
-            dt.Columns.Add("Mã Điểm Đến");
-            dt.Columns.Add("Tên Danh Lam / Di Tích");
-            dt.Columns.Add("Địa Điểm");
-            dt.Columns.Add("Loại Hình");
-            dt.Columns.Add("Giá Vé");
-            dt.Columns.Add("Giờ Mở Cửa");
-
-            dt.Rows.Add("TC-01", "Dinh Thự Công Tử Bạc Liêu", "13 Điện Biên Phủ, Phường 3, TP. Bạc Liêu", "Di tích kiến trúc lịch sử", "30,000 đ", "07:30 - 17:30");
-            dt.Rows.Add("TC-02", "Cánh Đồng Điện Gió Bạc Liêu", "Ấp Biển Đông A, Xã Vĩnh Trạch Đông", "Thắng cảnh sinh thái năng lượng", "40,000 đ", "06:00 - 18:30");
-            dt.Rows.Add("TC-03", "Chùa Quán Âm Phật Đài (Mẹ Nam Hải)", "Đường Đê Biển, Phường Nhà Mát", "Di tích tâm linh tín ngưỡng", "Miễn phí", "05:00 - 21:00");
-            dt.Rows.Add("TC-04", "Khu Lưu Niệm Nhạc Sĩ Cao Văn Lầu", "Đường Cao Văn Lầu, Phường 2", "Di sản văn hóa phi vật thể", "20,000 đ", "07:30 - 17:00");
-            dt.Rows.Add("TC-05", "Chùa Xiêm Cán Bạc Liêu", "Xã Hiệp Thành, TP. Bạc Liêu", "Chùa Khmer cổ kính tiêu biểu", "Miễn phí", "06:00 - 18:00");
-            dt.Rows.Add("TC-06", "Tháp Cổ Vĩnh Hưng", "Xã Vĩnh Hưng A, Huyện Vĩnh Lợi", "Di tích văn hóa Óc Eo cổ", "Miễn phí", "07:00 - 17:00");
-
-            return new GenericModuleView("DANH LAM THẮNG CẢNH & DI TÍCH LỊCH SỬ BẠC LIÊU",
-                "Hệ thống danh thắng, điểm tham quan văn hóa, sinh thái và di tích quốc gia tại tỉnh Bạc Liêu", dt);
+            if (btnMenuDangKyKhach.Visibility != Visibility.Visible) return;
+            btnMenuDangKyKhach.IsChecked = true;
+            NavigateTo("BookingTour", "TIẾP NHẬN ĐĂNG KÝ TOUR CỦA KHÁCH HÀNG (CÁ NHÂN / ĐOÀN)", "Nghiệp vụ > Đăng ký tour & khách", () => new BookingTourView());
+            if (_viewCache.TryGetValue("BookingTour", out var view) && view is BookingTourView bookingView)
+            {
+                bookingView.SelectTourForNewBooking(maTour);
+            }
         }
 
-        private UserControl CreateBaoCaoModule()
+        public void OpenTourRegistrationForSeason(string season)
         {
-            var dt = new DataTable();
-            dt.Columns.Add("Tháng / Quý");
-            dt.Columns.Add("Số Đoàn");
-            dt.Columns.Add("Lượt Khách");
-            dt.Columns.Add("Doanh Thu Tour");
-            dt.Columns.Add("Chi Phí Vận Hành");
-            dt.Columns.Add("Lợi Nhuận Ròng");
-
-            dt.Rows.Add("Tháng 01/2026", "24 đoàn", "1,250 khách", "1,120,000,000 đ", "780,000,000 đ", "340,000,000 đ");
-            dt.Rows.Add("Tháng 02/2026 (Tết)", "38 đoàn", "2,420 khách", "2,350,000,000 đ", "1,450,000,000 đ", "900,000,000 đ");
-            dt.Rows.Add("Tháng 03/2026 (Lễ Mẹ)", "32 đoàn", "1,980 khách", "1,890,000,000 đ", "1,220,000,000 đ", "670,000,000 đ");
-            dt.Rows.Add("Tháng 04/2026 (Dự kiến)", "28 đoàn", "1,840 khách", "1,485,000,000 đ", "980,000,000 đ", "505,000,000 đ");
-
-            return new GenericModuleView("BÁO BIỂU THỐNG KÊ DOANH THU & HIỆU SUẤT DU LỊCH",
-                "Báo cáo chi tiết lượng khách, cơ cấu doanh thu và hiệu quả khai thác kinh doanh tour", dt);
+            if (btnMenuTour.Visibility != Visibility.Visible) return;
+            btnMenuTour.IsChecked = true;
+            NavigateTo("TourRegistration", "QUẢN LÝ CÁC TOUR DU LỊCH", "Hệ thống > Quản lý các Tour du lịch", () => new TourRegistrationView());
+            if (_viewCache.TryGetValue("TourRegistration", out var view) && view is TourRegistrationView regView)
+            {
+                regView.PrepareNewTourForSeason(season);
+            }
         }
+
+        private static SolidColorBrush CreateBrush(string hex)
+            => new((Color)ColorConverter.ConvertFromString(hex));
     }
 }
