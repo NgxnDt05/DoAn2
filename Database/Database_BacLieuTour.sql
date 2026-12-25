@@ -37,9 +37,9 @@ IF OBJECT_ID('LICH_KHOI_HANH', 'U') IS NOT NULL DROP TABLE LICH_KHOI_HANH;
 IF OBJECT_ID('DIADIEM_THAMQUAN', 'U') IS NOT NULL DROP TABLE DIADIEM_THAMQUAN;
 IF OBJECT_ID('NHAHANG', 'U') IS NOT NULL DROP TABLE NHAHANG;
 IF OBJECT_ID('KHACHSAN', 'U') IS NOT NULL DROP TABLE KHACHSAN;
-IF OBJECT_ID('HUONGDANVIEN', 'U') IS NOT NULL DROP TABLE HUONGDANVIEN;
 IF OBJECT_ID('KHACHHANG', 'U') IS NOT NULL DROP TABLE KHACHHANG;
 IF OBJECT_ID('TOUR', 'U') IS NOT NULL DROP TABLE TOUR;
+IF OBJECT_ID('HUONGDANVIEN', 'U') IS NOT NULL DROP TABLE HUONGDANVIEN;
 IF OBJECT_ID('TAIKHOAN', 'U') IS NOT NULL DROP TABLE TAIKHOAN;
 GO
 
@@ -580,7 +580,17 @@ INSERT INTO TAIKHOAN (TenDangNhap, MatKhauHash, HoTen, Email, SoDienThoai, VaiTr
 ('ketoan', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Trần Thị Kế Toán', 'ketoan@baclieutour.vn', '0914.222.333', N'KeToan', 1, '2026-11-19 17:18:14.390'),
 ('kinhdoanh', '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', N'Nguyễn Văn Sale', 'sale@baclieutour.vn', '0915.333.444', N'KinhDoanh', 1, '2026-11-19 17:18:14.390');
 
--- 2. Tour du lịch
+-- 2. Hướng dẫn viên
+INSERT INTO HUONGDANVIEN (MaHDV, HoTen, SoDienThoai, SoTheHDV, NgonNgu, KinhNghiemNam, ThuLaoNgay, TrangThai) VALUES
+('HDV001', N'Lê Minh Triết', '0913887766', 'HDV-BL-001', N'Tiếng Việt, Tiếng Anh', 6, 750000, N'san_sang'),
+('HDV002', N'Thạch Thị Sô Phia', '0945112233', 'HDV-BL-002', N'Tiếng Việt, Tiếng Khmer', 4, 650000, N'san_sang'),
+('HDV003', N'Nguyễn Thanh Tùng', '0978998877', 'HDV-BL-003', N'Tiếng Việt', 3, 500000, N'san_sang'),
+('HDV004', N'Huỳnh Kim Ngân', '0939554433', 'HDV-BL-004', N'Tiếng Việt, Tiếng Hoa', 5, 700000, N'san_sang'),
+('HDV005', N'Võ Hoàng Khang', '0907665544', 'HDV-BL-005', N'Tiếng Việt, Tiếng Anh', 4, 650000, N'san_sang'),
+('HDV006', N'Lâm Thị Ngọc Hân', '0916443322', 'HDV-BL-006', N'Tiếng Việt, Tiếng Khmer', 3, 600000, N'san_sang'),
+('HDV007', N'Phạm Quốc Bảo', '0983221199', 'HDV-BL-007', N'Tiếng Việt, Tiếng Anh, Tiếng Pháp', 7, 800000, N'nghi_phep');
+
+-- 3. Tour du lịch
 INSERT INTO TOUR (MaTour, TenTour, PhanLoai, SoNgay, SoDem, GiaCoBan, SoKhachToiDa, SoKhachTieuChuan, MaHDVMacDinh, ThuLaoHdvNgay, LoaiPhuongTienMacDinh, ChiPhiXeNgay, TyLeLoiNhuan, PhuongTien, MoTa, TrangThai) VALUES
 ('TOUR001', N'Khám Phá Xứ Công Tử & Miền Tây Đệ Nhất', N'Tour Văn hóa - Lịch sử', 2, 1, 1850000, 30, 21, 'HDV001', 750000, N'Xe du lịch (29 - 35 chỗ)', 3500000, 20, N'Xe du lịch (29 - 35 chỗ)', N'Hành trình thăm Nhà Công Tử Bạc Liêu, Khu lưu niệm Cao Văn Lầu, Cánh đồng Điện Gió và Chùa Xiêm Cán, thưởng thức đặc sản lẩu mắm và hải sản Nhà Mát.', N'Đang nhận khách'),
 ('TOUR002', N'Hành Hương Mẹ Nam Hải & Cha Diệp Tắc Sậy', N'Tour Tâm linh - Hành hương', 2, 1, 1450000, 45, 32, 'HDV003', 500000, N'Xe du lịch (45 - 47 chỗ)', 4500000, 20, N'Xe du lịch (45 - 47 chỗ)', N'Chiêm bái Quán Âm Phật Đài (Mẹ Nam Hải), viếng Nhà thờ Cha Diệp Tắc Sậy, dâng hương Đền thờ Bác Hồ Châu Thới và thăm Nhà Công Tử.', N'Đã hoàn thành'),
@@ -588,7 +598,7 @@ INSERT INTO TOUR (MaTour, TenTour, PhanLoai, SoNgay, SoDem, GiaCoBan, SoKhachToi
 ('TOUR004', N'Sinh Thái Rừng Ngập Mặn, Vườn Chim & Biển Bạc Liêu', N'Tour Sinh thái - Rừng ngập mặn', 2, 1, 1650000, 35, 25, 'HDV004', 700000, N'Xe du lịch (29 - 35 chỗ)', 3500000, 20, N'Xe du lịch (29 - 35 chỗ)', N'Tham quan Vườn chim Bạc Liêu, Vườn nhãn cổ trăm năm, Cây xoài di sản 300 năm và đón hoàng hôn tại Cánh đồng Điện gió ven biển.', N'Đang nhận khách'),
 ('TOUR005', N'Bạc Liêu Trong Ngày: Công Tử – Điện Gió – Đồng Muối', N'Tour 1 Ngày (Nội tỉnh Bạc Liêu)', 1, 0, 890000, 15, 11, 'HDV005', 650000, N'Xe du lịch (16 chỗ)', 2200000, 20, N'Xe du lịch (16 chỗ)', N'Chuyến đi gọn nhẹ trong ngày khám phá Nhà Công Tử Bạc Liêu, Nhà hát Ba Nón Lá, Cánh đồng Điện gió và làng nghề Di sản Muối Bạc Liêu.', N'Sẵn sàng nhận khách'),
 ('TOUR006', N'Nghỉ Dưỡng Cao Cấp Bạc Liêu – Biển Nhà Mát & Gala Dinner', N'Tour Tuyến Liên tỉnh (2N1Đ - 3N2Đ)', 3, 2, 3650000, 16, 12, 'HDV003', 500000, N'Xe du lịch (16 chỗ)', 2200000, 22, N'Xe du lịch (16 chỗ)', N'Trải nghiệm nghỉ dưỡng tiêu chuẩn cao tại KS Thiên Ân Vincom, vui chơi KDL Nhà Mát, thưởng thức tiệc hải sản Gala Dinner và tham quan 5 điểm biểu tượng Bạc Liêu.', N'Đã đủ chỗ'),
-('TOUR007', N'Di Sản Đờn Ca Tài Tử & Biển Đông Bạc Liêu (Cuối Tuần)', N'Tour Văn hóa - Lịch sử', 2, 1, 1950000, 20, 14, 'HDV004', 700000, N'Xe du lịch (29 - 35 chỗ)', 3500000, 20, N'Xe du lịch (29 - 35 chỗ)', N'Chương trình cuối tuần về nguồn nghe Dạ Cổ Hoài Lang, tham quan Nhà hát Ba Nón Lá, Điện gió Bạc Liêu và vui chơi biển nhân tạo Nhà Mát.', N'Đã ngưng nhận khách');
+('TOUR007', N'Di Sản Đờn Ca Tài Tử & Biển Đông Bạc Liêu (Cuối Tuần)', N'Tour Văn hóa - Lịch sử', 2, 1, 1950000, 20, 14, 'HDV004', 700000, N'Xe du lịch (29 - 35 chỗ)', 3500000, 20, N'Xe du lịch (29 - 35 chỗ)', N'Chương trình cuối tuần về nguồn nghe Dạ Cổ Hoài Lang, tham quan Nhà hát Ba Nón Lá, Điện gió Bạc Liêu và vui chơi biển nhân tạo Nhà Mát.', N'Đã hoàn thành');
 
 -- 3. Khách hàng
 INSERT INTO KHACHHANG (MaKH, LoaiKhach, HoTen, SoDienThoai, Email, DiaChi, TenDoan, SoLuongNguoi, NgayTao) VALUES
@@ -609,7 +619,7 @@ INSERT INTO LICH_KHOI_HANH (MaLich, MaTour, NgayKhoiHanh, NgayKetThuc, SoChoToiD
 ('LICH2026-04', 'TOUR004', '2027-01-02', '2027-01-03', 35, 2, 1650000, N'Mo_ban', N'Tour sinh thái đầu năm mới 2027'),
 ('LICH2026-05', 'TOUR005', '2027-01-10', '2027-01-10', 15, 0, 890000, N'Mo_ban', N'Tour đi về trong ngày 1N0Đ (chưa có khách)'),
 ('LICH2026-06', 'TOUR006', '2027-01-15', '2027-01-17', 16, 16, 3650000, N'Het_cho', N'Tour nghỉ dưỡng cao cấp 3N2Đ đã đủ chỗ 16/16'),
-('LICH2026-07', 'TOUR007', '2026-12-20', '2026-12-21', 20, 15, 1950000, N'Mo_ban', N'Đoàn đang khởi hành hôm nay tại Bạc Liêu');
+('LICH2026-07', 'TOUR007', '2026-12-20', '2026-12-21', 20, 15, 1950000, N'Hoan_thanh', N'Đoàn đang khởi hành hôm nay tại Bạc Liêu');
 
 -- 5. Đăng ký Tour
 INSERT INTO DANGKY_TOUR (MaDK, MaTour, MaLich, MaKH, TenDoan, NgayKhoiHanh, NgayKetThuc, SoLuongKhach, DonGia, TongTien, TienCoc, TrangThai, PhuongThucThanhToan, LoaiPhuongTien, ChiPhiPhuongTien, ChiPhiVeThamQuanSnapshot, NguoiTao, GhiChu, NgayTao) VALUES
@@ -622,7 +632,7 @@ INSERT INTO DANGKY_TOUR (MaDK, MaTour, MaLich, MaKH, TenDoan, NgayKhoiHanh, Ngay
 ('DK2026007', 'TOUR006', 'LICH2026-06', 'KH007', N'Bùi Quang Huy', '2027-01-15', '2027-01-17', 2, 3650000, 7300000, 2190000, N'Đã hủy', N'Tiền mặt', N'Xe du lịch (16 chỗ)', 1100000, 310000, 'kinhdoanh', N'Khách báo hủy do thay đổi lịch công tác', '2026-12-16 16:10:00'),
 ('DK2026008', 'TOUR007', 'LICH2026-07', 'KH008', N'Trường THPT Chuyên Bạc Liêu', '2026-12-20', '2026-12-21', 15, 1950000, 29250000, 15000000, N'Đã đặt cọc', N'Chuyển khoản', N'Xe du lịch (29 - 35 chỗ)', 7000000, 1500000, 'dieuhanh', N'Đoàn giáo viên & học sinh tiêu biểu đang tham gia hành trình hôm nay', '2026-12-12 09:20:00');
 
--- 6. Phiếu thu tiền
+-- 7. Phiếu thu tiền
 INSERT INTO PHIEU_THU (MaPhieu, MaDK, NgayThu, SoTien, HinhThuc, NoiDung, NguoiThu) VALUES
 ('PT2026-001', 'DK2026001', '2026-11-20 09:30:00', 20000000, N'Chuyển khoản', N'Thu đặt cọc Công ty Dệt May Sài Gòn', 'ketoan'),
 ('PT2026-002', 'DK2026002', '2026-11-05 14:15:00', 5800000, N'Tiền mặt', N'Thu đủ 100% tour hành hương Mẹ Nam Hải', 'ketoan'),
@@ -632,16 +642,6 @@ INSERT INTO PHIEU_THU (MaPhieu, MaDK, NgayThu, SoTien, HinhThuc, NoiDung, NguoiT
 ('PT2026-006', 'DK2026005', '2026-12-14 09:10:00', 7400000, N'Chuyển khoản', N'Thanh toán đủ 100% gia đình Hoàng Minh Khôi', 'ketoan'),
 ('PT2026-007', 'DK2026006', '2026-12-15 14:00:00', 25000000, N'Chuyển khoản', N'Thu cọc đoàn Công ty Mekong Tech', 'ketoan'),
 ('PT2026-008', 'DK2026008', '2026-12-13 10:00:00', 15000000, N'Chuyển khoản', N'Thu cọc đoàn THPT Chuyên Bạc Liêu', 'ketoan');
-
--- 7. Hướng dẫn viên
-INSERT INTO HUONGDANVIEN (MaHDV, HoTen, SoDienThoai, SoTheHDV, NgonNgu, KinhNghiemNam, ThuLaoNgay, TrangThai) VALUES
-('HDV001', N'Lê Minh Triết', '0913887766', 'HDV-BL-001', N'Tiếng Việt, Tiếng Anh', 6, 750000, N'san_sang'),
-('HDV002', N'Thạch Thị Sô Phia', '0945112233', 'HDV-BL-002', N'Tiếng Việt, Tiếng Khmer', 4, 650000, N'san_sang'),
-('HDV003', N'Nguyễn Thanh Tùng', '0978998877', 'HDV-BL-003', N'Tiếng Việt', 3, 500000, N'san_sang'),
-('HDV004', N'Huỳnh Kim Ngân', '0939554433', 'HDV-BL-004', N'Tiếng Việt, Tiếng Hoa', 5, 700000, N'san_sang'),
-('HDV005', N'Võ Hoàng Khang', '0907665544', 'HDV-BL-005', N'Tiếng Việt, Tiếng Anh', 4, 650000, N'san_sang'),
-('HDV006', N'Lâm Thị Ngọc Hân', '0916443322', 'HDV-BL-006', N'Tiếng Việt, Tiếng Khmer', 3, 600000, N'san_sang'),
-('HDV007', N'Phạm Quốc Bảo', '0983221199', 'HDV-BL-007', N'Tiếng Việt, Tiếng Anh, Tiếng Pháp', 7, 800000, N'nghi_phep');
 
 -- 8. Phân công hướng dẫn viên
 INSERT INTO PHANCONG_HDV (MaPhanCong, MaDK, MaHDV, NgayBatDau, NgayKetThuc, VaiTro, ThuLaoDuKien, GhiChu) VALUES
@@ -780,18 +780,18 @@ INSERT INTO DATBAN_NH (MaDatBan, MaDK, MaNH, SoLuongBan, SoSuatAn, BuaAn, NgayAn
 INSERT INTO DIADIEM_THAMQUAN (MaDiaDiem, TenDiaDiem, DiaChi, MoTa, GiaVe, ChuDe, HinhAnh) VALUES
 ('DD001', N'Nhà Công Tử Bạc Liêu', N'13 Điện Biên Phủ, Phường 3, TP. Bạc Liêu', N'Dinh thự phong cách Pháp xây năm 1919 gắn liền với huyền thoại Công tử Trần Trinh Huy (Vé người lớn 45.000 đ, trẻ em 20.000 đ gồm thuyết minh).', 45000, N'Lịch sử & Di sản', N'nha_cong_tu.jpg'),
 ('DD002', N'Cánh Đồng Điện Gió Bạc Liêu', N'Ấp Biển Đông A, Xã Vĩnh Trạch Đông, TP. Bạc Liêu', N'Hàng chục turbin gió khổng lồ vươn ra biển Đông tạo nên khung cảnh tráng lệ, điểm check-in biểu tượng.', 30000, N'Cảnh quan & Năng lượng xanh', N'dien_gio.jpg'),
-('DD003', N'Chùa Xiêm Cán', N'Ấp Biển Đông B, Xã Vĩnh Trạch Đông, TP. Bạc Liêu', N'Ngôi chùa Khmer cổ kính và lộng lẫy bậc nhất miền Tây với kiến trúc Angkor tráng lệ.', 0, N'Văn hóa Khmer', N'chua_xiem_can.jpg'),
+('DD003', N'Chùa Xiêm Cán', N'Ấp Biển Đông B, Xã Vĩnh Trạch Đông, TP. Bạc Liêu', N'Ngôi chùa Khmer cổ kính và lộng lẫy bậc nhất miền Tây với kiến trúc Angkor tráng lệ.', 0, N'Văn hóa Khmer', N'dd003_20261225173920.jpg'),
 ('DD004', N'Khu Lưu Niệm Nhạc Sĩ Cao Văn Lầu', N'Đường Ninh Bình, Phường 2, TP. Bạc Liêu', N'Nơi vinh danh bản Dạ Cổ Hoài Lang bất hủ và nghệ thuật Đờn ca tài tử Nam Bộ được UNESCO công nhận.', 20000, N'Âm nhạc & Nghệ thuật', N'cao_van_lau.jpg'),
-('DD005', N'Quán Âm Phật Đài (Mẹ Nam Hải)', N'Đường Bạch Đằng, Phường Nhà Mát, TP. Bạc Liêu', N'Tượng Phật Bà Quan Âm cao 11m ngự giữa trời biển bao la, chốn hành hương tâm linh nổi tiếng phương Nam.', 0, N'Tâm linh & Hành hương', N'me_nam_hai.jpg'),
-('DD006', N'Nhà Thờ Tắc Sậy (Cha Diệp)', N'Ấp 2, Xã Tân Phong, TX. Giá Rai, Bạc Liêu', N'Nơi an nghỉ của Linh mục Trương Bửu Diệp, điểm hành hương Công giáo thu hút hàng triệu lượt khách mỗi năm.', 0, N'Tâm linh & Tôn giáo', N'nha_tho_tac_say.jpg'),
-('DD007', N'Chùa Ghositaram', N'Ấp Cù Lao, Xã Hưng Hội, Huyện Vĩnh Lợi, Bạc Liêu', N'Bảo tàng mỹ thuật điêu khắc Khmer sống động với hoa văn vàng rực rỡ và các pho tượng thần linh.', 0, N'Văn hóa & Tôn giáo', N'chua_ghositaram.jpg'),
-('DD008', N'Vườn Chim Bạc Liêu', N'Xã Hiệp Thành, TP. Bạc Liêu', N'Khu bảo tồn đất ngập nước tự nhiên với hơn 40 loài chim quý cư trú sinh sản giữa rừng ngập mặn (Giá vé tham khảo: 20.000 – 40.000 đ/người).', 30000, N'Thiên nhiên & Sinh thái', N'vuon_chim.jpg'),
-('DD010', N'Vườn Nhãn Cổ Bạc Liêu', N'Xã Hiệp Thành, Bạc Liêu', N'Vườn nhãn cổ hàng trăm năm tuổi nổi tiếng xứ Bạc Liêu, không gian miệt vườn thanh bình (giá vé tham khảo: miễn phí – 60.000 đ/người).', 30000, N'Thiên nhiên & Sinh thái', N'vuon_nhan_co.jpg'),
-('DD011', N'Quảng Trường Hùng Vương – Nhà Hát Cao Văn Lầu', N'Phường Bạc Liêu', N'Quảng trường trung tâm với biểu tượng cây đờn kìm cách điệu và Nhà hát Ba Nón Lá độc đáo (tham quan bên ngoài miễn phí).', 0, N'Âm nhạc & Nghệ thuật', N'quang_truong_hung_vuong.jpg'),
-('DD012', N'Tháp Cổ Vĩnh Hưng', N'Xã Vĩnh Hưng A, Vĩnh Lợi, Bạc Liêu', N'Di tích kiến trúc văn hóa Óc Eo cổ kính hiếm có còn lưu giữ tại đồng bằng sông Cửu Long (miễn phí vé tham quan).', 0, N'Lịch sử & Di sản', N'thap_co_vinh_hung.jpg'),
-('DD013', N'Khu Du Lịch Nhà Mát', N'Đường Bạch Đằng, khóm Nhà Mát, Bạc Liêu', N'Khu vui chơi giải trí, biển nhân tạo và nghỉ dưỡng ven biển nổi tiếng (giá vé tham khảo: 30.000 – 100.000 đ/người).', 50000, N'Cảnh quan & Năng lượng xanh', N'kdl_nha_mat.jpg'),
-('DD014', N'Đền Thờ Chủ Tịch Hồ Chí Minh (Châu Thới)', N'Xã Châu Thới, Huyện Vĩnh Lợi, Bạc Liêu', N'Di tích lịch sử Quốc gia được nhân dân Bạc Liêu xây dựng năm 1972 giữa vùng căn cứ kháng chiến, không gian trang nghiêm và vườn cây xanh mát (miễn phí vé vào cổng).', 0, N'Lịch sử & Di sản', N'den_tho_bac_ho.jpg'),
-('DD015', N'Cây Xoài Cổ Thụ 300 Năm Bạc Liêu', N'Ấp Biển Tây B, Xã Vĩnh Trạch Đông, TP. Bạc Liêu', N'Cây Di sản Việt Nam có tuổi đời hơn 300 năm với tán rộng hơn 300m², chứng nhân lịch sử khai hoang mở cõi vùng đất Bạc Liêu (miễn phí tham quan).', 0, N'Thiên nhiên & Sinh thái', N'cay_xoai_300_nam.jpg'),
+('DD005', N'Quán Âm Phật Đài (Mẹ Nam Hải)', N'Đường Bạch Đằng, Phường Nhà Mát, TP. Bạc Liêu', N'Tượng Phật Bà Quan Âm cao 11m ngự giữa trời biển bao la, chốn hành hương tâm linh nổi tiếng phương Nam.', 0, N'Tâm linh & Hành hương', N'dd005_20261225174349.jpg'),
+('DD006', N'Nhà Thờ Tắc Sậy (Cha Diệp)', N'Ấp 2, Xã Tân Phong, TX. Giá Rai, Bạc Liêu', N'Nơi an nghỉ của Linh mục Trương Bửu Diệp, điểm hành hương Công giáo thu hút hàng triệu lượt khách mỗi năm.', 0, N'Tâm linh & Tôn giáo', N'dd006_20261225174413.jpg'),
+('DD007', N'Chùa Ghositaram', N'Ấp Cù Lao, Xã Hưng Hội, Huyện Vĩnh Lợi, Bạc Liêu', N'Bảo tàng mỹ thuật điêu khắc Khmer sống động với hoa văn vàng rực rỡ và các pho tượng thần linh.', 0, N'Văn hóa & Tôn giáo', N'dd007_20261225174505.jpg'),
+('DD008', N'Vườn Chim Bạc Liêu', N'Xã Hiệp Thành, TP. Bạc Liêu', N'Khu bảo tồn đất ngập nước tự nhiên với hơn 40 loài chim quý cư trú sinh sản giữa rừng ngập mặn (Giá vé tham khảo: 20.000 – 40.000 đ/người).', 30000, N'Thiên nhiên & Sinh thái', N'dd008_20261225174516.png'),
+('DD010', N'Vườn Nhãn Cổ Bạc Liêu', N'Xã Hiệp Thành, Bạc Liêu', N'Vườn nhãn cổ hàng trăm năm tuổi nổi tiếng xứ Bạc Liêu, không gian miệt vườn thanh bình (giá vé tham khảo: miễn phí – 60.000 đ/người).', 30000, N'Thiên nhiên & Sinh thái', N'dd010_20261225174611.jpg'),
+('DD011', N'Quảng Trường Hùng Vương – Nhà Hát Cao Văn Lầu', N'Phường Bạc Liêu', N'Quảng trường trung tâm với biểu tượng cây đờn kìm cách điệu và Nhà hát Ba Nón Lá độc đáo (tham quan bên ngoài miễn phí).', 0, N'Âm nhạc & Nghệ thuật', N'dd011_20261225174630.jpg'),
+('DD012', N'Tháp Cổ Vĩnh Hưng', N'Xã Vĩnh Hưng A, Vĩnh Lợi, Bạc Liêu', N'Di tích kiến trúc văn hóa Óc Eo cổ kính hiếm có còn lưu giữ tại đồng bằng sông Cửu Long (miễn phí vé tham quan).', 0, N'Lịch sử & Di sản', N'dd012_20261225174645.jpg'),
+('DD013', N'Khu Du Lịch Nhà Mát', N'Đường Bạch Đằng, khóm Nhà Mát, Bạc Liêu', N'Khu vui chơi giải trí, biển nhân tạo và nghỉ dưỡng ven biển nổi tiếng (giá vé tham khảo: 30.000 – 100.000 đ/người).', 50000, N'Cảnh quan & Năng lượng xanh', N'dd013_20261225174651.jpg'),
+('DD014', N'Đền Thờ Chủ Tịch Hồ Chí Minh (Châu Thới)', N'Xã Châu Thới, Huyện Vĩnh Lợi, Bạc Liêu', N'Di tích lịch sử Quốc gia được nhân dân Bạc Liêu xây dựng năm 1972 giữa vùng căn cứ kháng chiến, không gian trang nghiêm và vườn cây xanh mát (miễn phí vé vào cổng).', 0, N'Lịch sử & Di sản', N'dd014_20261225174748.jpg'),
+('DD015', N'Cây Xoài Cổ Thụ 300 Năm Bạc Liêu', N'Ấp Biển Tây B, Xã Vĩnh Trạch Đông, TP. Bạc Liêu', N'Cây Di sản Việt Nam có tuổi đời hơn 300 năm với tán rộng hơn 300m², chứng nhân lịch sử khai hoang mở cõi vùng đất Bạc Liêu (miễn phí tham quan).', 0, N'Thiên nhiên & Sinh thái', N'dd015_20261225174730.jpg'),
 ('DD016', N'Cánh Đồng Muối Bạc Liêu (Hòa Bình)', N'Xã Vĩnh Thịnh, Huyện Hòa Bình, Bạc Liêu', N'Nghề làm muối truyền thống hơn 100 năm được công nhận Di sản Văn hóa Phi vật thể Quốc gia, khung cảnh ruộng muối trắng xóa soi bóng trời mây tuyệt đẹp.', 0, N'Cảnh quan & Năng lượng xanh', N'canh_dong_muoi.jpg');
 
 -- 16. Lộ trình tham quan của Tour

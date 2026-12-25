@@ -196,7 +196,9 @@ namespace TourManagerPro.Views
             txtMaTour.Text = tour.MaTour;
             txtTenTour.Text = tour.TenTour;
             SelectMatchingComboItem(cboPhanLoai, tour.PhanLoai, "Tour Văn hóa - Lịch sử");
-            txtDonGia.Text = tour.DonGia.ToString("#,##0");
+            txtDonGia.Text = tour.DonGia > 0
+                ? tour.DonGia.ToString("#,##0") + " đ"
+                : "Chưa định giá (tính tại Chi Tiết Tour)";
             dpNgayKhoiHanh.SelectedDate = tour.NgayKhoiHanh;
             dpNgayKetThuc.SelectedDate = tour.NgayKetThuc;
             txtSoCho.Text = tour.SoCho.ToString();
@@ -221,7 +223,7 @@ namespace TourManagerPro.Views
             txtMaTour.Text = GenerateNewMaTour();
             txtTenTour.Clear();
             cboPhanLoai.SelectedIndex = 0;
-            txtDonGia.Clear();
+            txtDonGia.Text = "Chưa định giá (tính tại Chi Tiết Tour)";
             dpNgayKhoiHanh.SelectedDate = DateTime.Today.AddDays(3);
             dpNgayKetThuc.SelectedDate = DateTime.Today.AddDays(4);
             txtSoCho.Text = "35";
@@ -259,9 +261,8 @@ namespace TourManagerPro.Views
         /// <summary>
         /// Bắt lỗi (Validation) chi tiết dữ liệu nhập vào (Phương án 1: chặn ngày quá khứ khi thêm mới; khi cập nhật cho phép giữ nguyên ngày cũ)
         /// </summary>
-        private bool ValidateFormInputs(out decimal donGia, out int soCho, bool isUpdate = false)
+        private bool ValidateFormInputs(out int soCho, bool isUpdate = false)
         {
-            donGia = 0;
             soCho = 0;
 
             // 1. Kiểm tra Mã Tour
@@ -301,17 +302,7 @@ namespace TourManagerPro.Views
                 return false;
             }
 
-            // 4. Kiểm tra Đơn Giá
-            string rawGia = txtDonGia.Text.Trim().Replace(",", "").Replace(".", "").Replace(" ", "").Replace("đ", "");
-            if (!decimal.TryParse(rawGia, out donGia) || donGia <= 0)
-            {
-                TriggerShakeAnimation();
-                ShowToast("Lỗi nhập liệu: Đơn giá tour phải là số tiền dương hợp lệ (ví dụ: 1850000)!", isError: true);
-                txtDonGia.Focus();
-                return false;
-            }
-
-            // 5. Kiểm tra Số Chỗ
+            // 4. Kiểm tra Số Chỗ (Đơn giá vé được tính & chốt sau tại mục Chi Tiết Tour)
             if (!int.TryParse(txtSoCho.Text.Trim(), out soCho) || soCho <= 0 || soCho > 120)
             {
                 TriggerShakeAnimation();
@@ -442,7 +433,7 @@ namespace TourManagerPro.Views
                 return;
             }
 
-            if (!ValidateFormInputs(out decimal donGia, out int soCho, isUpdate: false)) return;
+            if (!ValidateFormInputs(out int soCho, isUpdate: false)) return;
 
             string maTour = txtMaTour.Text.Trim();
 
@@ -470,7 +461,7 @@ namespace TourManagerPro.Views
                 maTour,
                 txtTenTour.Text.Trim(),
                 cboPhanLoai.SelectedItem?.ToString() ?? "",
-                donGia,
+                0m,
                 ngayBatDau,
                 soCho,
                 trangThaiBanDau,
@@ -487,7 +478,7 @@ namespace TourManagerPro.Views
                 _danhSachTour.Insert(0, newTour);
                 HienThiDanhSach();
                 ResetForm(xoaChon: true, showToast: false);
-                ShowToast($"Thêm mới Tour [{newTour.MaTour}] ({newTour.TrangThai}) thành công vào CSDL SQL Server!", isError: false);
+                ShowToast($"Đã tạo khung Tour [{newTour.MaTour}]! Hãy mở mục 'Chi Tiết Tour' để cấu hình dịch vụ & chốt giá vé bán.", isError: false);
             }
             else
             {
@@ -508,7 +499,7 @@ namespace TourManagerPro.Views
                 return;
             }
 
-            if (!ValidateFormInputs(out decimal donGia, out int soCho, isUpdate: true)) return;
+            if (!ValidateFormInputs(out int soCho, isUpdate: true)) return;
 
             if (soCho < _selectedTour.SoChoDaDangKy)
             {
@@ -539,11 +530,12 @@ namespace TourManagerPro.Views
             string ghiChuSua = txtGhiChu.Text.Trim();
             if (string.IsNullOrWhiteSpace(ghiChuSua)) ghiChuSua = "không có";
 
+            // Giữ nguyên đơn giá vé đã chốt từ mục Chi Tiết Tour
             var updated = new TourModel(
                 _selectedTour.MaTour,
                 txtTenTour.Text.Trim(),
                 cboPhanLoai.SelectedItem?.ToString() ?? "",
-                donGia,
+                _selectedTour.DonGia,
                 ngayBatDauMoi,
                 soCho,
                 finalStatus,

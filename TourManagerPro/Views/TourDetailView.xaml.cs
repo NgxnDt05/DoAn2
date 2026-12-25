@@ -276,7 +276,7 @@ namespace TourManagerPro.Views
                 txtThuLaoHdvNgay.Text = tour.ThuLaoHdvNgay.ToString("#,##0");
                 txtChiPhiXeNgay.Text = tour.ChiPhiXeNgay.ToString("#,##0");
                 txtTyLeLoiNhuan.Text = tour.TyLeLoiNhuan.ToString("0.#", CultureInfo.InvariantCulture);
-                txtGiaBanApDung.Text = tour.DonGia.ToString("#,##0");
+                txtGiaBanApDung.Text = tour.DonGia > 0 ? tour.DonGia.ToString("#,##0") : "";
 
                 var matchHdv = _hdvs.FirstOrDefault(h => h.MaHDV.Equals(tour.MaHDVMacDinh, StringComparison.OrdinalIgnoreCase));
                 cboHdvMacDinh.SelectedItem = matchHdv ?? _hdvs.FirstOrDefault();
@@ -466,7 +466,7 @@ namespace TourManagerPro.Views
             _lastComputedUnitCost = tongGiaVon;
             _lastRecommendedPrice = giaDeXuat;
 
-            lblGiaBanHienTai.Text = FormatCurrency(_currentTour.DonGia);
+            lblGiaBanHienTai.Text = _currentTour.DonGia > 0 ? FormatCurrency(_currentTour.DonGia) : "Chưa định giá";
             lblTongGiaVon.Text = FormatCurrency(tongGiaVon);
             lblCoCauGiaVon.Text = $"Phân bổ định phí theo {soKhachTC}/{_currentTour.SoCho} khách";
             lblGiaDeXuat.Text = FormatCurrency(giaDeXuat);

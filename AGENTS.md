@@ -197,13 +197,13 @@ Script gốc tại [Database/Database_BacLieuTour.sql](Database/Database_BacLieu
 - Nút **Xem & In Brochure PDF Giới thiệu Tour** mở `PdfPreviewWindow` dựng tự động cẩm nang giới thiệu Tour kèm ảnh trực quan các điểm tham quan, lịch trình, dịch vụ ăn nghỉ và giá vé trọn gói.
 
 ### 5.4. Đăng ký Tour của Khách (`BookingTourView`)
-- Khách chọn **Tour đóng sẵn**; hệ thống tự động nạp đơn giá vé, ngày khởi hành–kết thúc, phân bổ chi phí phương tiện và chốt `ChiPhiVeThamQuanSnapshot`.
+- Khách chọn **Tour đóng sẵn** đã được chốt giá vé (**chặn đăng ký mới** với Tour có `DonGia <= 0` / `"Chưa định giá"` tại mục Chi Tiết Tour); hệ thống tự động nạp đơn giá vé, ngày khởi hành–kết thúc, phân bổ chi phí phương tiện và chốt `ChiPhiVeThamQuanSnapshot`.
 - Phân loại `Khách cá nhân` (khóa ô `Tên Đoàn / Doanh Nghiệp`) hoặc `Đoàn / Doanh nghiệp`; tự động tính `TongTien`, `TienCoc` (mặc định 30% hoặc 100% khi chọn `Đã thanh toán đủ`), `ConLai`.
 - Khi lưu đăng ký mới (Transaction), hệ thống **tự động sinh phiếu đặt phòng KS, phiếu đặt bàn NH và phân công HDV mặc định** theo cấu hình của Tour trọn gói; khi hủy/xóa phiếu đăng ký tự động xử lý dây chuyền và đồng bộ lại trạng thái Tour.
 - Hỗ trợ nút **Xem & In Hóa đơn PDF** (`PdfPreviewWindow`) cho từng phiếu đăng ký kèm đọc số tiền bằng chữ tiếng Việt.
 
 ### 5.5. Quản lý các Tour Du lịch (`TourRegistrationView`)
-- CRUD chương trình Tour (`1..120` chỗ, `GhiChu` trống mặc định `"không có"`), tự động đồng bộ trạng thái (`Sẵn sàng nhận khách`, `Đang nhận khách`, `Đã đủ chỗ`, `Đã ngưng nhận khách`, `Đã hoàn thành`, `Đã hủy`), chặn xóa Tour đang có phiếu đăng ký.
+- CRUD khung chương trình Tour (`1..120` chỗ, `GhiChu` trống mặc định `"không có"`): ô **Đơn giá vé** ở chế độ **chỉ đọc** (mới thêm lưu `0 đ` hiển thị `"Chưa định giá"` và giữ nguyên giá đã chốt khi cập nhật) để đảm bảo giá vé luôn được tính từ chi phí lộ trình & dịch vụ tại **Chi Tiết Tour**; tự động đồng bộ trạng thái (`Sẵn sàng nhận khách`, `Đang nhận khách`, `Đã đủ chỗ`, `Đã ngưng nhận khách`, `Đã hoàn thành`, `Đã hủy`), chặn xóa Tour đang có phiếu đăng ký.
 
 ### 5.6. Hướng dẫn viên & Phân công (`HuongDanVienView` — 2 Sub-tabs)
 - **Tab 1 — Phân công HDV theo Đoàn**: Hỗ trợ phân công **nhiều HDV cùng dẫn 1 đoàn** theo các vai trò khác nhau (`Trưởng đoàn`, `Thuyết minh viên`), tính thù lao dự kiến, chống trùng lịch cùng 1 HDV bằng Trigger `trg_KiemTraTrungLichHDV`.

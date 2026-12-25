@@ -219,7 +219,7 @@ namespace TourManagerPro.Views
                     string.Equals(_selectedBooking.MaTour, tour.MaTour, StringComparison.OrdinalIgnoreCase);
                 decimal unitPrice = keepHistoricalPrice ? _selectedBooking!.DonGia : tour.DonGia;
 
-                txtDonGia.Text = unitPrice.ToString("#,##0");
+                txtDonGia.Text = unitPrice > 0 ? unitPrice.ToString("#,##0") : "Chưa định giá";
                 if (int.TryParse(txtSoLuongKhach.Text.Trim(), out int sl) && sl > 0)
                 {
                     decimal tongTien = unitPrice * sl;
@@ -454,6 +454,16 @@ namespace TourManagerPro.Views
             string trangThaiChon = cboTrangThai.SelectedItem?.ToString() ?? "Đã đặt cọc";
             if (!string.Equals(trangThaiChon, "Đã hủy", StringComparison.OrdinalIgnoreCase))
             {
+                bool sameTour = isUpdate && _selectedBooking != null
+                    && string.Equals(_selectedBooking.MaTour, selectedTour.MaTour, StringComparison.OrdinalIgnoreCase);
+
+                if (selectedTour.DonGia <= 0 && (!isUpdate || !sameTour))
+                {
+                    TriggerShake();
+                    ShowToast($"Tour [{selectedTour.MaTour}] chưa được cấu hình dịch vụ & chốt giá vé tại mục 'Chi Tiết Tour', chưa thể đăng ký khách!", isError: true);
+                    cboTour.Focus(); return false;
+                }
+
                 string stTour = (selectedTour.TrangThai ?? "").Trim().ToLower();
                 bool tourCancelled = stTour == "da_huy" || stTour.Contains("hủy") || stTour.Contains("huy");
                 bool tourClosedOrDone = stTour.Contains("hoàn thành") || stTour.Contains("hoan thanh")

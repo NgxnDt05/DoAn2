@@ -86,7 +86,7 @@
 
                         <StackPanel Grid.Column="0" Orientation="Vertical">
                             <TextBlock Text="QUẢN LÝ CÁC TOUR DU LỊCH" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Quản lý lịch trình, phân bổ chỗ ngồi và chi phí tuyến điểm du lịch Bạc Liêu" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                            <TextBlock Text="Tạo khung chương trình Tour (tuyến điểm, ngày khởi hành, số chỗ) — đơn giá vé được tính &amp; chốt tự động tại mục Chi Tiết Tour" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                         </StackPanel>
 
                         <!-- Nút cuộn nhanh xuống bảng dữ liệu -->
@@ -143,11 +143,17 @@
                                       Style="{StaticResource ModernComboBoxStyle}"
                                       Margin="0,0,0,14"/>
 
-                            <!-- Đơn Giá -->
-                            <TextBlock Text="ĐƠN GIÁ VÉ TOUR (VNĐ) *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <!-- Đơn Giá (Chỉ đọc - Tính và chốt tự động tại mục Chi Tiết Tour) -->
+                            <TextBlock Text="ĐƠN GIÁ VÉ TOUR (CHỐT TẠI CHI TIẾT TOUR)" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <TextBox x:Name="txtDonGia"
                                      Style="{StaticResource ModernTextBoxStyle}"
-                                     Tag="vd: 1,850,000 (chỉ nhập số tiền dương)"/>
+                                     IsReadOnly="True"
+                                     Background="#F1F5F9"
+                                     Foreground="#475569"
+                                     FontWeight="SemiBold"
+                                     Cursor="Arrow"
+                                     ToolTip="Đơn giá vé được tính từ chi phí Khách sạn, Nhà hàng, Thắng cảnh, HDV, Xe và % lợi nhuận tại mục Chi Tiết Tour"
+                                     Tag="Chưa định giá (tính &amp; chốt tại mục Chi Tiết Tour)"/>
                         </StackPanel>
 
                         <!-- Column Right -->

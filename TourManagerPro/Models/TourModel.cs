@@ -31,7 +31,9 @@ namespace TourManagerPro.Models
         }
 
         // Thuộc tính hiển thị đẹp mắt trên DataGrid
-        public string DonGiaFormatted => DonGia.ToString("#,##0", CultureInfo.InvariantCulture) + " đ";
+        public string DonGiaFormatted => DonGia <= 0
+            ? "Chưa định giá"
+            : DonGia.ToString("#,##0", CultureInfo.InvariantCulture) + " đ";
         public string NgayKhoiHanhFormatted => NgayKhoiHanh.ToString("dd/MM/yyyy");
         public string NgayKetThucFormatted => NgayKetThuc.ToString("dd/MM/yyyy");
         public string TienDoChoDisplay => $"{SoChoDaDangKy}/{SoCho}";
