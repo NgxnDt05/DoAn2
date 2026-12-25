@@ -26,7 +26,7 @@
             </Border>
 
             <!-- 1. TOP CARD: FORM ĐẶT PHÒNG KHÁCH SẠN / RESORT -->
-            <Border x:Name="cardInput" Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
+            <Border x:Name="cardInput" Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
                 <Border.RenderTransform>
                     <TranslateTransform x:Name="cardShakeTransform" X="0"/>
                 </Border.RenderTransform>
@@ -40,8 +40,8 @@
 
                     <Grid Grid.Row="0" Margin="0,0,0,18">
                         <StackPanel Orientation="Vertical">
-                            <TextBlock Text="ĐẶT PHÒNG KHÁCH SẠN VÀ KHU NGHỈ DƯỠNG BẠC LIÊU" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Điều phối đặt phòng lưu trú tại Sài Gòn Bạc Liêu, Trần Vinh, Hồ Nam, Nhà Mát, Thiên Ân, Công Tử Bạc Liêu..." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                            <TextBlock Text="ĐẶT PHÒNG KHÁCH SẠN VÀ KHU NGHỈ DƯỠNG BẠC LIÊU" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Điều phối đặt phòng lưu trú tại Sài Gòn Bạc Liêu, Trần Vinh, Hồ Nam, Nhà Mát, Thiên Ân, Công Tử Bạc Liêu..." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Grid>
 
@@ -54,16 +54,16 @@
 
                         <!-- Cột Trái -->
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="MÃ ĐẶT PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="MÃ ĐẶT PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <TextBox x:Name="txtMaDatPhong" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: DP003" Margin="0,0,0,14"/>
 
-                            <TextBlock Text="CHỌN ĐOÀN TOUR CẦN ĐẶT PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="CHỌN ĐOÀN TOUR CẦN ĐẶT PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <ComboBox x:Name="cboDangKyTour" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,14"/>
 
-                            <TextBlock Text="CHỌN KHÁCH SẠN / RESORT BẠC LIÊU *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="CHỌN KHÁCH SẠN / RESORT BẠC LIÊU *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <ComboBox x:Name="cboKhachSan" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,14"/>
 
-                            <TextBlock Text="LOẠI PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="LOẠI PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <ComboBox x:Name="cboLoaiPhong" Style="{StaticResource ModernComboBoxStyle}"/>
                         </StackPanel>
 
@@ -76,11 +76,11 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="NGÀY NHẬN PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="NGÀY NHẬN PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <DatePicker x:Name="dpNgayNhan" Style="{StaticResource ModernDatePickerStyle}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="NGÀY TRẢ PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="NGÀY TRẢ PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <DatePicker x:Name="dpNgayTra" Style="{StaticResource ModernDatePickerStyle}"/>
                                 </StackPanel>
                             </Grid>
@@ -94,15 +94,15 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="SỐ PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="SỐ PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <TextBox x:Name="txtSoPhong" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: 12"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="SỐ ĐÊM *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="SỐ ĐÊM *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <TextBox x:Name="txtSoDem" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: 1"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
-                                    <TextBlock Text="GIÁ / PHÒNG / ĐÊM *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="GIÁ / PHÒNG / ĐÊM *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <TextBox x:Name="txtDonGia" Style="{StaticResource ModernTextBoxStyle}" Tag="Tự nạp theo hạng phòng"/>
                                 </StackPanel>
                             </Grid>
@@ -110,7 +110,7 @@
                             <TextBlock Text="TỔNG CHI PHÍ LƯU TRÚ (VNĐ)" FontSize="11.5" FontWeight="Bold" Foreground="#0284C7" Margin="0,0,0,6"/>
                             <TextBox x:Name="txtTongChiPhi" Style="{StaticResource ModernTextBoxStyle}" IsReadOnly="True" FontWeight="Bold" FontSize="14" Foreground="#0284C7" Margin="0,0,0,14"/>
 
-                            <TextBlock Text="TRẠNG THÁI ĐẶT PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="TRẠNG THÁI ĐẶT PHÒNG *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <ComboBox x:Name="cboTrangThai" Style="{StaticResource ModernComboBoxStyle}"/>
                         </StackPanel>
                     </Grid>
@@ -120,7 +120,7 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="lblModeHint" Text="Tự động tính chi phí lưu trú = Số phòng × Số đêm × Đơn giá" FontSize="12" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="lblModeHint" Text="Tự động tính chi phí lưu trú = Số phòng × Số đêm × Đơn giá" FontSize="12" FontStyle="Italic" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                             <Button x:Name="btnLamMoi" Content="Làm mới" Style="{StaticResource BtnReset}" Width="110" Margin="0,0,10,0"/>
                             <Button x:Name="btnXoa" Content="Xóa đặt phòng" Style="{StaticResource BtnDanger}" Width="130" Margin="0,0,10,0"/>
@@ -132,7 +132,7 @@
             </Border>
 
             <!-- 2. BOTTOM CARD: BẢNG LỊCH SỬ ĐẶT PHÒNG ĐOÀN -->
-            <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
+            <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -140,7 +140,7 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,16">
-                        <TextBlock Text="DANH SÁCH ĐOÀN ĐẶT PHÒNG KHÁCH SẠN BẠC LIÊU" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="DANH SÁCH ĐOÀN ĐẶT PHÒNG KHÁCH SẠN BẠC LIÊU" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                     </Grid>
 
                     <DataGrid x:Name="dgvDatPhong"

@@ -269,30 +269,30 @@ namespace TourManagerPro.Views
         {
             if (isDanger)
             {
-                card.Background = CreateBrush("#FEF2F2");
-                card.BorderBrush = CreateBrush("#FCA5A5");
-                icon.Fill = CreateBrush("#DC2626");
+                card.SetResourceReference(Border.BackgroundProperty, "BadgeDangerBgBrush");
+                card.SetResourceReference(Border.BorderBrushProperty, "BadgeDangerBorderBrush");
+                icon.Fill = CreateBrush("#EF4444");
                 icon.Data = (Geometry)FindResource("IconAlertCircle");
-                title.Foreground = CreateBrush("#991B1B");
-                desc.Foreground = CreateBrush("#7F1D1D");
+                title.SetResourceReference(TextBlock.ForegroundProperty, "BadgeDangerTextBrush");
+                desc.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondaryBrush");
             }
             else if (isWarning)
             {
-                card.Background = CreateBrush("#FFFBEB");
-                card.BorderBrush = CreateBrush("#FCD34D");
-                icon.Fill = CreateBrush("#D97706");
+                card.SetResourceReference(Border.BackgroundProperty, "BadgeWarnBgBrush");
+                card.SetResourceReference(Border.BorderBrushProperty, "BadgeWarnBorderBrush");
+                icon.Fill = CreateBrush("#F59E0B");
                 icon.Data = (Geometry)FindResource("IconAlertCircle");
-                title.Foreground = CreateBrush("#92400E");
-                desc.Foreground = CreateBrush("#78350F");
+                title.SetResourceReference(TextBlock.ForegroundProperty, "BadgeWarnTextBrush");
+                desc.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondaryBrush");
             }
             else
             {
-                card.Background = CreateBrush("#ECFDF5");
-                card.BorderBrush = CreateBrush("#A7F3D0");
-                icon.Fill = CreateBrush("#059669");
+                card.SetResourceReference(Border.BackgroundProperty, "BadgeSuccessBgBrush");
+                card.SetResourceReference(Border.BorderBrushProperty, "BadgeSuccessBorderBrush");
+                icon.Fill = CreateBrush("#10B981");
                 icon.Data = (Geometry)FindResource("IconCheckCircle");
-                title.Foreground = CreateBrush("#065F46");
-                desc.Foreground = CreateBrush("#047857");
+                title.SetResourceReference(TextBlock.ForegroundProperty, "BadgeSuccessTextBrush");
+                desc.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondaryBrush");
             }
         }
 

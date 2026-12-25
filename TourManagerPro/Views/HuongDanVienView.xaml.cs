@@ -61,7 +61,7 @@ namespace TourManagerPro.Views
         private void ApplyRolePermissions()
         {
             string role = UserSession.CurrentUser?.VaiTro ?? "Admin";
-            bool canManage = role is "Admin" or "DieuHanh";
+            bool canManage = role is "Admin" or "NhanVien";
             if (!canManage)
             {
                 tabQuanLyHdv.Visibility = Visibility.Collapsed;
@@ -194,6 +194,24 @@ namespace TourManagerPro.Views
                 if (_isFillingForm) return;
                 if (cboDangKyTour.SelectedItem is DangKyTourModel dk)
                 {
+                    // Nếu đang chọn 1 dòng phân công cũ nhưng người dùng đổi sang đoàn Tour khác -> tự tách sang chế độ thêm mới cho đoàn đó
+                    if (_selectedPC != null && !dk.MaDK.Equals(_selectedPC.MaDK, StringComparison.OrdinalIgnoreCase))
+                    {
+                        _isFillingForm = true;
+                        try
+                        {
+                            _selectedPC = null;
+                            dgvPhanCong.UnselectAll();
+                            txtMaPhanCong.IsReadOnly = false;
+                            txtMaPhanCong.Text = GenerateNewMaPC();
+                            lblModeHint.Text = $"Đang phân công HDV mới cho đoàn [{dk.MaDK}] — {dk.TenDoan}.";
+                        }
+                        finally
+                        {
+                            _isFillingForm = false;
+                        }
+                    }
+
                     dpNgayBatDau.SelectedDate = dk.NgayKhoiHanh;
                     dpNgayKetThuc.SelectedDate = dk.NgayKetThuc;
                     UpdateTeamSummaryForSelectedBooking(autoSuggestNextGuideAndRole: _selectedPC == null);
@@ -321,6 +339,31 @@ namespace TourManagerPro.Views
         /// <summary>
         /// Hiển thị đội ngũ HDV hiện đã phân công cho đoàn đang chọn; tự gợi ý vai trò Thuyết minh viên & HDV chưa gán nếu đoàn đã có Trưởng đoàn.
         /// </summary>
+        private bool IsHdvBusyOnOtherTour(string maHdv, DangKyTourModel targetDk)
+        {
+            var bookingByCode = _danhSachDangKy.ToDictionary(b => b.MaDK, StringComparer.OrdinalIgnoreCase);
+            foreach (var pc in _danhSachPhanCong)
+            {
+                if (!pc.MaHDV.Equals(maHdv, StringComparison.OrdinalIgnoreCase)) continue;
+                if (pc.MaDK.Equals(targetDk.MaDK, StringComparison.OrdinalIgnoreCase)) return true;
+
+                bool datesOverlap = targetDk.NgayKhoiHanh.Date <= pc.NgayKetThuc.Date
+                                 && targetDk.NgayKetThuc.Date >= pc.NgayBatDau.Date;
+                if (!datesOverlap) continue;
+
+                // Cho phép ghép khách cùng 1 chuyến Tour có chung ngày khởi hành & kết thúc
+                if (bookingByCode.TryGetValue(pc.MaDK, out var otherDk)
+                    && otherDk.MaTour.Equals(targetDk.MaTour, StringComparison.OrdinalIgnoreCase)
+                    && otherDk.NgayKhoiHanh.Date == targetDk.NgayKhoiHanh.Date
+                    && otherDk.NgayKetThuc.Date == targetDk.NgayKetThuc.Date)
+                {
+                    continue;
+                }
+                return true;
+            }
+            return false;
+        }
+
         private void UpdateTeamSummaryForSelectedBooking(bool autoSuggestNextGuideAndRole = false)
         {
             if (cboDangKyTour.SelectedItem is not DangKyTourModel dk)
@@ -335,16 +378,29 @@ namespace TourManagerPro.Views
 
             if (assigned.Count == 0)
             {
-                pnlTeamSummary.Background = CreateBrush("#F8FAFC");
-                pnlTeamSummary.BorderBrush = CreateBrush("#CBD5E1");
-                lblTeamSummary.Foreground = CreateBrush("#475569");
+                pnlTeamSummary.SetResourceReference(Border.BackgroundProperty, "SurfaceSubtleBrush");
+                pnlTeamSummary.SetResourceReference(Border.BorderBrushProperty, "CardBorderBrush");
+                lblTeamSummary.SetResourceReference(TextBlock.ForegroundProperty, "TextSecondaryBrush");
                 lblTeamSummary.Text = $"Đoàn [{dk.MaDK}] chưa phân công HDV nào — Gợi ý chọn vai trò 'Trưởng đoàn' trước.";
 
                 if (autoSuggestNextGuideAndRole)
                 {
                     _isFillingForm = true;
-                    cboVaiTro.SelectedItem = "Trưởng đoàn";
-                    _isFillingForm = false;
+                    try
+                    {
+                        cboVaiTro.SelectedItem = "Trưởng đoàn";
+                        // Tự gợi ý HDV rảnh lịch trong ngày khởi hành của đoàn (tránh chọn mặc định HDV001 đang bận tour khác)
+                        var freeHdv = _danhSachHdv.FirstOrDefault(h =>
+                            !h.TrangThai.Contains("nghi", StringComparison.OrdinalIgnoreCase) &&
+                            !IsHdvBusyOnOtherTour(h.MaHDV, dk));
+                        if (freeHdv != null)
+                            cboHDV.SelectedItem = freeHdv;
+                    }
+                    finally
+                    {
+                        _isFillingForm = false;
+                    }
+                    TinhThuLao();
                 }
                 return;
             }
@@ -353,9 +409,9 @@ namespace TourManagerPro.Views
             var assignedIds = new HashSet<string>(assigned.Select(x => x.MaHDV), StringComparer.OrdinalIgnoreCase);
             string summaryText = string.Join("  •  ", assigned.Select(x => $"{x.TenHDV} ({x.VaiTroDisplay})"));
 
-            pnlTeamSummary.Background = CreateBrush("#F0F9FF");
-            pnlTeamSummary.BorderBrush = CreateBrush("#7DD3FC");
-            lblTeamSummary.Foreground = CreateBrush("#0369A1");
+            pnlTeamSummary.SetResourceReference(Border.BackgroundProperty, "BadgeInfoBgBrush");
+            pnlTeamSummary.SetResourceReference(Border.BorderBrushProperty, "BadgeInfoBorderBrush");
+            lblTeamSummary.SetResourceReference(TextBlock.ForegroundProperty, "BadgeInfoTextBrush");
             lblTeamSummary.Text = $"👥 Đoàn [{dk.MaDK}] đã phân công ({assigned.Count} HDV): {summaryText}" +
                                   (hasLeader ? " — Có thể thêm HDV khác vai trò 'Thuyết minh viên'!" : "");
 
@@ -368,7 +424,9 @@ namespace TourManagerPro.Views
                         cboVaiTro.SelectedItem = "Thuyết minh viên";
 
                     var nextFreeHdv = _danhSachHdv.FirstOrDefault(h =>
-                        !assignedIds.Contains(h.MaHDV) && !h.TrangThai.Contains("nghi", StringComparison.OrdinalIgnoreCase));
+                        !assignedIds.Contains(h.MaHDV) &&
+                        !h.TrangThai.Contains("nghi", StringComparison.OrdinalIgnoreCase) &&
+                        !IsHdvBusyOnOtherTour(h.MaHDV, dk));
                     if (nextFreeHdv != null)
                         cboHDV.SelectedItem = nextFreeHdv;
                 }
@@ -510,12 +568,20 @@ namespace TourManagerPro.Views
 
         private void BtnThem_Click(object sender, RoutedEventArgs e)
         {
-            // Hỗ trợ thông minh: nếu đang chọn dòng phân công của Anh A, nhưng người dùng đã đổi sang Anh B
-            // (ví dụ để thêm Anh B làm Thuyết minh viên cho cùng đoàn) -> tự sinh mã mới và phân công luôn!
+            // Hỗ trợ thông minh: nếu đang chọn 1 dòng phân công cũ nhưng người dùng đã đổi sang đoàn khác, HDV khác hoặc vai trò khác
+            // -> tự tách sang chế độ thêm mới và lưu luôn ngay lần bấm đầu tiên!
             if (_selectedPC != null)
             {
                 var currentHdv = cboHDV.SelectedItem as HuongDanVienModel;
-                if (currentHdv != null && !currentHdv.MaHDV.Equals(_selectedPC.MaHDV, StringComparison.OrdinalIgnoreCase))
+                var currentDk = cboDangKyTour.SelectedItem as DangKyTourModel;
+                string currentRole = cboVaiTro.SelectedItem?.ToString() ?? "";
+
+                bool changedSelection =
+                    (currentHdv != null && !currentHdv.MaHDV.Equals(_selectedPC.MaHDV, StringComparison.OrdinalIgnoreCase)) ||
+                    (currentDk != null && !currentDk.MaDK.Equals(_selectedPC.MaDK, StringComparison.OrdinalIgnoreCase)) ||
+                    (!string.IsNullOrEmpty(currentRole) && !currentRole.Equals(_selectedPC.VaiTroDisplay, StringComparison.OrdinalIgnoreCase));
+
+                if (changedSelection)
                 {
                     _selectedPC = null;
                     dgvPhanCong.UnselectAll();
@@ -557,9 +623,24 @@ namespace TourManagerPro.Views
             var (ok, msg) = _dbService.AddPhanCongHdv(pc);
             if (ok)
             {
+                // Đảm bảo ô tìm kiếm không ẩn mất dòng vừa mới phân công
+                if (!string.IsNullOrWhiteSpace(txtTimKiemPC.Text))
+                {
+                    txtTimKiemPC.Clear();
+                }
+
                 LoadHdvCatalog();
                 LoadPhanCongGrid();
                 ResetForm(preserveSelectedBooking: true);
+
+                // Cuộn bảng tới đúng dòng vừa thêm để người dùng nhìn thấy ngay lập tức
+                var newlyAdded = _danhSachPhanCong.FirstOrDefault(x => x.MaPhanCong.Equals(maPC, StringComparison.OrdinalIgnoreCase));
+                if (newlyAdded != null)
+                {
+                    dgvPhanCong.UpdateLayout();
+                    dgvPhanCong.ScrollIntoView(newlyAdded);
+                }
+
                 ShowToast(msg, isError: false);
             }
             else

@@ -334,18 +334,45 @@ namespace TourManagerPro.Services
 
             int ksCreated = 0;
             int nhCreated = 0;
+            int hdvCreated = 0;
 
             try
             {
                 var pkgHotels = GetTourKhachSan(dk.MaTour);
                 var pkgRestaurants = GetTourNhaHang(dk.MaTour);
-                if (pkgHotels.Count == 0 && pkgRestaurants.Count == 0)
-                    return (0, 0, "");
-
                 int tourSpanDays = Math.Max(0, (dk.NgayKetThuc.Date - dk.NgayKhoiHanh.Date).Days);
+                int tourDays = tourSpanDays + 1;
 
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
+
+                string? defaultHdvId = null;
+                decimal thuLaoHdvNgay = 700000m;
+                using (var tourCmd = new SqlCommand(@"
+                    SELECT ISNULL(t.MaHDVMacDinh, '') AS MaHDVMacDinh,
+                           ISNULL(t.ThuLaoHdvNgay, ISNULL(h.ThuLaoNgay, 700000)) AS ThuLaoNgay,
+                           ISNULL(h.TrangThai, N'san_sang') AS HdvTrangThai
+                    FROM TOUR t
+                    LEFT JOIN HUONGDANVIEN h ON t.MaHDVMacDinh = h.MaHDV
+                    WHERE t.MaTour = @MaTour", conn))
+                {
+                    tourCmd.Parameters.AddWithValue("@MaTour", dk.MaTour);
+                    using var r = tourCmd.ExecuteReader();
+                    if (r.Read())
+                    {
+                        string hdvId = r["MaHDVMacDinh"]?.ToString()?.Trim() ?? "";
+                        string hdvSt = (r["HdvTrangThai"]?.ToString() ?? "").ToLower();
+                        if (!string.IsNullOrEmpty(hdvId) && !hdvSt.Contains("nghi"))
+                        {
+                            defaultHdvId = hdvId;
+                            thuLaoHdvNgay = Convert.ToDecimal(r["ThuLaoNgay"]);
+                        }
+                    }
+                }
+
+                if (pkgHotels.Count == 0 && pkgRestaurants.Count == 0 && string.IsNullOrEmpty(defaultHdvId))
+                    return (0, 0, "");
+
                 using var tran = conn.BeginTransaction();
                 try
                 {
@@ -406,6 +433,55 @@ namespace TourManagerPro.Services
                         }
                     }
 
+                    // 3. Tự động phân công HDV mặc định của gói Tour (nếu chưa có Trưởng đoàn và HDV rảnh lịch)
+                    if (!string.IsNullOrEmpty(defaultHdvId))
+                    {
+                        using var chkCmd = new SqlCommand(@"
+                            SELECT
+                                CASE WHEN EXISTS (SELECT 1 FROM PHANCONG_HDV WHERE MaDK = @MaDK) THEN 1 ELSE 0 END AS HasAssigned,
+                                CASE WHEN EXISTS (
+                                    SELECT 1
+                                    FROM PHANCONG_HDV p1
+                                    JOIN DANGKY_TOUR dk1 ON p1.MaDK = dk1.MaDK
+                                    WHERE p1.MaHDV = @MaHDV
+                                      AND ISNULL(dk1.TrangThai, N'') NOT IN (N'Đã hủy', N'da_huy')
+                                      AND (@NgayBD <= p1.NgayKetThuc AND @NgayKT >= p1.NgayBatDau)
+                                      AND NOT (dk1.MaTour = @MaTour AND dk1.NgayKhoiHanh = @NgayBD AND dk1.NgayKetThuc = @NgayKT)
+                                ) THEN 1 ELSE 0 END AS IsBusy", conn, tran);
+                        chkCmd.Parameters.AddWithValue("@MaDK", dk.MaDK);
+                        chkCmd.Parameters.AddWithValue("@MaHDV", defaultHdvId);
+                        chkCmd.Parameters.AddWithValue("@MaTour", dk.MaTour);
+                        chkCmd.Parameters.AddWithValue("@NgayBD", dk.NgayKhoiHanh.Date);
+                        chkCmd.Parameters.AddWithValue("@NgayKT", dk.NgayKetThuc.Date);
+
+                        bool canAssignHdv = false;
+                        using (var r = chkCmd.ExecuteReader())
+                        {
+                            if (r.Read())
+                            {
+                                canAssignHdv = Convert.ToInt32(r["HasAssigned"]) == 0 && Convert.ToInt32(r["IsBusy"]) == 0;
+                            }
+                        }
+
+                        if (canAssignHdv)
+                        {
+                            string maPC = GenerateNextPrefixedCode(conn, tran, "PHANCONG_HDV", "MaPhanCong", "PC", 3);
+                            decimal thuLaoDuKien = Math.Max(0m, thuLaoHdvNgay * tourDays);
+                            string sqlPc = @"
+                                INSERT INTO PHANCONG_HDV (MaPhanCong, MaDK, MaHDV, NgayBatDau, NgayKetThuc, VaiTro, ThuLaoDuKien, GhiChu)
+                                VALUES (@MaPC, @MaDK, @MaHDV, @NgayBD, @NgayKT, N'Trưởng đoàn', @ThuLao, N'Tự động phân công HDV mặc định theo gói Tour')";
+                            using var pcCmd = new SqlCommand(sqlPc, conn, tran);
+                            pcCmd.Parameters.AddWithValue("@MaPC", maPC);
+                            pcCmd.Parameters.AddWithValue("@MaDK", dk.MaDK);
+                            pcCmd.Parameters.AddWithValue("@MaHDV", defaultHdvId);
+                            pcCmd.Parameters.AddWithValue("@NgayBD", dk.NgayKhoiHanh.Date);
+                            pcCmd.Parameters.AddWithValue("@NgayKT", dk.NgayKetThuc.Date);
+                            pcCmd.Parameters.AddWithValue("@ThuLao", thuLaoDuKien);
+                            pcCmd.ExecuteNonQuery();
+                            hdvCreated++;
+                        }
+                    }
+
                     tran.Commit();
                 }
                 catch
@@ -414,7 +490,7 @@ namespace TourManagerPro.Services
                     throw;
                 }
 
-                if (ksCreated > 0 || nhCreated > 0)
+                if (ksCreated > 0 || nhCreated > 0 || hdvCreated > 0)
                 {
                     SyncDatabaseToSqlScript();
                 }
@@ -422,6 +498,7 @@ namespace TourManagerPro.Services
                 var parts = new List<string>();
                 if (ksCreated > 0) parts.Add($"{ksCreated} phiếu KS");
                 if (nhCreated > 0) parts.Add($"{nhCreated} phiếu NH");
+                if (hdvCreated > 0) parts.Add($"{hdvCreated} phân công HDV");
                 return (ksCreated, nhCreated, parts.Count > 0 ? string.Join(" & ", parts) : "");
             }
             catch (Exception ex)

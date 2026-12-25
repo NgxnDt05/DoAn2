@@ -13,8 +13,6 @@ namespace TourManagerPro.Services
     /// </summary>
     public partial class DatabaseService
     {
-        private const string ConnectionString = "Server=.;Database=QL_TOUR_BAC_LIEU;Integrated Security=True;TrustServerCertificate=True;";
-
         private static DatabaseService? _instance;
         public static DatabaseService Instance => _instance ??= new DatabaseService();
 
@@ -22,6 +20,7 @@ namespace TourManagerPro.Services
 
         public DatabaseService()
         {
+            EnsureDatabaseReady();
             TestConnection();
         }
 
@@ -29,6 +28,11 @@ namespace TourManagerPro.Services
         {
             try
             {
+                if (!_bootstrapAttempted)
+                {
+                    EnsureDatabaseReady();
+                }
+
                 using var conn = new SqlConnection(ConnectionString);
                 conn.Open();
                 IsConnected = true;
@@ -1368,7 +1372,10 @@ namespace TourManagerPro.Services
                     });
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Lỗi truy vấn CSDL: {ex.Message}");
+            }
             return list;
         }
 
@@ -1552,7 +1559,10 @@ namespace TourManagerPro.Services
                     });
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Lỗi truy vấn CSDL: {ex.Message}");
+            }
             return list;
         }
 
@@ -1783,7 +1793,10 @@ namespace TourManagerPro.Services
                     }
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Lỗi truy vấn CSDL: {ex.Message}");
+            }
             return list;
         }
 
@@ -1827,7 +1840,10 @@ namespace TourManagerPro.Services
                     });
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Lỗi truy vấn CSDL: {ex.Message}");
+            }
             return list;
         }
 
@@ -1965,7 +1981,10 @@ namespace TourManagerPro.Services
                     });
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Lỗi truy vấn CSDL: {ex.Message}");
+            }
             return list;
         }
 
@@ -2008,7 +2027,10 @@ namespace TourManagerPro.Services
                     });
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Lỗi truy vấn CSDL: {ex.Message}");
+            }
             return list;
         }
 
@@ -2138,7 +2160,10 @@ namespace TourManagerPro.Services
                     });
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Lỗi truy vấn CSDL: {ex.Message}");
+            }
             return list;
         }
 
@@ -2265,7 +2290,10 @@ namespace TourManagerPro.Services
                     });
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Lỗi truy vấn CSDL: {ex.Message}");
+            }
             return list;
         }
 
@@ -2376,7 +2404,10 @@ namespace TourManagerPro.Services
                     });
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Lỗi truy vấn CSDL: {ex.Message}");
+            }
             return list;
         }
 
@@ -2509,7 +2540,10 @@ namespace TourManagerPro.Services
                     });
                 }
             }
-            catch { }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Lỗi truy vấn CSDL: {ex.Message}");
+            }
             return list;
         }
 
@@ -3087,7 +3121,7 @@ namespace TourManagerPro.Services
                     HoTen = r["HoTen"].ToString() ?? "",
                     Email = r["Email"].ToString() ?? "",
                     SoDienThoai = r["SoDienThoai"].ToString() ?? "",
-                    VaiTro = r["VaiTro"].ToString() ?? "DieuHanh",
+                    VaiTro = r["VaiTro"].ToString() ?? "NhanVien",
                     TrangThai = isActive,
                     NgayTao = Convert.ToDateTime(r["NgayTao"])
                 };

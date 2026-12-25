@@ -8,8 +8,8 @@
              Background="Transparent">
 
     <Grid Margin="24">
-        <Border Background="{StaticResource CardBackgroundBrush}"
-                BorderBrush="{StaticResource CardBorderBrush}"
+        <Border Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource CardBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="14"
                 Padding="24"
@@ -28,8 +28,8 @@
                     </Grid.ColumnDefinitions>
 
                     <StackPanel Grid.Column="0">
-                        <TextBlock x:Name="txtTitle" Text="TIÊU ĐỀ PHÂN HỆ" FontSize="18" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                        <TextBlock x:Name="txtSubtitle" Text="Mô tả chức năng điều hành và chi tiết dữ liệu phân hệ" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                        <TextBlock x:Name="txtTitle" Text="TIÊU ĐỀ PHÂN HỆ" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock x:Name="txtSubtitle" Text="Mô tả chức năng điều hành và chi tiết dữ liệu phân hệ" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">

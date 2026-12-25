@@ -26,7 +26,7 @@
             </Border>
 
             <!-- 1. TOP CARD: FORM ĐẶT BÀN & ẨM THỰC BẠC LIÊU -->
-            <Border x:Name="cardInput" Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
+            <Border x:Name="cardInput" Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
                 <Border.RenderTransform>
                     <TranslateTransform x:Name="cardShakeTransform" X="0"/>
                 </Border.RenderTransform>
@@ -40,8 +40,8 @@
 
                     <Grid Grid.Row="0" Margin="0,0,0,18">
                         <StackPanel Orientation="Vertical">
-                            <TextBlock Text="ĐẶT BÀN &amp; ĐIỀU PHỐI ẨM THỰC ĐẶC SẢN BẠC LIÊU" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Mạng lưới liên kết nhà hàng phục vụ đặc sản Bạc Liêu: Bánh xèo Giồng Nhãn, Cua Nhà Mát, Bún nước lèo, Cơm niêu..." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                            <TextBlock Text="ĐẶT BÀN &amp; ĐIỀU PHỐI ẨM THỰC ĐẶC SẢN BẠC LIÊU" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Mạng lưới liên kết nhà hàng phục vụ đặc sản Bạc Liêu: Bánh xèo Giồng Nhãn, Cua Nhà Mát, Bún nước lèo, Cơm niêu..." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                         </StackPanel>
                     </Grid>
 
@@ -54,13 +54,13 @@
 
                         <!-- Cột Trái -->
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="MÃ ĐẶT BÀN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="MÃ ĐẶT BÀN *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <TextBox x:Name="txtMaDatBan" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: DB004" Margin="0,0,0,14"/>
 
-                            <TextBlock Text="CHỌN ĐOÀN TOUR PHỤC VỤ *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="CHỌN ĐOÀN TOUR PHỤC VỤ *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <ComboBox x:Name="cboDangKyTour" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,14"/>
 
-                            <TextBlock Text="CHỌN NHÀ HÀNG ĐẶC SẢN BẠC LIÊU *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="CHỌN NHÀ HÀNG ĐẶC SẢN BẠC LIÊU *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <ComboBox x:Name="cboNhaHang" Style="{StaticResource ModernComboBoxStyle}"/>
                         </StackPanel>
 
@@ -73,11 +73,11 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="NGÀY DÙNG BỮA *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="NGÀY DÙNG BỮA *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <DatePicker x:Name="dpNgayAn" Style="{StaticResource ModernDatePickerStyle}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="BỮA ĂN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="BỮA ĂN *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <ComboBox x:Name="cboBuaAn" Style="{StaticResource ModernComboBoxStyle}"/>
                                 </StackPanel>
                             </Grid>
@@ -91,15 +91,15 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="SỐ BÀN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="SỐ BÀN *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <TextBox x:Name="txtSoBan" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: 5"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="SỐ SUẤT ĂN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="SỐ SUẤT ĂN *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <TextBox x:Name="txtSoSuat" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: 30"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
-                                    <TextBlock Text="ĐƠN GIÁ / SUẤT *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="ĐƠN GIÁ / SUẤT *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <TextBox x:Name="txtDonGia" Style="{StaticResource ModernTextBoxStyle}" IsReadOnly="True"/>
                                 </StackPanel>
                             </Grid>
@@ -115,7 +115,7 @@
                                     <TextBox x:Name="txtTongChiPhi" Style="{StaticResource ModernTextBoxStyle}" IsReadOnly="True" FontWeight="Bold" FontSize="14" Foreground="#0284C7"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="TRẠNG THÁI ĐẶT BÀN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="TRẠNG THÁI ĐẶT BÀN *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <ComboBox x:Name="cboTrangThai" Style="{StaticResource ModernComboBoxStyle}"/>
                                 </StackPanel>
                             </Grid>
@@ -127,7 +127,7 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="lblModeHint" Text="Chi phí ẩm thực được tự động tính = Số suất ăn × Đơn giá suất" FontSize="12" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="lblModeHint" Text="Chi phí ẩm thực được tự động tính = Số suất ăn × Đơn giá suất" FontSize="12" FontStyle="Italic" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal">
                             <Button x:Name="btnLamMoi" Content="Làm mới" Style="{StaticResource BtnReset}" Width="110" Margin="0,0,10,0"/>
                             <Button x:Name="btnXoa" Content="Xóa đặt bàn" Style="{StaticResource BtnDanger}" Width="130" Margin="0,0,10,0"/>
@@ -139,7 +139,7 @@
             </Border>
 
             <!-- 2. BOTTOM CARD: BẢNG LỊCH SỬ ĐẶT BÀN NHÀ HÀNG -->
-            <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
+            <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -147,7 +147,7 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,16">
-                        <TextBlock Text="DANH SÁCH LỊCH TRÌNH ĐẶT BÀN ẨM THỰC ĐOÀN" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                        <TextBlock Text="DANH SÁCH LỊCH TRÌNH ĐẶT BÀN ẨM THỰC ĐOÀN" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                     </Grid>
 
                     <DataGrid x:Name="dgvDatBan"

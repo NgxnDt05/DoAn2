@@ -699,13 +699,16 @@ namespace TourManagerPro.Views
                 double tickVal = niceMax * ratio;
                 double y = plotBottom - ratio * plotH;
 
+                bool isDark = ThemeManager.IsDarkMode;
                 var hLine = new Line
                 {
                     X1 = leftPad,
                     Y1 = y,
                     X2 = plotRight,
                     Y2 = y,
-                    Stroke = CreateBrush(k == 0 ? "#CBD5E1" : "#E2E8F0"),
+                    Stroke = CreateBrush(k == 0
+                        ? (isDark ? "#475569" : "#CBD5E1")
+                        : (isDark ? "#334155" : "#E2E8F0")),
                     StrokeThickness = k == 0 ? 1.4 : 1.0,
                     StrokeDashArray = k == 0 ? null : new DoubleCollection { 3, 3 }
                 };
@@ -718,7 +721,7 @@ namespace TourManagerPro.Views
                     Y1 = y,
                     X2 = leftPad,
                     Y2 = y,
-                    Stroke = CreateBrush("#94A3B8"),
+                    Stroke = CreateBrush(isDark ? "#64748B" : "#94A3B8"),
                     StrokeThickness = 1.2
                 });
 
@@ -729,7 +732,7 @@ namespace TourManagerPro.Views
                     TextAlignment = TextAlignment.Right,
                     FontSize = 11,
                     FontWeight = k == 0 ? FontWeights.SemiBold : FontWeights.Normal,
-                    Foreground = CreateBrush("#64748B")
+                    Foreground = CreateBrush(isDark ? "#94A3B8" : "#64748B")
                 };
                 Canvas.SetLeft(yLabel, 0);
                 Canvas.SetTop(yLabel, y - 8);
@@ -737,13 +740,14 @@ namespace TourManagerPro.Views
             }
 
             // Trục tung Y dọc bên trái
+            bool isDarkAxis = ThemeManager.IsDarkMode;
             chartCanvas.Children.Add(new Line
             {
                 X1 = leftPad,
                 Y1 = topPad,
                 X2 = leftPad,
                 Y2 = plotBottom,
-                Stroke = CreateBrush("#CBD5E1"),
+                Stroke = CreateBrush(isDarkAxis ? "#475569" : "#CBD5E1"),
                 StrokeThickness = 1.4
             });
 
@@ -765,7 +769,9 @@ namespace TourManagerPro.Views
                     Y1 = topPad,
                     X2 = x,
                     Y2 = plotBottom,
-                    Stroke = isSelected ? new SolidColorBrush(_currentStrokeColor) { Opacity = 0.35 } : CreateBrush("#F1F5F9"),
+                    Stroke = isSelected
+                        ? new SolidColorBrush(_currentStrokeColor) { Opacity = 0.35 }
+                        : CreateBrush(isDarkAxis ? "#283548" : "#F1F5F9"),
                     StrokeThickness = isSelected ? 1.5 : 1.0,
                     StrokeDashArray = isSelected ? new DoubleCollection { 4, 3 } : null
                 });
@@ -777,7 +783,7 @@ namespace TourManagerPro.Views
                     Y1 = plotBottom,
                     X2 = x,
                     Y2 = plotBottom + 6,
-                    Stroke = isSelected ? new SolidColorBrush(_currentStrokeColor) : CreateBrush("#94A3B8"),
+                    Stroke = isSelected ? new SolidColorBrush(_currentStrokeColor) : CreateBrush(isDarkAxis ? "#64748B" : "#94A3B8"),
                     StrokeThickness = isSelected ? 1.8 : 1.2
                 });
 
@@ -798,7 +804,9 @@ namespace TourManagerPro.Views
                     FontWeight = (isSelected || hasValue) ? FontWeights.Bold : FontWeights.Medium,
                     Foreground = isSelected
                         ? new SolidColorBrush(_currentStrokeColor)
-                        : CreateBrush(hasValue ? "#0F172A" : "#64748B")
+                        : CreateBrush(hasValue
+                            ? (isDarkAxis ? "#F1F5F9" : "#0F172A")
+                            : (isDarkAxis ? "#94A3B8" : "#64748B"))
                 };
                 monthBorder.Child = monthText;
                 int capturedIdx = i;
@@ -825,8 +833,8 @@ namespace TourManagerPro.Views
 
                 var avgBadge = new Border
                 {
-                    Background = CreateBrush("#F1F5F9"),
-                    BorderBrush = CreateBrush("#CBD5E1"),
+                    Background = CreateBrush(isDarkAxis ? "#1E293B" : "#F1F5F9"),
+                    BorderBrush = CreateBrush(isDarkAxis ? "#475569" : "#CBD5E1"),
                     BorderThickness = new Thickness(1),
                     CornerRadius = new CornerRadius(5),
                     Padding = new Thickness(6, 2, 6, 2),
@@ -835,7 +843,7 @@ namespace TourManagerPro.Views
                         Text = $"TB: {_currentAvgFormatter(avgVal)}",
                         FontSize = 10,
                         FontWeight = FontWeights.SemiBold,
-                        Foreground = CreateBrush("#475569")
+                        Foreground = CreateBrush(isDarkAxis ? "#CBD5E1" : "#475569")
                     }
                 };
                 avgBadge.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));

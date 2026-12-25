@@ -36,12 +36,55 @@
     <SolidColorBrush x:Key="AccentSkyBrush" Color="#0EA5E9"/>
     <SolidColorBrush x:Key="AccentSkyHoverBrush" Color="#0284C7"/>
     
-    <!-- Workspace & Card Surface -->
+    <!-- Workspace & Card Surface (Themeable: Light / Dark) -->
     <SolidColorBrush x:Key="WorkspaceBackgroundBrush" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="CardBorderBrush" Color="#E2E8F0"/>
+    <SolidColorBrush x:Key="SurfaceSubtleBrush" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#F1F5F9"/>
     <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="InputBorderBrush" Color="#CBD5E1"/>
+    <SolidColorBrush x:Key="InputReadOnlyBackgroundBrush" Color="#EEF2F7"/>
+    <SolidColorBrush x:Key="InputReadOnlyBorderBrush" Color="#CBD5E1"/>
+    <SolidColorBrush x:Key="InputReadOnlyTextBrush" Color="#334155"/>
+    <SolidColorBrush x:Key="InputDisabledBackgroundBrush" Color="#E2E8F0"/>
+    <SolidColorBrush x:Key="InputDisabledBorderBrush" Color="#CBD5E1"/>
+    <SolidColorBrush x:Key="InputDisabledTextBrush" Color="#64748B"/>
+
+    <!-- DataGrid, Tab & Scrollbar Surfaces (Themeable: Light / Dark) -->
+    <SolidColorBrush x:Key="DataGridBgBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="DataGridAltRowBrush" Color="#F8FAFC"/>
+    <SolidColorBrush x:Key="DataGridRowBorderBrush" Color="#F1F5F9"/>
+    <SolidColorBrush x:Key="DataGridGridLineBrush" Color="#E2E8F0"/>
+    <SolidColorBrush x:Key="DataGridRowHoverBrush" Color="#F1F5F9"/>
+    <SolidColorBrush x:Key="DataGridRowSelectedBrush" Color="#EFF6FF"/>
+    <SolidColorBrush x:Key="DataGridRowSelectedTextBrush" Color="#0F172A"/>
+    <SolidColorBrush x:Key="TabTrackBgBrush" Color="#E2E8F0"/>
+    <SolidColorBrush x:Key="TabTrackBorderBrush" Color="#CBD5E1"/>
+    <SolidColorBrush x:Key="TabActiveBgBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="TabActiveBorderBrush" Color="#CBD5E1"/>
+    <SolidColorBrush x:Key="TabActiveTextBrush" Color="#0F172A"/>
+    <SolidColorBrush x:Key="ProgressTrackBgBrush" Color="#E2E8F0"/>
+    <SolidColorBrush x:Key="ScrollTrackBgBrush" Color="#F1F5F9"/>
+    <SolidColorBrush x:Key="ScrollThumbBgBrush" Color="#CBD5E1"/>
+
+    <!-- Semantic Soft Badges, Alerts & Accent Links (Themeable: Light / Dark) -->
+    <SolidColorBrush x:Key="BadgeSuccessBgBrush" Color="#ECFDF5"/>
+    <SolidColorBrush x:Key="BadgeSuccessBorderBrush" Color="#A7F3D0"/>
+    <SolidColorBrush x:Key="BadgeSuccessTextBrush" Color="#065F46"/>
+    <SolidColorBrush x:Key="BadgeInfoBgBrush" Color="#E0F2FE"/>
+    <SolidColorBrush x:Key="BadgeInfoBorderBrush" Color="#7DD3FC"/>
+    <SolidColorBrush x:Key="BadgeInfoTextBrush" Color="#0369A1"/>
+    <SolidColorBrush x:Key="BadgeWarnBgBrush" Color="#FFFBEB"/>
+    <SolidColorBrush x:Key="BadgeWarnBorderBrush" Color="#FCD34D"/>
+    <SolidColorBrush x:Key="BadgeWarnTextBrush" Color="#92400E"/>
+    <SolidColorBrush x:Key="BadgeDangerBgBrush" Color="#FEF2F2"/>
+    <SolidColorBrush x:Key="BadgeDangerBorderBrush" Color="#FCA5A5"/>
+    <SolidColorBrush x:Key="BadgeDangerTextBrush" Color="#991B1B"/>
+    <SolidColorBrush x:Key="BadgePurpleBgBrush" Color="#EDE9FE"/>
+    <SolidColorBrush x:Key="BadgePurpleTextBrush" Color="#6D28D9"/>
+    <SolidColorBrush x:Key="AccentLinkTextBrush" Color="#0369A1"/>
 
     <!-- Typography Brushes -->
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#0F172A"/>

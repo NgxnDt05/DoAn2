@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using Microsoft.Win32;
 using TourManagerPro.Models;
 using TourManagerPro.Services;
 using TourManagerPro.Views;
@@ -17,6 +20,7 @@ namespace TourManagerPro
         private sealed record GlobalSearchItem(string Category, string TargetKey, string Title, string Subtitle, string BadgeBg, string BadgeFg);
         private const string GlobalSearchPlaceholder = "Tìm kiếm nhanh tour, khách...";
         private bool _isSidebarCollapsed = false;
+        private string? _lastBackupFilePath;
         private readonly Dictionary<string, UserControl> _viewCache = new();
         private readonly DatabaseService _dbService = DatabaseService.Instance;
 
@@ -63,16 +67,17 @@ namespace TourManagerPro
         {
             string role = UserSession.CurrentUser?.VaiTro ?? "Admin";
 
-            bool allowDangKyKhach = role is "Admin" or "DieuHanh" or "KinhDoanh" or "KeToan";
-            bool allowQuanLyTour = role is "Admin" or "DieuHanh" or "KinhDoanh";
-            bool allowHdv = role is "Admin" or "DieuHanh" or "HuongDanVien";
-            bool allowKsNh = role is "Admin" or "DieuHanh" or "KeToan";
-            bool allowThangCanh = role is "Admin" or "DieuHanh" or "KinhDoanh" or "HuongDanVien";
+            bool allowDangKyKhach = role is "Admin" or "NhanVien" or "KeToan";
+            bool allowQuanLyTour = role is "Admin" or "NhanVien";
+            bool allowChiTietTour = role is "Admin" or "NhanVien" or "HuongDanVien";
+            bool allowHdv = role is "Admin" or "NhanVien" or "HuongDanVien";
+            bool allowKsNh = role is "Admin" or "NhanVien";
+            bool allowThangCanh = role is "Admin" or "NhanVien" or "HuongDanVien";
             bool allowBaoCao = role is "Admin" or "KeToan";
 
             btnMenuDangKyKhach.Visibility = allowDangKyKhach ? Visibility.Visible : Visibility.Collapsed;
             btnMenuTour.Visibility = allowQuanLyTour ? Visibility.Visible : Visibility.Collapsed;
-            btnMenuChiTietTour.Visibility = Visibility.Visible;
+            btnMenuChiTietTour.Visibility = allowChiTietTour ? Visibility.Visible : Visibility.Collapsed;
             btnMenuHDV.Visibility = allowHdv ? Visibility.Visible : Visibility.Collapsed;
             btnMenuKhachSan.Visibility = allowKsNh ? Visibility.Visible : Visibility.Collapsed;
             btnMenuNhaHang.Visibility = allowKsNh ? Visibility.Visible : Visibility.Collapsed;
@@ -172,6 +177,168 @@ namespace TourManagerPro
 
             // Logout Event
             btnDangXuat.Click += (s, e) => PerformLogout();
+
+            // Settings Modal (Backup CSDL & Giao diện Sáng / Tối)
+            btnSettings.Click += (s, e) => OpenSettingsModal();
+            btnCloseSettingsTop.Click += (s, e) => pnlSettingsModal.Visibility = Visibility.Collapsed;
+            btnCloseSettingsModal.Click += (s, e) => pnlSettingsModal.Visibility = Visibility.Collapsed;
+            pnlSettingsModal.MouseLeftButtonDown += (s, e) =>
+            {
+                if (e.OriginalSource == pnlSettingsModal)
+                    pnlSettingsModal.Visibility = Visibility.Collapsed;
+            };
+            btnThemeLight.Click += (s, e) =>
+            {
+                ThemeManager.ApplyTheme(isDark: false, savePreference: true);
+                UpdateThemeToggleVisuals();
+            };
+            btnThemeDark.Click += (s, e) =>
+            {
+                ThemeManager.ApplyTheme(isDark: true, savePreference: true);
+                UpdateThemeToggleVisuals();
+            };
+            btnBackupDatabase.Click += BtnBackupDatabase_Click;
+            btnOpenBackupFolder.Click += BtnOpenBackupFolder_Click;
+        }
+
+        private void OpenSettingsModal()
+        {
+            UpdateThemeToggleVisuals();
+            pnlBackupStatus.Visibility = Visibility.Collapsed;
+            btnOpenBackupFolder.Visibility = Visibility.Collapsed;
+            pnlSettingsModal.Visibility = Visibility.Visible;
+        }
+
+        private void UpdateThemeToggleVisuals()
+        {
+            bool isDark = ThemeManager.IsDarkMode;
+            lblCurrentThemeTag.Text = isDark ? "Đang dùng: Chế độ Tối" : "Đang dùng: Chế độ Sáng";
+
+            var activeBg = CreateBrush(isDark ? "#1E293B" : "#FFFFFF");
+            var activeBorder = CreateBrush(isDark ? "#38BDF8" : "#0EA5E9");
+            var activeFg = CreateBrush(isDark ? "#F8FAFC" : "#0F172A");
+            var inactiveFg = CreateBrush(isDark ? "#94A3B8" : "#64748B");
+
+            if (isDark)
+            {
+                btnThemeDark.Background = activeBg;
+                btnThemeDark.BorderBrush = activeBorder;
+                btnThemeDark.BorderThickness = new Thickness(1.2);
+                btnThemeDark.Foreground = activeFg;
+
+                btnThemeLight.Background = Brushes.Transparent;
+                btnThemeLight.BorderBrush = Brushes.Transparent;
+                btnThemeLight.BorderThickness = new Thickness(0);
+                btnThemeLight.Foreground = inactiveFg;
+            }
+            else
+            {
+                btnThemeLight.Background = activeBg;
+                btnThemeLight.BorderBrush = activeBorder;
+                btnThemeLight.BorderThickness = new Thickness(1.2);
+                btnThemeLight.Foreground = activeFg;
+
+                btnThemeDark.Background = Brushes.Transparent;
+                btnThemeDark.BorderBrush = Brushes.Transparent;
+                btnThemeDark.BorderThickness = new Thickness(0);
+                btnThemeDark.Foreground = inactiveFg;
+            }
+        }
+
+        private void BtnBackupDatabase_Click(object sender, RoutedEventArgs e)
+        {
+            string defaultDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory),
+                "BackupTourBacLieu");
+
+            try
+            {
+                Directory.CreateDirectory(defaultDir);
+            }
+            catch
+            {
+                defaultDir = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);
+            }
+
+            var dlg = new SaveFileDialog
+            {
+                Title = "Chọn vị trí lưu bản sao lưu CSDL QL_TOUR_BAC_LIEU",
+                InitialDirectory = defaultDir,
+                FileName = $"QL_TOUR_BAC_LIEU_{DateTime.Now:yyyyMMdd_HHmmss}.sql",
+                Filter = "Kịch bản SQL đầy đủ (*.sql)|*.sql|Bản sao lưu SQL Server (*.bak)|*.bak",
+                DefaultExt = ".sql",
+                AddExtension = true,
+                OverwritePrompt = true
+            };
+
+            if (dlg.ShowDialog(this) != true)
+                return;
+
+            btnBackupDatabase.IsEnabled = false;
+            try
+            {
+                var (success, message, savedPath) = _dbService.BackupDatabase(dlg.FileName);
+                _lastBackupFilePath = success ? savedPath : null;
+                ShowBackupStatus(
+                    success ? $"{message}\nTệp: {Path.GetFileName(savedPath)}" : message,
+                    isError: !success);
+            }
+            finally
+            {
+                btnBackupDatabase.IsEnabled = true;
+            }
+        }
+
+        private void ShowBackupStatus(string message, bool isError)
+        {
+            lblBackupStatus.Text = message;
+            if (isError)
+            {
+                pnlBackupStatus.Background = CreateBrush("#FEF2F2");
+                pnlBackupStatus.BorderBrush = CreateBrush("#FCA5A5");
+                lblBackupStatus.Foreground = CreateBrush("#991B1B");
+                btnOpenBackupFolder.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                pnlBackupStatus.Background = CreateBrush("#ECFDF5");
+                pnlBackupStatus.BorderBrush = CreateBrush("#10B981");
+                lblBackupStatus.Foreground = CreateBrush("#065F46");
+                btnOpenBackupFolder.Visibility = string.IsNullOrEmpty(_lastBackupFilePath)
+                    ? Visibility.Collapsed
+                    : Visibility.Visible;
+            }
+            pnlBackupStatus.Visibility = Visibility.Visible;
+        }
+
+        private void BtnOpenBackupFolder_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(_lastBackupFilePath)) return;
+            try
+            {
+                if (File.Exists(_lastBackupFilePath))
+                {
+                    Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{_lastBackupFilePath}\"")
+                    {
+                        UseShellExecute = true
+                    });
+                }
+                else
+                {
+                    string? dir = Path.GetDirectoryName(_lastBackupFilePath);
+                    if (!string.IsNullOrEmpty(dir) && Directory.Exists(dir))
+                    {
+                        Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"")
+                        {
+                            UseShellExecute = true
+                        });
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowBackupStatus($"Không thể mở thư mục: {ex.Message}", isError: true);
+            }
         }
 
         private void OpenProfileModal()
@@ -317,6 +484,22 @@ namespace TourManagerPro
             if (btnDangXuat.Template.FindName("txtLogout", btnDangXuat) is TextBlock txtLogout)
             {
                 txtLogout.Visibility = _isSidebarCollapsed ? Visibility.Collapsed : Visibility.Visible;
+            }
+
+            // Khi Sidebar thu gọn về 65px, xếp nút Cài đặt xuống dưới nút Đăng xuất để không bị ép bề ngang
+            if (_isSidebarCollapsed)
+            {
+                Grid.SetRow(btnSettings, 1);
+                Grid.SetColumn(btnSettings, 0);
+                btnSettings.Width = double.NaN;
+                btnSettings.Margin = new Thickness(0, 8, 0, 0);
+            }
+            else
+            {
+                Grid.SetRow(btnSettings, 0);
+                Grid.SetColumn(btnSettings, 1);
+                btnSettings.Width = 36;
+                btnSettings.Margin = new Thickness(8, 0, 0, 0);
             }
 
             foreach (var child in pnlMenuContainer.Children)

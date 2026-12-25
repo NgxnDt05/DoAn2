@@ -9,7 +9,7 @@
         Height="820" Width="1380"
         MinHeight="720" MinWidth="1100"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource WorkspaceBackgroundBrush}"
+        Background="{DynamicResource WorkspaceBackgroundBrush}"
         FontFamily="Segoe UI">
 
     <Window.Resources>
@@ -17,9 +17,9 @@
             <Setter Property="Height" Value="38"/>
             <Setter Property="FontFamily" Value="Segoe UI"/>
             <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
-            <Setter Property="Background" Value="#FFFFFF"/>
-            <Setter Property="BorderBrush" Value="{StaticResource InputBorderBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="Padding" Value="12,0,12,0"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
@@ -237,30 +237,75 @@
                             </Grid>
                         </Button>
 
-                        <!-- Logout Button -->
-                        <Button x:Name="btnDangXuat"
-                                Grid.Row="1"
-                                Height="36"
-                                Background="Transparent"
-                                BorderThickness="0"
-                                Cursor="Hand"
-                                ToolTip="Đăng xuất khỏi phiên làm việc">
-                            <Button.Template>
-                                <ControlTemplate TargetType="Button">
-                                    <Border x:Name="LogoutBorder" Background="#1E293B" CornerRadius="8">
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Path Width="14" Height="14" Stretch="Uniform" Fill="#EF4444" Data="{StaticResource IconLogout}"/>
-                                            <TextBlock x:Name="txtLogout" Text="Đăng xuất hệ thống" FontSize="12" FontWeight="SemiBold" Foreground="#EF4444" Margin="8,0,0,0"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <ControlTemplate.Triggers>
-                                        <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter TargetName="LogoutBorder" Property="Background" Value="#450A0A"/>
-                                        </Trigger>
-                                    </ControlTemplate.Triggers>
-                                </ControlTemplate>
-                            </Button.Template>
-                        </Button>
+                        <!-- Logout Button + Settings Gear Button -->
+                        <Grid x:Name="pnlFooterActions" Grid.Row="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition x:Name="colSettingsBtn" Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Button x:Name="btnDangXuat"
+                                    Grid.Row="0"
+                                    Grid.Column="0"
+                                    Height="36"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    ToolTip="Đăng xuất khỏi phiên làm việc">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="LogoutBorder" Background="#1E293B" CornerRadius="8">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                <Path Width="14" Height="14" Stretch="Uniform" Fill="#EF4444" Data="{StaticResource IconLogout}"/>
+                                                <TextBlock x:Name="txtLogout" Text="Đăng xuất hệ thống" FontSize="12" FontWeight="SemiBold" Foreground="#EF4444" Margin="8,0,0,0"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="LogoutBorder" Property="Background" Value="#450A0A"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <!-- Gear Settings Button (Bên phải nút Đăng xuất) -->
+                            <Button x:Name="btnSettings"
+                                    Grid.Row="0"
+                                    Grid.Column="1"
+                                    Width="36"
+                                    Height="36"
+                                    Margin="8,0,0,0"
+                                    Background="Transparent"
+                                    BorderThickness="0"
+                                    Cursor="Hand"
+                                    ToolTip="Cài đặt hệ thống (Sao lưu dữ liệu &amp; Chế độ Sáng / Tối)">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border x:Name="SettingsBorder" Background="#1E293B" CornerRadius="8">
+                                            <Path x:Name="SettingsIcon"
+                                                  Width="16"
+                                                  Height="16"
+                                                  Stretch="Uniform"
+                                                  Fill="#94A3B8"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  Data="{StaticResource IconSettings}"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="SettingsBorder" Property="Background" Value="#334155"/>
+                                                <Setter TargetName="SettingsIcon" Property="Fill" Value="#38BDF8"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+                        </Grid>
                     </Grid>
                 </Border>
             </Grid>
@@ -277,8 +322,8 @@
 
             <!-- Top Header Bar -->
             <Border Grid.Row="0"
-                    Background="#FFFFFF"
-                    BorderBrush="{StaticResource CardBorderBrush}"
+                    Background="{DynamicResource HeaderBackgroundBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}"
                     BorderThickness="0,0,0,1"
                     Padding="26,0,26,0">
                 <Grid>
@@ -295,32 +340,33 @@
                                    Text="TỔNG QUAN ĐIỀU HÀNH DOANH NGHIỆP"
                                    FontSize="17"
                                    FontWeight="Bold"
-                                   Foreground="{StaticResource TextPrimaryBrush}"/>
+                                   Foreground="{DynamicResource TextPrimaryBrush}"/>
                         <TextBlock x:Name="lblBreadcrumb"
                                    Text="Trang chủ > Tổng quan điều hành"
                                    FontSize="11.5"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
                                    Margin="0,3,0,0"/>
                     </StackPanel>
 
                     <!-- Fast Search & Badge -->
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                         <!-- Quick Search Box + Instant Results Popup -->
-                        <Border x:Name="borderGlobalSearch" Width="290" Height="38" Background="#F8FAFC" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1" CornerRadius="8" Margin="0,0,16,0">
+                        <Border x:Name="borderGlobalSearch" Width="290" Height="38" Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="8" Margin="0,0,16,0">
                             <Grid Margin="10,0,10,0">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="20"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
-                                <Path Grid.Column="0" Width="13" Height="13" Stretch="Uniform" Fill="{StaticResource TextSecondaryBrush}" Data="{StaticResource IconSearch}" VerticalAlignment="Center"/>
+                                <Path Grid.Column="0" Width="13" Height="13" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" Data="{StaticResource IconSearch}" VerticalAlignment="Center"/>
                                 <TextBox x:Name="txtGlobalSearch"
                                          Grid.Column="1"
                                          Margin="8,0,0,0"
                                          BorderThickness="0"
                                          Background="Transparent"
+                                         CaretBrush="{DynamicResource TextPrimaryBrush}"
                                          VerticalAlignment="Center"
                                          FontSize="12"
-                                         Foreground="{StaticResource TextPrimaryBrush}"
+                                         Foreground="{DynamicResource TextPrimaryBrush}"
                                          Text="Tìm kiếm nhanh tour, khách..."/>
                                 <Popup x:Name="popupGlobalSearch"
                                        PlacementTarget="{Binding ElementName=borderGlobalSearch}"
@@ -328,7 +374,7 @@
                                        VerticalOffset="4"
                                        StaysOpen="False"
                                        AllowsTransparency="True">
-                                    <Border Width="380" MaxHeight="360" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10" Padding="6" Effect="{StaticResource CardHoverDropShadow}">
+                                    <Border Width="380" MaxHeight="360" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="6" Effect="{StaticResource CardHoverDropShadow}">
                                         <Grid>
                                             <ListBox x:Name="lstGlobalSearchResults"
                                                      BorderThickness="0"
@@ -347,10 +393,10 @@
                                                                     </Border>
                                                                     <ControlTemplate.Triggers>
                                                                         <Trigger Property="IsMouseOver" Value="True">
-                                                                            <Setter TargetName="Bd" Property="Background" Value="#F1F5F9"/>
+                                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
                                                                         </Trigger>
                                                                         <Trigger Property="IsSelected" Value="True">
-                                                                            <Setter TargetName="Bd" Property="Background" Value="#E0F2FE"/>
+                                                                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource DataGridRowSelectedBrush}"/>
                                                                         </Trigger>
                                                                     </ControlTemplate.Triggers>
                                                                 </ControlTemplate>
@@ -369,8 +415,8 @@
                                                                 <TextBlock Text="{Binding Category}" FontSize="10.5" FontWeight="Bold" Foreground="{Binding BadgeFg}"/>
                                                             </Border>
                                                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" Foreground="#0F172A" TextTrimming="CharacterEllipsis"/>
-                                                                <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="#64748B" TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
                                                             </StackPanel>
                                                         </Grid>
                                                     </DataTemplate>
@@ -380,7 +426,7 @@
                                                        Text="Không tìm thấy kết quả phù hợp..."
                                                        FontSize="12"
                                                        FontStyle="Italic"
-                                                       Foreground="#64748B"
+                                                       Foreground="{DynamicResource TextSecondaryBrush}"
                                                        HorizontalAlignment="Center"
                                                        Padding="12"
                                                        Visibility="Collapsed"/>
@@ -391,10 +437,10 @@
                         </Border>
 
                         <!-- System Status Badge -->
-                        <Border Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="8" Padding="12,6,12,6">
+                        <Border Background="{DynamicResource BadgeSuccessBgBrush}" BorderBrush="{DynamicResource BadgeSuccessBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,6,12,6">
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                                 <Ellipse Width="8" Height="8" Fill="#10B981" Margin="0,0,8,0"/>
-                                <TextBlock Text="Hệ thống trực tuyến" FontSize="11.5" FontWeight="SemiBold" Foreground="#065F46"/>
+                                <TextBlock Text="Hệ thống trực tuyến" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource BadgeSuccessTextBrush}"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -402,7 +448,7 @@
             </Border>
 
             <!-- Dynamic Content Area with Page Transition (Fade-in + Slide-up) -->
-            <Grid Grid.Row="1" Background="{StaticResource WorkspaceBackgroundBrush}">
+            <Grid Grid.Row="1" Background="{DynamicResource WorkspaceBackgroundBrush}">
                 <ContentControl x:Name="ucMainContentPresenter">
                     <ContentControl.RenderTransform>
                         <TranslateTransform x:Name="ContentSlide" Y="0"/>
@@ -413,7 +459,7 @@
 
         <!-- ==================== MODAL HỒ SƠ TÀI KHOẢN & ĐỔI MẬT KHẨU ==================== -->
         <Grid x:Name="pnlProfileModal" Grid.Column="0" Grid.ColumnSpan="2" Background="#800F172A" Visibility="Collapsed" Panel.ZIndex="1000">
-            <Border Background="#FFFFFF" CornerRadius="16" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" Width="480" Padding="24" VerticalAlignment="Center" HorizontalAlignment="Center" Effect="{StaticResource CardHoverDropShadow}">
+            <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="16" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" Width="480" Padding="24" VerticalAlignment="Center" HorizontalAlignment="Center" Effect="{StaticResource CardHoverDropShadow}">
                 <StackPanel>
                     <!-- Header -->
                     <Grid Margin="0,0,0,16">
@@ -422,49 +468,49 @@
                                 <TextBlock x:Name="lblProfileAvatar" Text="AD" FontSize="16" FontWeight="Bold" Foreground="#38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock x:Name="lblProfileHoTen" Text="Quản Trị Viên" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                                <TextBlock x:Name="lblProfileHoTen" Text="Quản Trị Viên" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                                 <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                                     <Border x:Name="badgeProfileRole" Background="#1D4ED8" CornerRadius="6" Padding="8,2" Margin="0,0,8,0">
                                         <TextBlock x:Name="lblProfileRole" Text="Quản trị viên" FontSize="11" FontWeight="Bold" Foreground="#FFFFFF"/>
                                     </Border>
-                                    <TextBlock x:Name="lblProfileUsername" Text="@admin" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="lblProfileUsername" Text="@admin" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                 </StackPanel>
                             </StackPanel>
                         </StackPanel>
                     </Grid>
 
                     <!-- Contact info -->
-                    <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,16">
+                    <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,0,0,16">
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="EMAIL CÔNG TÁC" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                <TextBlock x:Name="lblProfileEmail" Text="admin@baclieutour.vn" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,3,0,0"/>
+                                <TextBlock Text="EMAIL CÔNG TÁC" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="lblProfileEmail" Text="admin@baclieutour.vn" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,3,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1">
-                                <TextBlock Text="SỐ ĐIỆN THOẠI" FontSize="10.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                <TextBlock x:Name="lblProfilePhone" Text="0912.000.111" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,3,0,0"/>
+                                <TextBlock Text="SỐ ĐIỆN THOẠI" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="lblProfilePhone" Text="0912.000.111" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,3,0,0"/>
                             </StackPanel>
                         </Grid>
                     </Border>
 
                     <!-- Change password section -->
-                    <TextBlock Text="ĐỔI MẬT KHẨU ĐĂNG NHẬP" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,0,10"/>
+                    <TextBlock Text="ĐỔI MẬT KHẨU ĐĂNG NHẬP" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,0,10"/>
 
                     <Border x:Name="pnlProfileMsg" Visibility="Collapsed" Background="#FEF2F2" BorderBrush="#FCA5A5" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,10">
                         <TextBlock x:Name="lblProfileMsg" Text="" FontSize="12" FontWeight="SemiBold" Foreground="#991B1B" TextWrapping="Wrap"/>
                     </Border>
 
-                    <TextBlock Text="MẬT KHẨU HIỆN TẠI" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <TextBlock Text="MẬT KHẨU HIỆN TẠI" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5"/>
                     <PasswordBox x:Name="pwdOldPass" Style="{StaticResource ModalPasswordBoxStyle}" Margin="0,0,0,10"/>
 
-                    <TextBlock Text="MẬT KHẨU MỚI (TỐI THIỂU 6 KÝ TỰ)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <TextBlock Text="MẬT KHẨU MỚI (TỐI THIỂU 6 KÝ TỰ)" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5"/>
                     <PasswordBox x:Name="pwdNewPass" Style="{StaticResource ModalPasswordBoxStyle}" Margin="0,0,0,10"/>
 
-                    <TextBlock Text="XÁC NHẬN MẬT KHẨU MỚI" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,5"/>
+                    <TextBlock Text="XÁC NHẬN MẬT KHẨU MỚI" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,5"/>
                     <PasswordBox x:Name="pwdConfirmPass" Style="{StaticResource ModalPasswordBoxStyle}" Margin="0,0,0,16"/>
 
                     <!-- Footer buttons -->
@@ -479,6 +525,156 @@
                         <Button x:Name="btnCloseProfileModal" Grid.Column="2" Content="Đóng" Style="{StaticResource BtnReset}" Height="38" Width="88" Tag="{x:Null}" Margin="0,0,10,0"/>
                         <Button x:Name="btnSaveNewPassword" Grid.Column="3" Content="Lưu mật khẩu" Style="{StaticResource BtnPrimary}" Height="38" Padding="14,0" Tag="{x:Null}"/>
                     </Grid>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <!-- ==================== MODAL CÀI ĐẶT HỆ THỐNG (NHỎ GỌN: GIAO DIỆN SÁNG/TỐI & BACKUP CSDL) ==================== -->
+        <Grid x:Name="pnlSettingsModal" Grid.Column="0" Grid.ColumnSpan="2" Background="#800F172A" Visibility="Collapsed" Panel.ZIndex="1001">
+            <Border Background="{DynamicResource CardBackgroundBrush}"
+                    CornerRadius="16"
+                    BorderBrush="{DynamicResource CardBorderBrush}"
+                    BorderThickness="1"
+                    Width="390"
+                    Padding="22"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center"
+                    Effect="{StaticResource CardHoverDropShadow}">
+                <StackPanel>
+                    <!-- Header -->
+                    <Grid Margin="0,0,0,18">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" Width="36" Height="36" CornerRadius="10" Background="#0F172A" Margin="0,0,12,0">
+                            <Path Width="17" Height="17" Stretch="Uniform" Fill="#38BDF8" HorizontalAlignment="Center" VerticalAlignment="Center" Data="{StaticResource IconSettings}"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="CÀI ĐẶT HỆ THỐNG" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Tùy chỉnh hiển thị &amp; sao lưu dữ liệu" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,1,0,0"/>
+                        </StackPanel>
+                        <Button x:Name="btnCloseSettingsTop" Grid.Column="2" Width="30" Height="30" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip="Đóng">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border x:Name="CloseBd" Background="Transparent" CornerRadius="8">
+                                        <TextBlock Text="✕" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="CloseBd" Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </Grid>
+
+                    <!-- Option 1: Chế độ hiển thị Sáng - Tối -->
+                    <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,14">
+                        <StackPanel>
+                            <Grid Margin="0,0,0,10">
+                                <TextBlock Text="CHẾ ĐỘ HIỂN THỊ" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="lblCurrentThemeTag" Text="Đang dùng: Chế độ Sáng" FontSize="11" FontWeight="SemiBold" Foreground="#0EA5E9" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                            </Grid>
+
+                            <Border Background="{DynamicResource TabTrackBgBrush}" CornerRadius="9" Padding="4">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="4"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <Button x:Name="btnThemeLight" Grid.Column="0" Height="36" Background="Transparent" BorderThickness="0" Cursor="Hand">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Path Width="14" Height="14" Stretch="Uniform" Fill="#F59E0B" Data="{StaticResource IconSun}" Margin="0,0,7,0"/>
+                                                        <TextBlock Text="Chế độ Sáng" FontSize="12.5" FontWeight="SemiBold" Foreground="{TemplateBinding Foreground}"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+
+                                    <Button x:Name="btnThemeDark" Grid.Column="2" Height="36" Background="Transparent" BorderThickness="0" Cursor="Hand">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="7">
+                                                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                        <Path Width="14" Height="14" Stretch="Uniform" Fill="#38BDF8" Data="{StaticResource IconMoon}" Margin="0,0,7,0"/>
+                                                        <TextBlock Text="Chế độ Tối" FontSize="12.5" FontWeight="SemiBold" Foreground="{TemplateBinding Foreground}"/>
+                                                    </StackPanel>
+                                                </Border>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Option 2: Sao lưu dữ liệu (Backup CSDL) -->
+                    <Border Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,16">
+                        <StackPanel>
+                            <TextBlock Text="SAO LƯU CƠ SỞ DỮ LIỆU (BACKUP)" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,4"/>
+                            <TextBlock Text="Xuất bản sao lưu toàn bộ CSDL QL_TOUR_BAC_LIEU (20 bảng) dưới dạng tệp .sql hoặc .bak để khôi phục khi cần."
+                                       FontSize="11.5"
+                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                       TextWrapping="Wrap"
+                                       Margin="0,0,0,12"/>
+
+                            <Button x:Name="btnBackupDatabase"
+                                    Content="Sao lưu dữ liệu ngay"
+                                    Style="{StaticResource BtnPrimary}"
+                                    Tag="{StaticResource IconDatabase}"
+                                    Height="38"/>
+
+                            <!-- Kết quả sao lưu nội tuyến -->
+                            <Border x:Name="pnlBackupStatus" Visibility="Collapsed" Background="#ECFDF5" BorderBrush="#10B981" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,10,0,0">
+                                <StackPanel>
+                                    <TextBlock x:Name="lblBackupStatus" Text="" FontSize="11.5" FontWeight="SemiBold" Foreground="#065F46" TextWrapping="Wrap"/>
+                                    <Button x:Name="btnOpenBackupFolder"
+                                            Visibility="Collapsed"
+                                            Content="Mở thư mục chứa tệp sao lưu"
+                                            HorizontalAlignment="Left"
+                                            Margin="0,6,0,0"
+                                            Padding="10,4"
+                                            Background="#0EA5E9"
+                                            Foreground="#FFFFFF"
+                                            FontSize="11.5"
+                                            FontWeight="SemiBold"
+                                            BorderThickness="0"
+                                            Cursor="Hand">
+                                        <Button.Template>
+                                            <ControlTemplate TargetType="Button">
+                                                <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+                                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                </Border>
+                                                <ControlTemplate.Triggers>
+                                                    <Trigger Property="IsMouseOver" Value="True">
+                                                        <Setter TargetName="Bd" Property="Opacity" Value="0.88"/>
+                                                    </Trigger>
+                                                </ControlTemplate.Triggers>
+                                            </ControlTemplate>
+                                        </Button.Template>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Footer -->
+                    <Button x:Name="btnCloseSettingsModal"
+                            Content="Đóng"
+                            Style="{StaticResource BtnReset}"
+                            Tag="{x:Null}"
+                            Height="36"
+                            Width="96"
+                            HorizontalAlignment="Right"/>
                 </StackPanel>
             </Border>
         </Grid>

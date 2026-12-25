@@ -62,16 +62,16 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Width="40" Height="40" CornerRadius="10" Background="#E0F2FE" Margin="0,0,12,0">
-                                <Path Width="18" Height="18" Stretch="Uniform" Fill="#0284C7" Data="{StaticResource IconTour}"/>
+                            <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource BadgeInfoBgBrush}" Margin="0,0,12,0">
+                                <Path Width="18" Height="18" Stretch="Uniform" Fill="#0EA5E9" Data="{StaticResource IconTour}"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="TỔNG SỐ TOUR" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                <TextBlock x:Name="lblKpiTourHeaderSub" Text="Đang vận hành" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                                <TextBlock Text="TỔNG SỐ TOUR" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="lblKpiTourHeaderSub" Text="Đang vận hành" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                             </StackPanel>
                         </StackPanel>
 
-                        <TextBlock x:Name="lblKpiTourCount" Grid.Row="1" Text="0 Tour" FontSize="25" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,14,0,6"/>
+                        <TextBlock x:Name="lblKpiTourCount" Grid.Row="1" Text="0 Tour" FontSize="25" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,14,0,6"/>
 
                         <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <Path Width="12" Height="12" Stretch="Uniform" Fill="#10B981" Data="{StaticResource IconTrendUp}" Margin="0,0,4,0"/>
@@ -93,16 +93,16 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Width="40" Height="40" CornerRadius="10" Background="#DCFCE7" Margin="0,0,12,0">
-                                <Path Width="18" Height="18" Stretch="Uniform" Fill="#059669" Data="{StaticResource IconUsers}"/>
+                            <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource BadgeSuccessBgBrush}" Margin="0,0,12,0">
+                                <Path Width="18" Height="18" Stretch="Uniform" Fill="#10B981" Data="{StaticResource IconUsers}"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="LƯỢNG DU KHÁCH" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                <TextBlock x:Name="lblKpiKhachFillRate" Text="0% Công suất lấp đầy" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                                <TextBlock Text="LƯỢNG DU KHÁCH" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="lblKpiKhachFillRate" Text="0% Công suất lấp đầy" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                             </StackPanel>
                         </StackPanel>
 
-                        <TextBlock x:Name="lblKpiKhachCount" Grid.Row="1" Text="0 Khách" FontSize="25" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,14,0,6"/>
+                        <TextBlock x:Name="lblKpiKhachCount" Grid.Row="1" Text="0 Khách" FontSize="25" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,14,0,6"/>
 
                         <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <Path Width="12" Height="12" Stretch="Uniform" Fill="#10B981" Data="{StaticResource IconTrendUp}" Margin="0,0,4,0"/>
@@ -124,16 +124,16 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Width="40" Height="40" CornerRadius="10" Background="#FEF3C7" Margin="0,0,12,0">
-                                <Path Width="18" Height="18" Stretch="Uniform" Fill="#D97706" Data="{StaticResource IconChart}"/>
+                            <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource BadgeWarnBgBrush}" Margin="0,0,12,0">
+                                <Path Width="18" Height="18" Stretch="Uniform" Fill="#F59E0B" Data="{StaticResource IconChart}"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="DOANH THU HỢP ĐỒNG" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                <TextBlock x:Name="lblKpiDoanhThuDaThu" Text="Đã thu: 0 đ" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                                <TextBlock Text="DOANH THU HỢP ĐỒNG" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="lblKpiDoanhThuDaThu" Text="Đã thu: 0 đ" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                             </StackPanel>
                         </StackPanel>
 
-                        <TextBlock x:Name="lblKpiDoanhThu" Grid.Row="1" Text="0 đ" FontSize="21.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,16,0,6"/>
+                        <TextBlock x:Name="lblKpiDoanhThu" Grid.Row="1" Text="0 đ" FontSize="21.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,16,0,6"/>
 
                         <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock x:Name="lblKpiDoanhThuSub" Text="Còn phải thu: 0 đ" FontSize="11.5" FontWeight="SemiBold" Foreground="#D97706"/>
@@ -154,16 +154,16 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Width="40" Height="40" CornerRadius="10" Background="#F3E8FF" Margin="0,0,12,0">
-                                <Path Width="18" Height="18" Stretch="Uniform" Fill="#7C3AED" Data="{StaticResource IconHDV}"/>
+                            <Border Width="40" Height="40" CornerRadius="10" Background="{DynamicResource BadgePurpleBgBrush}" Margin="0,0,12,0">
+                                <Path Width="18" Height="18" Stretch="Uniform" Fill="#8B5CF6" Data="{StaticResource IconHDV}"/>
                             </Border>
                             <StackPanel VerticalAlignment="Center">
-                                <TextBlock Text="HƯỚNG DẪN VIÊN" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
-                                <TextBlock x:Name="lblKpiHdvHeaderSub" Text="0 sẵn sàng" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                                <TextBlock Text="HƯỚNG DẪN VIÊN" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
+                                <TextBlock x:Name="lblKpiHdvHeaderSub" Text="0 sẵn sàng" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"/>
                             </StackPanel>
                         </StackPanel>
 
-                        <TextBlock x:Name="lblKpiHdvCount" Grid.Row="1" Text="0 HDV" FontSize="25" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,14,0,6"/>
+                        <TextBlock x:Name="lblKpiHdvCount" Grid.Row="1" Text="0 HDV" FontSize="25" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,14,0,6"/>
 
                         <StackPanel Grid.Row="2" Orientation="Horizontal" VerticalAlignment="Center">
                             <TextBlock x:Name="lblKpiHdvSub" Text="0 lượt phân công dẫn đoàn" FontSize="11.5" FontWeight="SemiBold" Foreground="#7C3AED"/>
@@ -175,7 +175,7 @@
             </Grid>
 
             <!-- === 2. CẢNH BÁO ĐIỀU HÀNH CẦN XỬ LÝ NGAY (NHÓM 2) === -->
-            <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18,15" Margin="0,0,0,18" Effect="{StaticResource CardDropShadow}">
+            <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="18,15" Margin="0,0,0,18" Effect="{StaticResource CardDropShadow}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -183,8 +183,8 @@
                     </Grid.RowDefinitions>
 
                     <Grid Grid.Row="0" Margin="0,0,0,12">
-                        <TextBlock Text="CẢNH BÁO ĐIỀU HÀNH CẦN RÀ SOÁT NGAY" FontSize="13.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                        <TextBlock x:Name="lblAlertUpdatedAt" Text="Đồng bộ trực tiếp từ SQL Server" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                        <TextBlock Text="CẢNH BÁO ĐIỀU HÀNH CẦN RÀ SOÁT NGAY" FontSize="13.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                        <TextBlock x:Name="lblAlertUpdatedAt" Text="Đồng bộ trực tiếp từ SQL Server" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                     </Grid>
 
                     <Grid Grid.Row="1">
@@ -241,7 +241,7 @@
                 </Grid.ColumnDefinitions>
 
                 <!-- Left Card: Tour & Tiến độ lấp đầy -->
-                <Border Grid.Column="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="20" Effect="{StaticResource CardDropShadow}">
+                <Border Grid.Column="0" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="20" Effect="{StaticResource CardDropShadow}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -250,8 +250,8 @@
 
                         <Grid Grid.Row="0" Margin="0,0,0,14">
                             <StackPanel Orientation="Vertical">
-                                <TextBlock Text="TOUR DU LỊCH BẠC LIÊU &amp; TIẾN ĐỘ LẤP ĐẦY CHỖ" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Ưu tiên hiển thị các chương trình đang mở nhận khách / sắp khởi hành lên đầu" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                <TextBlock Text="TOUR DU LỊCH BẠC LIÊU &amp; TIẾN ĐỘ LẤP ĐẦY CHỖ" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Ưu tiên hiển thị các chương trình đang mở nhận khách / sắp khởi hành lên đầu" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                             </StackPanel>
                         </Grid>
 
@@ -279,7 +279,7 @@
                                     <DataGridTemplateColumn.CellTemplate>
                                         <DataTemplate>
                                             <StackPanel VerticalAlignment="Center" Margin="6,0">
-                                                <TextBlock Text="{Binding TienDoChoDisplay}" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,3"/>
+                                                <TextBlock Text="{Binding TienDoChoDisplay}" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" HorizontalAlignment="Center" Margin="0,0,0,3"/>
                                                 <ProgressBar Value="{Binding TyLeLapDay, Mode=OneWay}" Foreground="#0EA5E9" Style="{StaticResource MiniFillBarStyle}"/>
                                             </StackPanel>
                                         </DataTemplate>
@@ -310,7 +310,7 @@
                 </Border>
 
                 <!-- Right Card: Điều phối dịch vụ thật từ 4 bảng SQL Server -->
-                <Border Grid.Column="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="20" Effect="{StaticResource CardDropShadow}">
+                <Border Grid.Column="2" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="20" Effect="{StaticResource CardDropShadow}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -319,8 +319,8 @@
 
                         <Grid Grid.Row="0" Margin="0,0,0,14">
                             <StackPanel Orientation="Vertical">
-                                <TextBlock Text="ĐIỀU PHỐI DỊCH VỤ LIÊN KẾT MỚI NHẤT" FontSize="14.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Tổng hợp trực tiếp từ HDV, Phương tiện đoàn, Khách sạn và Nhà hàng" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                <TextBlock Text="ĐIỀU PHỐI DỊCH VỤ LIÊN KẾT MỚI NHẤT" FontSize="14.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Tổng hợp trực tiếp từ HDV, Phương tiện đoàn, Khách sạn và Nhà hàng" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                             </StackPanel>
                         </Grid>
 

@@ -59,8 +59,8 @@
             <!-- === 1. TOP CARD: FORM NHẬP LIỆU 2 CỘT HIỆN ĐẠI (ĐÃ BỎ TRẠNG THÁI SQL SERVER) === -->
             <Border x:Name="cardInput"
                     Grid.Row="0"
-                    Background="{StaticResource CardBackgroundBrush}"
-                    BorderBrush="{StaticResource CardBorderBrush}"
+                    Background="{DynamicResource CardBackgroundBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="14"
                     Padding="22"
@@ -85,16 +85,16 @@
                         </Grid.ColumnDefinitions>
 
                         <StackPanel Grid.Column="0" Orientation="Vertical">
-                            <TextBlock Text="QUẢN LÝ CÁC TOUR DU LỊCH" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Tạo khung chương trình Tour (tuyến điểm, ngày khởi hành, số chỗ) — đơn giá vé được tính &amp; chốt tự động tại mục Chi Tiết Tour" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                            <TextBlock Text="QUẢN LÝ CÁC TOUR DU LỊCH" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Tạo khung chương trình Tour (tuyến điểm, ngày khởi hành, số chỗ) — đơn giá vé được tính &amp; chốt tự động tại mục Chi Tiết Tour" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                         </StackPanel>
 
                         <!-- Nút cuộn nhanh xuống bảng dữ liệu -->
                         <Button x:Name="btnCuonXuongBang"
                                 Grid.Column="1"
                                 ToolTip="Cuộn nhanh xuống bảng danh sách tour"
-                                Background="#F1F5F9"
-                                BorderBrush="#CBD5E1"
+                                Background="{DynamicResource SurfaceHoverBrush}"
+                                BorderBrush="{DynamicResource InputBorderBrush}"
                                 BorderThickness="1"
                                 Cursor="Hand"
                                 Height="34"
@@ -104,8 +104,8 @@
                                 <ControlTemplate TargetType="Button">
                                     <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
                                         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <Path Width="11" Height="11" Stretch="Uniform" Fill="#475569" Data="{StaticResource IconChevronDown}" Margin="0,0,6,0"/>
-                                            <TextBlock Text="Xem danh sách tour" FontSize="12" FontWeight="SemiBold" Foreground="#475569"/>
+                                            <Path Width="11" Height="11" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" Data="{StaticResource IconChevronDown}" Margin="0,0,6,0"/>
+                                            <TextBlock Text="Xem danh sách tour" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                         </StackPanel>
                                     </Border>
                                 </ControlTemplate>
@@ -124,32 +124,30 @@
                         <!-- Column Left -->
                         <StackPanel Grid.Column="0">
                             <!-- Mã Tour (Tự động sinh dạng TOURxxx) -->
-                            <TextBlock Text="MÃ TOUR DU LỊCH *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="MÃ TOUR DU LỊCH *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <TextBox x:Name="txtMaTour"
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Tag="vd: TOUR005"
                                      Margin="0,0,0,14"/>
 
                             <!-- Tên Tour -->
-                            <TextBlock Text="TÊN HÀNH TRÌNH TOUR *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="TÊN HÀNH TRÌNH TOUR *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <TextBox x:Name="txtTenTour"
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Tag="vd: Khám phá Xứ Công Tử &amp; Miền Tây Đệ Nhất (tối thiểu 5 ký tự)"
                                      Margin="0,0,0,14"/>
 
                             <!-- Phân Loại Tuyến Điểm (Selection Box màu trắng tinh khiết, không đục) -->
-                            <TextBlock Text="PHÂN LOẠI TUYẾN ĐIỂM *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="PHÂN LOẠI TUYẾN ĐIỂM *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <ComboBox x:Name="cboPhanLoai"
                                       Style="{StaticResource ModernComboBoxStyle}"
                                       Margin="0,0,0,14"/>
 
                             <!-- Đơn Giá (Chỉ đọc - Tính và chốt tự động tại mục Chi Tiết Tour) -->
-                            <TextBlock Text="ĐƠN GIÁ VÉ TOUR (CHỐT TẠI CHI TIẾT TOUR)" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="ĐƠN GIÁ VÉ TOUR (CHỐT TẠI CHI TIẾT TOUR)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <TextBox x:Name="txtDonGia"
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      IsReadOnly="True"
-                                     Background="#F1F5F9"
-                                     Foreground="#475569"
                                      FontWeight="SemiBold"
                                      Cursor="Arrow"
                                      ToolTip="Đơn giá vé được tính từ chi phí Khách sạn, Nhà hàng, Thắng cảnh, HDV, Xe và % lợi nhuận tại mục Chi Tiết Tour"
@@ -166,30 +164,30 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="NGÀY KHỞI HÀNH *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="NGÀY KHỞI HÀNH *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <DatePicker x:Name="dpNgayKhoiHanh" Style="{StaticResource ModernDatePickerStyle}"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
-                                    <TextBlock Text="NGÀY KẾT THÚC *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                    <TextBlock Text="NGÀY KẾT THÚC *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                     <DatePicker x:Name="dpNgayKetThuc" Style="{StaticResource ModernDatePickerStyle}"/>
                                 </StackPanel>
                             </Grid>
 
                             <!-- Số Chỗ -->
-                            <TextBlock Text="SỐ CHỖ TỐI ĐA (NGƯỜI) *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="SỐ CHỖ TỐI ĐA (NGƯỜI) *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <TextBox x:Name="txtSoCho"
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Tag="vd: 35 (số nguyên dương từ 1 đến 120 khách)"
                                      Margin="0,0,0,14"/>
 
                             <!-- Trạng Thái Tiếp Nhận (Selection Box màu trắng tinh khiết, không đục) -->
-                            <TextBlock Text="TRẠNG THÁI TIẾP NHẬN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="TRẠNG THÁI TIẾP NHẬN *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <ComboBox x:Name="cboTrangThai"
                                       Style="{StaticResource ModernComboBoxStyle}"
                                       Margin="0,0,0,14"/>
 
                             <!-- Ghi Chú / Điểm Tham Quan -->
-                            <TextBlock Text="ĐIỂM THAM QUAN ĐẶC SẮC (BẠC LIÊU)" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <TextBlock Text="ĐIỂM THAM QUAN ĐẶC SẮC (BẠC LIÊU)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                             <TextBox x:Name="txtGhiChu"
                                      Style="{StaticResource ModernTextBoxStyle}"
                                      Tag="vd: Dinh thự Công tử Bạc Liêu, Cánh đồng Điện Gió, Chùa Mẹ Nam Hải..."/>
@@ -208,7 +206,7 @@
                                    Text="Chế độ: Đang thêm mới tour (Nhập thông tin rồi bấm Thêm mới)"
                                    FontSize="12"
                                    FontStyle="Italic"
-                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
                                    VerticalAlignment="Center"/>
 
                         <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
@@ -224,8 +222,8 @@
             <!-- === 2. BOTTOM CARD: BẢNG "SỐ TOUR HIỆN TẠI" (ĐÃ BỎ ICON, CÓ THANH ĐIỀU HƯỚNG NGANG) === -->
             <Border x:Name="cardDataGrid"
                     Grid.Row="1"
-                    Background="{StaticResource CardBackgroundBrush}"
-                    BorderBrush="{StaticResource CardBorderBrush}"
+                    Background="{DynamicResource CardBackgroundBrush}"
+                    BorderBrush="{DynamicResource CardBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="14"
                     Padding="22"
@@ -252,20 +250,20 @@
 
                         <!-- Tiêu đề thuần chữ tinh tế, không còn icon phía trước -->
                         <StackPanel Grid.Column="0" Orientation="Vertical" VerticalAlignment="Center">
-                            <TextBlock Text="SỐ TOUR HIỆN TẠI" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Toàn bộ danh mục tuyến tour du lịch Bạc Liêu được đồng bộ trực tiếp từ SQL Server" FontSize="11.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                            <TextBlock Text="SỐ TOUR HIỆN TẠI" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Toàn bộ danh mục tuyến tour du lịch Bạc Liêu được đồng bộ trực tiếp từ SQL Server" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                         </StackPanel>
 
                         <!-- Badge đếm số lượng tour & Nút cuộn lên Form -->
                         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                            <Border Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="12" Padding="14,6,16,6" Margin="0,0,10,0">
-                                <TextBlock x:Name="lblTongBanGhi" Text="Số Tour hiện tại: 0 tour" FontSize="12.5" FontWeight="Bold" Foreground="#059669"/>
+                            <Border Background="{DynamicResource BadgeSuccessBgBrush}" BorderBrush="{DynamicResource BadgeSuccessBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14,6,16,6" Margin="0,0,10,0">
+                                <TextBlock x:Name="lblTongBanGhi" Text="Số Tour hiện tại: 0 tour" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource BadgeSuccessTextBrush}"/>
                             </Border>
 
                             <Button x:Name="btnCuonLenForm"
                                     ToolTip="Cuộn nhanh lên form nhập liệu"
-                                    Background="#F1F5F9"
-                                    BorderBrush="#CBD5E1"
+                                    Background="{DynamicResource SurfaceHoverBrush}"
+                                    BorderBrush="{DynamicResource InputBorderBrush}"
                                     BorderThickness="1"
                                     Cursor="Hand"
                                     Height="32"
@@ -274,12 +272,12 @@
                                     <ControlTemplate TargetType="Button">
                                         <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
                                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                                <Path Width="10" Height="10" Stretch="Uniform" Fill="#475569" Data="{StaticResource IconChevronDown}" RenderTransformOrigin="0.5,0.5" Margin="0,0,6,0">
+                                                <Path Width="10" Height="10" Stretch="Uniform" Fill="{DynamicResource TextSecondaryBrush}" Data="{StaticResource IconChevronDown}" RenderTransformOrigin="0.5,0.5" Margin="0,0,6,0">
                                                     <Path.RenderTransform>
                                                         <RotateTransform Angle="180"/>
                                                     </Path.RenderTransform>
                                                 </Path>
-                                                <TextBlock Text="Lên form nhập" FontSize="11.5" FontWeight="SemiBold" Foreground="#475569"/>
+                                                <TextBlock Text="Lên form nhập" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                             </StackPanel>
                                         </Border>
                                     </ControlTemplate>
@@ -299,13 +297,13 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <TextBlock Grid.Column="0" Text="Tìm kiếm nhanh:" VerticalAlignment="Center" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,10,0"/>
+                        <TextBlock Grid.Column="0" Text="Tìm kiếm nhanh:" VerticalAlignment="Center" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,0"/>
                         <TextBox x:Name="txtTimKiem"
                                  Grid.Column="1"
                                  Style="{StaticResource ModernTextBoxStyle}"
                                  Tag="Tìm theo mã, tên hoặc phân loại tour..."/>
 
-                        <TextBlock Grid.Column="3" Text="Lọc trạng thái:" VerticalAlignment="Center" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,10,0"/>
+                        <TextBlock Grid.Column="3" Text="Lọc trạng thái:" VerticalAlignment="Center" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,0"/>
                         <ComboBox x:Name="cboLocTrangThai" Grid.Column="4" Style="{StaticResource ModernComboBoxStyle}"/>
                     </Grid>
 

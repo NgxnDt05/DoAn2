@@ -39,7 +39,7 @@ Tài liệu này cung cấp toàn cảnh kiến trúc kỹ thuật, quy ước t
 ```
 
 - **Auth & Session Layer**: `App.xaml.cs` mở `LoginWindow` trước khi vào `MainWindow`, lưu phiên tại `Services/UserSession.cs` (`TaiKhoanModel`), hỗ trợ đăng xuất chuyển tài khoản, tự động gán `NguoiTao` khi lập phiếu đăng ký tour.
-- **Role-based Navigation & Global Search**: `MainWindow.ApplyRolePermissions()` ẩn/hiện 9 mục menu theo `VaiTro` (`Admin`, `DieuHanh`, `KeToan`, `KinhDoanh`, `HuongDanVien`); thanh tìm kiếm nhanh `txtGlobalSearch` trên Top Header gợi ý tức thời xuyên qua các phân hệ theo đúng quyền hiện hành và điều hướng thẳng khi chọn.
+- **Role-based Navigation & Global Search**: `MainWindow.ApplyRolePermissions()` ẩn/hiện 9 mục menu theo `VaiTro` (`Admin`, `NhanVien`, `KeToan`, `HuongDanVien`); thanh tìm kiếm nhanh `txtGlobalSearch` trên Top Header gợi ý tức thời xuyên qua các phân hệ theo đúng quyền hiện hành và điều hướng thẳng khi chọn.
 - **View Caching & Live Refresh**: `Dictionary<string, UserControl> _viewCache` giữ trạng thái màn hình kết hợp hiệu ứng Fade-in + Slide-up (`0.25s`, `CubicEase`), đồng thời `DashboardView.RefreshData()` và sự kiện `IsVisibleChanged` trên các màn hình nghiệp vụ tự động đồng bộ lại số liệu mới nhất từ SQL Server.
 - **Centralized Data, Pre-Packaged Tour & Auto-Sync Layer**:
   - `Services/DatabaseService.cs` (Singleton, dùng `Microsoft.Data.SqlClient 7.1.2` kết nối `Server=.;Database=QL_TOUR_BAC_LIEU;Integrated Security=True;TrustServerCertificate=True;`).
@@ -63,6 +63,12 @@ d:\BLU\QuanLyTourDuLich-test\
 │
 ├── Database/                                  # CƠ SỞ DỮ LIỆU SQL SERVER
 │   └── Database_BacLieuTour.sql               # Script 20 bảng, 2 Trigger, 1 SP & dữ liệu tự đồng bộ
+│
+├── TourManagerPro_Setup.exe                   # Bộ cài đặt Windows 1 chạm (Self-Contained .NET 8 + Auto Init DB)
+│
+├── Installer/                                 # ĐÓNG GÓI BỘ CÀI ĐẶT WINDOWS (INNO SETUP 6)
+│   ├── TourManagerPro.iss                     # Script tạo TourManagerPro_Setup.exe ở thư mục gốc
+│   └── build-setup.ps1                        # Script 1 chạm: dotnet publish win-x64 -> ISCC.exe
 │
 └── TourManagerPro/                            # SOLUTION CHÍNH: WPF (.NET 8.0)
     ├── TourManagerPro.sln
@@ -100,8 +106,10 @@ d:\BLU\QuanLyTourDuLich-test\
     │
     ├── Services/
     │   ├── DatabaseService.cs                 # Singleton CRUD toàn bộ nghiệp vụ, Bảng kê chi tiết 5 khoản phí & SP
+    │   ├── DatabaseService.AutoBootstrap.cs   # Tự dò SQL Server (., .\SQLEXPRESS, LocalDB) & tự khởi tạo QL_TOUR_BAC_LIEU
     │   ├── DatabaseService.TourPackage.cs     # Cấu hình gói dịch vụ Tour trọn gói (TOUR_KHACHSAN, TOUR_NHAHANG) & sinh dịch vụ tự động
-    │   ├── DatabaseService.SqlScriptSync.cs   # Tự động đồng bộ 20 bảng SQL Server -> Database_BacLieuTour.sql
+    │   ├── DatabaseService.SqlScriptSync.cs   # Đồng bộ 20 bảng SQL -> Database_BacLieuTour.sql & Sao lưu CSDL (.sql / .bak)
+    │   ├── ThemeManager.cs                    # Quản lý chế độ hiển thị Sáng / Tối toàn cục (DynamicResource) & lưu cấu hình cục bộ
     │   └── UserSession.cs                     # Lưu phiên tài khoản đăng nhập & ghi nhớ tên đăng nhập
     │
     └── Views/
@@ -126,7 +134,7 @@ d:\BLU\QuanLyTourDuLich-test\
 
 Script gốc tại [Database/Database_BacLieuTour.sql](Database/Database_BacLieuTour.sql) gồm **20 bảng**, **2 Trigger nghiệp vụ** và **1 Stored Procedure báo cáo**:
 
-- **Quản trị người dùng**: `TAIKHOAN` (vai trò: `Admin`, `DieuHanh`, `KeToan`, `KinhDoanh`, `HuongDanVien`; tài khoản mẫu: `admin`, `dieuhanh`, `ketoan`, `kinhdoanh`, `hdv` — mật khẩu `123456`).
+- **Quản trị người dùng**: `TAIKHOAN` (4 vai trò chính thức: `Admin`, `NhanVien`, `KeToan`, `HuongDanVien`; tài khoản mẫu: `admin`, `nhanvien`, `ketoan`, `hdv` — mật khẩu `123456`).
 - **Tour trọn gói & Đăng ký**:
   - `TOUR` (7 tour chuẩn đa dạng `TOUR001`–`TOUR007`, bổ sung `SoKhachTieuChuan`, `MaHDVMacDinh`, `ThuLaoHdvNgay`, `LoaiPhuongTienMacDinh`, `ChiPhiXeNgay`, `TyLeLoiNhuan`).
   - **`TOUR_KHACHSAN`** & **`TOUR_NHAHANG`**: Cấu hình đối tác lưu trú và thực đơn nhà hàng chuẩn gắn sẵn vào từng chương trình Tour.
@@ -174,13 +182,15 @@ Script gốc tại [Database/Database_BacLieuTour.sql](Database/Database_BacLieu
 
 ### 5.1. Đăng nhập (`LoginWindow`) & Shell Tài khoản (`MainWindow`)
 - **Đăng nhập**: Split-card 2 cột; nửa trái hiển thị poster hoàng hôn Cánh đồng Điện Gió Bạc Liêu + logo tròn mới ở góc trên trái; nửa phải chứa pill trạng thái SQL Server, form đăng nhập (ẩn/hiện mật khẩu, cảnh báo Caps Lock, ghi nhớ username, rung khi sai) và các nút điền nhanh tài khoản phân quyền.
-- **Footer Sidebar (Phương án 1)**: Hiển thị động Avatar viết tắt (2 từ cuối tên Việt), Họ tên, Badge Vai trò và Email; thu gọn Sidebar xuống `65px` vẫn giữ gọn Avatar và icon Đăng xuất. Click thẻ tài khoản mở Modal xem hồ sơ & **Đổi mật khẩu (băm SHA-256)**.
-- **Phân quyền 9 Menu theo `VaiTro`**:
-  - `Admin`: Toàn bộ 9 màn hình.
-  - `DieuHanh`: 8 màn hình điều hành (ẩn `BaoCaoView`).
-  - `KinhDoanh`: Dashboard, Đăng ký Tour của Khách, Quản lý Tour, Chi Tiết Tour, Di tích & Thắng cảnh.
-  - `KeToan`: Dashboard, Đăng ký Tour (cọc/công nợ/hóa đơn), Khách sạn, Nhà hàng, Báo biểu & Doanh thu.
-  - `HuongDanVien`: Dashboard, Chi Tiết Tour (chỉ xem), Phân công HDV, Di tích & Thắng cảnh.
+- **Footer Sidebar (Phương án 1)**: Hiển thị động Avatar viết tắt (2 từ cuối tên Việt), Họ tên, Badge Vai trò và Email; bên dưới gồm nút **Đăng xuất hệ thống** và nút bánh răng **Cài đặt (`btnSettings`)** đặt bên phải (khi thu gọn Sidebar xuống `65px`, nút bánh răng tự xếp gọn bên dưới nút Đăng xuất). Click thẻ tài khoản mở Modal xem hồ sơ & **Đổi mật khẩu (băm SHA-256)**.
+- **Modal Cài đặt hệ thống (`pnlSettingsModal` — gọn `390px`)**:
+  - **Chế độ hiển thị Sáng / Tối**: Chuyển tức thời toàn bộ giao diện qua `{DynamicResource}` (`Services/ThemeManager.cs`) và lưu lựa chọn tại `%LocalAppData%\TourManagerPro\theme.txt`.
+  - **Sao lưu dữ liệu (Backup CSDL)**: Xuất bản sao lưu toàn bộ CSDL `QL_TOUR_BAC_LIEU` (20 bảng) ra định dạng kịch bản `.sql` đầy đủ hoặc tệp nhị phân SQL Server `.bak` (`DatabaseService.BackupDatabase`), hiển thị kết quả nội tuyến kèm nút mở thư mục chứa tệp sao lưu.
+- **Phân quyền 9 Menu theo `VaiTro` (4 vai trò chính thức)**:
+  - `Admin` (`admin`): Toàn bộ 9 màn hình.
+  - `NhanVien` (`nhanvien`): 8 màn hình điều hành — thừa hưởng trọn vẹn phân quyền từ `DieuHanh` cũ (ẩn `BaoCaoView`).
+  - `KeToan` (`ketoan`): 3 màn hình — Tổng quan, Đăng ký Tour của Khách (chỉ xem: ẩn Thêm/Cập nhật/Xóa, chỉ giữ `Làm mới` & `In Hóa đơn PDF`) và Báo biểu & Doanh thu.
+  - `HuongDanVien` (`hdv`): 4 màn hình ở chế độ chỉ xem — Tổng quan, Chi Tiết Tour (kèm In Brochure PDF), Phân công HDV (ẩn tab CRUD HDV), Di tích & Thắng cảnh.
 
 ### 5.2. Tổng quan Điều hành (`DashboardView` + `KpiDetailWindow`)
 - **4 Thẻ KPI (100% SQL Server thật, tự đồng bộ qua `RefreshData()`)**:

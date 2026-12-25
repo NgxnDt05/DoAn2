@@ -22,15 +22,32 @@ namespace TourManagerPro.Views
         private DispatcherTimer? _toastTimer;
         private bool _isInitialized = false;
         private bool _isFillingForm = false;
+        private bool _isReadOnlyRole = false;
 
         public BookingTourView()
         {
             InitializeComponent();
             InitializeDataSources();
+            ApplyRolePermissions();
             LoadData();
             RegisterEvents();
             ResetForm(xoaChon: true, showToast: false);
             _isInitialized = true;
+        }
+
+        private void ApplyRolePermissions()
+        {
+            string role = UserSession.CurrentUser?.VaiTro ?? "Admin";
+            bool canModify = role is "Admin" or "NhanVien";
+            _isReadOnlyRole = !canModify;
+
+            if (_isReadOnlyRole)
+            {
+                // Kế toán chỉ theo dõi phiếu đăng ký & In Hóa đơn (PDF): ẩn Thêm, Cập nhật, Xóa; giữ Làm mới và In Hóa đơn
+                btnThem.Visibility = Visibility.Collapsed;
+                btnCapNhat.Visibility = Visibility.Collapsed;
+                btnXoa.Visibility = Visibility.Collapsed;
+            }
         }
 
         public void SelectTourForNewBooking(string maTour)
@@ -349,7 +366,9 @@ namespace TourManagerPro.Views
                 txtChiPhiPhuongTien.Text = dk.ChiPhiPhuongTien.ToString("#,##0");
                 txtGhiChu.Text = dk.GhiChu == "không có" ? "" : dk.GhiChu;
 
-                lblModeHint.Text = $"Chế độ: Đang xem phiếu đặt [{dk.MaDK}] của [{dk.TenDoan}] - Bấm Cập nhật để lưu";
+                lblModeHint.Text = _isReadOnlyRole
+                    ? $"Chế độ Kế toán: Đang xem phiếu [{dk.MaDK}] của [{dk.TenDoan}] — Bấm 'In Hóa đơn (PDF)' để xuất hóa đơn"
+                    : $"Chế độ: Đang xem phiếu đặt [{dk.MaDK}] của [{dk.TenDoan}] - Bấm Cập nhật để lưu";
             }
             finally
             {
@@ -408,7 +427,9 @@ namespace TourManagerPro.Views
 
             TinhToanChiPhi();
             CapNhatChiPhiPhuongTien();
-            lblModeHint.Text = "Chế độ: Đang lập phiếu đăng ký mới (Chọn tour và nhập khách)";
+            lblModeHint.Text = _isReadOnlyRole
+                ? "Chế độ Kế toán (Chỉ xem): Chọn một phiếu trong bảng bên dưới để theo dõi thông tin và In Hóa đơn (PDF)"
+                : "Chế độ: Đang lập phiếu đăng ký mới (Chọn tour và nhập khách)";
             txtHoTenKhach.Focus();
 
             if (showToast) ShowToast("Đã làm mới form đăng ký tour!", isError: false);
@@ -711,7 +732,7 @@ namespace TourManagerPro.Views
                 if (chkTuDongSinhDichVu.IsChecked == true)
                 {
                     var (ksCnt, nhCnt, summary) = _dbService.AutoCreatePackageServicesForBooking(newBooking);
-                    if (ksCnt > 0 || nhCnt > 0)
+                    if (!string.IsNullOrEmpty(summary))
                     {
                         autoSvcNote = $" & tự động tạo {summary} theo gói Tour";
                     }

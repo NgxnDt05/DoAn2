@@ -50,8 +50,8 @@ namespace TourManagerPro.Views
         private void ApplyRolePermissions()
         {
             string role = UserSession.CurrentUser?.VaiTro ?? "Admin";
-            bool canEditPackage = role is "Admin" or "DieuHanh";
-            bool canBookTour = role is "Admin" or "DieuHanh" or "KinhDoanh" or "KeToan";
+            bool canEditPackage = role is "Admin" or "NhanVien";
+            bool canBookTour = role is "Admin" or "NhanVien";
 
             if (!canEditPackage)
             {

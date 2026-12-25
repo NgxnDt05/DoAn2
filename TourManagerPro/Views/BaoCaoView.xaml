@@ -20,16 +20,16 @@
         </Style>
 
         <Style x:Key="CostCardClickableStyle" TargetType="Border">
-            <Setter Property="Background" Value="#F8FAFC"/>
-            <Setter Property="BorderBrush" Value="#E2E8F0"/>
+            <Setter Property="Background" Value="{DynamicResource SurfaceSubtleBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="CornerRadius" Value="10"/>
             <Setter Property="Padding" Value="12,11"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#F1F5F9"/>
-                    <Setter Property="BorderBrush" Value="#94A3B8"/>
+                    <Setter Property="Background" Value="{DynamicResource SurfaceHoverBrush}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentSkyBrush}"/>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -38,7 +38,7 @@
             <Setter Property="Height" Value="7"/>
             <Setter Property="Minimum" Value="0"/>
             <Setter Property="Maximum" Value="100"/>
-            <Setter Property="Background" Value="#E2E8F0"/>
+            <Setter Property="Background" Value="{DynamicResource ProgressTrackBgBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -77,7 +77,7 @@
                 </Border>
 
                 <!-- 1. BỘ LỌC THỜI GIAN, PHÂN TÍCH & XUẤT BÁO BIỂU -->
-                <Border Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,18" Effect="{StaticResource CardDropShadow}">
+                <Border Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,18" Effect="{StaticResource CardDropShadow}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -92,11 +92,11 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0" Orientation="Vertical">
-                                <TextBlock Text="BÁO BIỂU DOANH THU, BẢNG KÊ CHI TIẾT CHI PHÍ &amp; PHÂN TÍCH LỢI NHUẬN" FontSize="16.5" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Tổng hợp từ SQL Server, bóc tách từng khoản phí (Khách sạn, Nhà hàng, HDV, Xe, Vé thắng cảnh) và đối soát dòng tiền công nợ" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                                <TextBlock Text="BÁO BIỂU DOANH THU, BẢNG KÊ CHI TIẾT CHI PHÍ &amp; PHÂN TÍCH LỢI NHUẬN" FontSize="16.5" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Tổng hợp từ SQL Server, bóc tách từng khoản phí (Khách sạn, Nhà hàng, HDV, Xe, Vé thắng cảnh) và đối soát dòng tiền công nợ" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
 
-                            <Border Grid.Column="1" Background="#F1F5F9" CornerRadius="10" Padding="4" VerticalAlignment="Center" Margin="16,0,0,0">
+                            <Border Grid.Column="1" Background="{DynamicResource TabTrackBgBrush}" CornerRadius="10" Padding="4" VerticalAlignment="Center" Margin="16,0,0,0">
                                 <StackPanel Orientation="Horizontal">
                                     <RadioButton x:Name="rdoKyHomNay" Content="Hôm nay" GroupName="QuickPeriod" Style="{StaticResource PeriodPillStyle}"/>
                                     <RadioButton x:Name="rdoKyThangNay" Content="Tháng này" GroupName="QuickPeriod" Style="{StaticResource PeriodPillStyle}"/>
@@ -122,27 +122,27 @@
                             </Grid.ColumnDefinitions>
 
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="TỪ NGÀY KHỞI HÀNH" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="TỪ NGÀY KHỞI HÀNH" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <DatePicker x:Name="dpTuNgay" Style="{StaticResource ModernDatePickerStyle}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="ĐẾN NGÀY KHỞI HÀNH" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="ĐẾN NGÀY KHỞI HÀNH" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <DatePicker x:Name="dpDenNgay" Style="{StaticResource ModernDatePickerStyle}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="4">
-                                <TextBlock Text="PHÂN LOẠI TOUR" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="PHÂN LOẠI TOUR" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <ComboBox x:Name="cboLocPhanLoai" Style="{StaticResource ModernComboBoxStyle}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="6">
-                                <TextBlock Text="HIỆU QUẢ / CÔNG NỢ" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="HIỆU QUẢ / CÔNG NỢ" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <ComboBox x:Name="cboLocHieuQua" Style="{StaticResource ModernComboBoxStyle}"/>
                             </StackPanel>
 
                             <StackPanel Grid.Column="8">
-                                <TextBlock Text="TÌM KIẾM NHANH" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="TÌM KIẾM NHANH" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <TextBox x:Name="txtTimKiem" Style="{StaticResource ModernTextBoxStyle}" Tag="Mã ĐK, tên đoàn, tên tour..."/>
                             </StackPanel>
                         </Grid>
@@ -158,14 +158,14 @@
                                 <CheckBox x:Name="chkBaoGomDaHuy"
                                           Content="Bao gồm đoàn 'Đã hủy' (0 đ)"
                                           FontSize="12.5"
-                                          Foreground="{StaticResource TextSecondaryBrush}"
+                                          Foreground="{DynamicResource TextSecondaryBrush}"
                                           VerticalAlignment="Center"
                                           Margin="0,0,18,0"/>
                                 <CheckBox x:Name="chkChiTourHoanThanh"
                                           Content="Chỉ thống kê Tour 'Đã hoàn thành'"
                                           FontSize="12.5"
                                           FontWeight="SemiBold"
-                                          Foreground="#0369A1"
+                                          Foreground="{DynamicResource AccentLinkTextBrush}"
                                           VerticalAlignment="Center"/>
                             </StackPanel>
 
@@ -194,46 +194,46 @@
                     <!-- KPI 1: DOANH THU HỢP ĐỒNG -->
                     <Border Grid.Column="0" Style="{StaticResource KpiCardStyle}">
                         <StackPanel>
-                            <TextBlock Text="DOANH THU HỢP ĐỒNG" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="DOANH THU HỢP ĐỒNG" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                             <TextBlock x:Name="lblTongDoanhThu" Text="0 đ" FontSize="20.5" FontWeight="Bold" Foreground="#0284C7" Margin="0,7,0,4"/>
-                            <TextBlock x:Name="lblSoDoanTour" Text="0 đoàn • 0 lượt khách" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock x:Name="lblDoanhThuBinhQuan" Text="TB: 0 đ / khách" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="lblSoDoanTour" Text="0 đoàn • 0 lượt khách" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="lblDoanhThuBinhQuan" Text="TB: 0 đ / khách" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Border>
 
                     <!-- KPI 2: THỰC THU & CÔNG NỢ -->
                     <Border Grid.Column="2" Style="{StaticResource KpiCardStyle}">
                         <StackPanel>
-                            <TextBlock Text="ĐÃ THU (CỌC / QUYẾT TOÁN)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="ĐÃ THU (CỌC / QUYẾT TOÁN)" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                             <TextBlock x:Name="lblTongDaThu" Text="0 đ" FontSize="20.5" FontWeight="Bold" Foreground="#7C3AED" Margin="0,7,0,4"/>
                             <TextBlock x:Name="lblTongConLai" Text="Còn phải thu: 0 đ" FontSize="11.5" FontWeight="SemiBold" Foreground="#D97706"/>
-                            <TextBlock x:Name="lblPhanBoThanhToan" Text="CK: 0 đ • TM: 0 đ" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                            <TextBlock x:Name="lblPhanBoThanhToan" Text="CK: 0 đ • TM: 0 đ" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
                         </StackPanel>
                     </Border>
 
                     <!-- KPI 3: TỔNG CHI PHÍ VẬN HÀNH -->
                     <Border Grid.Column="4" Style="{StaticResource KpiCardStyle}">
                         <StackPanel>
-                            <TextBlock Text="CHI PHÍ VẬN HÀNH (5 HẠNG MỤC)" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="CHI PHÍ VẬN HÀNH (5 HẠNG MỤC)" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                             <TextBlock x:Name="lblTongChiPhi" Text="0 đ" FontSize="20.5" FontWeight="Bold" Foreground="#D97706" Margin="0,7,0,4"/>
-                            <TextBlock x:Name="lblTyTrongChiPhi" Text="Chiếm 0.0% doanh thu" FontSize="11.5" FontWeight="SemiBold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock x:Name="lblChiPhiBinhQuan" Text="TB: 0 đ / khách • 0 khoản phí" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="lblTyTrongChiPhi" Text="Chiếm 0.0% doanh thu" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="lblChiPhiBinhQuan" Text="TB: 0 đ / khách • 0 khoản phí" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Border>
 
                     <!-- KPI 4: LỢI NHUẬN GỘP -->
                     <Border Grid.Column="6" Style="{StaticResource KpiCardStyle}">
                         <StackPanel>
-                            <TextBlock Text="LỢI NHUẬN GỘP KINH DOANH" FontSize="11" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}"/>
+                            <TextBlock Text="LỢI NHUẬN GỘP KINH DOANH" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                             <TextBlock x:Name="lblLoiNhuanGop" Text="0 đ" FontSize="20.5" FontWeight="Bold" Foreground="#059669" Margin="0,7,0,4"/>
                             <TextBlock x:Name="lblTySuatLoiNhuan" Text="Tỷ suất lợi nhuận: 0.0%" FontSize="11.5" FontWeight="SemiBold" Foreground="#059669"/>
-                            <TextBlock x:Name="lblLoiNhuanBinhQuan" Text="TB lãi: 0 đ / khách" FontSize="11" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,2,0,0"/>
+                            <TextBlock x:Name="lblLoiNhuanBinhQuan" Text="TB lãi: 0 đ / khách" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,2,0,0"/>
                         </StackPanel>
                     </Border>
                 </Grid>
 
                 <!-- 3. DẢI CƠ CẤU 5 HẠNG MỤC CHI PHÍ (CLICK ĐỂ LỌC NHANH BẢNG KÊ CHI TIẾT) -->
-                <Border Grid.Row="2" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="20,16" Margin="0,0,0,18" Effect="{StaticResource CardDropShadow}">
+                <Border Grid.Row="2" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="20,16" Margin="0,0,0,18" Effect="{StaticResource CardDropShadow}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -241,7 +241,7 @@
                         </Grid.RowDefinitions>
 
                         <Grid Grid.Row="0" Margin="0,0,0,12">
-                            <TextBlock Text="CƠ CẤU CHI PHÍ VẬN HÀNH THEO 5 HẠNG MỤC (NHẤN VÀO TỪNG THẺ ĐỂ XEM BẢNG KÊ CHI TIẾT KHOẢN PHÍ)" FontSize="13" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
+                            <TextBlock Text="CƠ CẤU CHI PHÍ VẬN HÀNH THEO 5 HẠNG MỤC (NHẤN VÀO TỪNG THẺ ĐỂ XEM BẢNG KÊ CHI TIẾT KHOẢN PHÍ)" FontSize="13" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
                             <TextBlock x:Name="lblTongSoKhoanPhi" Text="0 khoản phí chi tiết" FontSize="12" FontWeight="SemiBold" Foreground="#0284C7" HorizontalAlignment="Right"/>
                         </Grid>
 
@@ -262,11 +262,11 @@
                             <Border x:Name="cardCostKs" Grid.Column="0" Style="{StaticResource CostCardClickableStyle}" ToolTip="Nhấn để xem toàn bộ phiếu đặt phòng Khách sạn">
                                 <StackPanel>
                                     <Grid>
-                                        <TextBlock Text="🏨 Khách sạn" FontSize="12" FontWeight="Bold" Foreground="#0369A1"/>
+                                        <TextBlock Text="🏨 Khách sạn" FontSize="12" FontWeight="Bold" Foreground="#0EA5E9"/>
                                         <TextBlock x:Name="lblPctKs" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#0284C7" HorizontalAlignment="Right"/>
                                     </Grid>
-                                    <TextBlock x:Name="lblCostKs" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,2"/>
-                                    <TextBlock x:Name="lblMetaKs" Text="0 phiếu • 0 đ/khách" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,7"/>
+                                    <TextBlock x:Name="lblCostKs" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,2"/>
+                                    <TextBlock x:Name="lblMetaKs" Text="0 phiếu • 0 đ/khách" FontSize="10.8" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,7"/>
                                     <ProgressBar x:Name="pbCostKs" Value="0" Foreground="#0284C7" Style="{StaticResource CostProgressBarStyle}"/>
                                 </StackPanel>
                             </Border>
@@ -275,11 +275,11 @@
                             <Border x:Name="cardCostNh" Grid.Column="2" Style="{StaticResource CostCardClickableStyle}" ToolTip="Nhấn để xem toàn bộ phiếu đặt bàn Nhà hàng">
                                 <StackPanel>
                                     <Grid>
-                                        <TextBlock Text="🍽 Nhà hàng" FontSize="12" FontWeight="Bold" Foreground="#B45309"/>
+                                        <TextBlock Text="🍽 Nhà hàng" FontSize="12" FontWeight="Bold" Foreground="#F59E0B"/>
                                         <TextBlock x:Name="lblPctNh" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#D97706" HorizontalAlignment="Right"/>
                                     </Grid>
-                                    <TextBlock x:Name="lblCostNh" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,2"/>
-                                    <TextBlock x:Name="lblMetaNh" Text="0 bữa • 0 đ/khách" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,7"/>
+                                    <TextBlock x:Name="lblCostNh" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,2"/>
+                                    <TextBlock x:Name="lblMetaNh" Text="0 bữa • 0 đ/khách" FontSize="10.8" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,7"/>
                                     <ProgressBar x:Name="pbCostNh" Value="0" Foreground="#D97706" Style="{StaticResource CostProgressBarStyle}"/>
                                 </StackPanel>
                             </Border>
@@ -288,11 +288,11 @@
                             <Border x:Name="cardCostXe" Grid.Column="4" Style="{StaticResource CostCardClickableStyle}" ToolTip="Nhấn để xem chi tiết Phương tiện xe từng đoàn">
                                 <StackPanel>
                                     <Grid>
-                                        <TextBlock Text="🚌 Phương tiện xe" FontSize="12" FontWeight="Bold" Foreground="#047857"/>
+                                        <TextBlock Text="🚌 Phương tiện xe" FontSize="12" FontWeight="Bold" Foreground="#10B981"/>
                                         <TextBlock x:Name="lblPctXe" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#10B981" HorizontalAlignment="Right"/>
                                     </Grid>
-                                    <TextBlock x:Name="lblCostXe" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,2"/>
-                                    <TextBlock x:Name="lblMetaXe" Text="0 xe • 0 đ/khách" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,7"/>
+                                    <TextBlock x:Name="lblCostXe" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,2"/>
+                                    <TextBlock x:Name="lblMetaXe" Text="0 xe • 0 đ/khách" FontSize="10.8" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,7"/>
                                     <ProgressBar x:Name="pbCostXe" Value="0" Foreground="#10B981" Style="{StaticResource CostProgressBarStyle}"/>
                                 </StackPanel>
                             </Border>
@@ -301,11 +301,11 @@
                             <Border x:Name="cardCostHdv" Grid.Column="6" Style="{StaticResource CostCardClickableStyle}" ToolTip="Nhấn để xem chi tiết Thù lao Hướng dẫn viên">
                                 <StackPanel>
                                     <Grid>
-                                        <TextBlock Text="🧭 Thù lao HDV" FontSize="12" FontWeight="Bold" Foreground="#6D28D9"/>
+                                        <TextBlock Text="🧭 Thù lao HDV" FontSize="12" FontWeight="Bold" Foreground="#8B5CF6"/>
                                         <TextBlock x:Name="lblPctHdv" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#7C3AED" HorizontalAlignment="Right"/>
                                     </Grid>
-                                    <TextBlock x:Name="lblCostHdv" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,2"/>
-                                    <TextBlock x:Name="lblMetaHdv" Text="0 lượt • 0 đ/khách" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,7"/>
+                                    <TextBlock x:Name="lblCostHdv" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,2"/>
+                                    <TextBlock x:Name="lblMetaHdv" Text="0 lượt • 0 đ/khách" FontSize="10.8" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,7"/>
                                     <ProgressBar x:Name="pbCostHdv" Value="0" Foreground="#7C3AED" Style="{StaticResource CostProgressBarStyle}"/>
                                 </StackPanel>
                             </Border>
@@ -314,11 +314,11 @@
                             <Border x:Name="cardCostVe" Grid.Column="8" Style="{StaticResource CostCardClickableStyle}" ToolTip="Nhấn để xem chi tiết Vé thắng cảnh &amp; Di tích">
                                 <StackPanel>
                                     <Grid>
-                                        <TextBlock Text="🎟 Vé thắng cảnh" FontSize="12" FontWeight="Bold" Foreground="#BE185D"/>
+                                        <TextBlock Text="🎟 Vé thắng cảnh" FontSize="12" FontWeight="Bold" Foreground="#EC4899"/>
                                         <TextBlock x:Name="lblPctVe" Text="0.0%" FontSize="12" FontWeight="Bold" Foreground="#EC4899" HorizontalAlignment="Right"/>
                                     </Grid>
-                                    <TextBlock x:Name="lblCostVe" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,4,0,2"/>
-                                    <TextBlock x:Name="lblMetaVe" Text="0 điểm • 0 đ/khách" FontSize="10.8" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,7"/>
+                                    <TextBlock x:Name="lblCostVe" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,4,0,2"/>
+                                    <TextBlock x:Name="lblMetaVe" Text="0 điểm • 0 đ/khách" FontSize="10.8" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,7"/>
                                     <ProgressBar x:Name="pbCostVe" Value="0" Foreground="#EC4899" Style="{StaticResource CostProgressBarStyle}"/>
                                 </StackPanel>
                             </Border>
@@ -327,7 +327,7 @@
                 </Border>
 
                 <!-- 4. SUB-TAB SWITCHER (3 TAB BÁO BIỂU) -->
-                <Border Grid.Row="3" Background="#E2E8F0" CornerRadius="10" Padding="4" HorizontalAlignment="Left" Margin="0,0,0,16">
+                <Border Grid.Row="3" Background="{DynamicResource TabTrackBgBrush}" BorderBrush="{DynamicResource TabTrackBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4" HorizontalAlignment="Left" Margin="0,0,0,16">
                     <StackPanel Orientation="Horizontal">
                         <RadioButton x:Name="tabChiTietDoan" Content="📊 Tổng hợp theo Đoàn" GroupName="BaoCaoSubTabs" IsChecked="True" Padding="18,8" Style="{StaticResource KpiDetailTabStyle}"/>
                         <RadioButton x:Name="tabBangKeChiPhi" Content="🧾 Bảng kê Chi tiết từng Khoản Phí" GroupName="BaoCaoSubTabs" Padding="18,8" Style="{StaticResource KpiDetailTabStyle}"/>
@@ -337,7 +337,7 @@
 
                 <!-- 5A. TAB 1: BẢNG TỔNG HỢP DOANH THU & 5 KHOẢN CHI PHÍ THEO ĐOÀN -->
                 <Grid x:Name="pnlTabDoan" Grid.Row="4" Visibility="Visible">
-                    <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
+                    <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -351,10 +351,10 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="TỔNG HỢP DOANH SỐ, CÔNG NỢ VÀ 5 KHOẢN CHI PHÍ THEO ĐOÀN KHÁCH" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                    <TextBlock Text="Nhấp đúp vào một dòng (hoặc bấm 'Chi tiết đoàn') để xem bảng kê chi tiết từng phiếu đặt phòng, bữa ăn, HDV, xe và vé thắng cảnh của đoàn đó" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                    <TextBlock Text="TỔNG HỢP DOANH SỐ, CÔNG NỢ VÀ 5 KHOẢN CHI PHÍ THEO ĐOÀN KHÁCH" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Nhấp đúp vào một dòng (hoặc bấm 'Chi tiết đoàn') để xem bảng kê chi tiết từng phiếu đặt phòng, bữa ăn, HDV, xe và vé thắng cảnh của đoàn đó" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                                 </StackPanel>
-                                <TextBlock x:Name="lblTongBanGhi" Grid.Column="1" Text="Hiển thị: 0 đoàn" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="lblTongBanGhi" Grid.Column="1" Text="Hiển thị: 0 đoàn" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             </Grid>
 
                             <DataGrid x:Name="dgvBaoCao" Grid.Row="1" MinHeight="380" MaxHeight="540" ScrollViewer.HorizontalScrollBarVisibility="Visible" CanUserResizeColumns="True" Style="{StaticResource ModernDataGridStyle}">
@@ -546,11 +546,11 @@
                             </DataGrid>
 
                             <!-- FOOTER SUMMARY BAR TAB 1 -->
-                            <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,12,0,0">
+                            <Border Grid.Row="2" Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,12,0,0">
                                 <StackPanel>
                                     <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,0,4">
-                                        <TextBlock Text="TỔNG CỘNG ĐOÀN HOẠT ĐỘNG:" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                                        <TextBlock x:Name="lblSumKhach" Text="0 đoàn • 0 khách" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                        <TextBlock Text="TỔNG CỘNG ĐOÀN HOẠT ĐỘNG:" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                        <TextBlock x:Name="lblSumKhach" Text="0 đoàn • 0 khách" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="lblSumDoanhThu" Text="Doanh thu: 0 đ" FontSize="12" FontWeight="Bold" Foreground="#0284C7" Margin="0,0,16,0" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="lblSumDaThu" Text="Đã thu: 0 đ" FontSize="12" FontWeight="SemiBold" Foreground="#7C3AED" Margin="0,0,16,0" VerticalAlignment="Center"/>
                                         <TextBlock x:Name="lblSumConLai" Text="Còn lại: 0 đ" FontSize="12" FontWeight="SemiBold" Foreground="#D97706" Margin="0,0,16,0" VerticalAlignment="Center"/>
@@ -559,8 +559,8 @@
                                         <TextBlock x:Name="lblSumTySuat" Text="(0.0%)" FontSize="12" FontWeight="Bold" Foreground="#059669" VerticalAlignment="Center"/>
                                     </WrapPanel>
                                     <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                        <TextBlock Text="CHI TIẾT 5 KHOẢN PHÍ:" FontSize="11.2" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,12,0"/>
-                                        <TextBlock x:Name="lblSum5Costs" Text="KS: 0 đ  •  NH: 0 đ  •  HDV: 0 đ  •  Xe: 0 đ  •  Vé TC: 0 đ" FontSize="11.2" FontWeight="SemiBold" Foreground="#334155"/>
+                                        <TextBlock Text="CHI TIẾT 5 KHOẢN PHÍ:" FontSize="11.2" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,12,0"/>
+                                        <TextBlock x:Name="lblSum5Costs" Text="KS: 0 đ  •  NH: 0 đ  •  HDV: 0 đ  •  Xe: 0 đ  •  Vé TC: 0 đ" FontSize="11.2" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}"/>
                                     </WrapPanel>
                                 </StackPanel>
                             </Border>
@@ -570,7 +570,7 @@
 
                 <!-- 5B. TAB 2: BẢNG KÊ CHI TIẾT TỪNG KHOẢN PHÍ VẬN HÀNH -->
                 <Grid x:Name="pnlTabChiTietPhi" Grid.Row="4" Visibility="Collapsed">
-                    <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
+                    <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -586,14 +586,14 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="BẢNG KÊ CHI TIẾT TỪNG KHOẢN CHI PHÍ VẬN HÀNH (ĐỐI SOÁT ĐẾN TỪNG PHIẾU DỊCH VỤ &amp; ĐIỂM THAM QUAN)" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                    <TextBlock Text="Liệt kê từng phiếu đặt phòng KS, bữa ăn nhà hàng, lượt phân công HDV, xe vận chuyển và vé từng điểm tham quan kèm đơn giá, quy cách và tỷ trọng" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                    <TextBlock Text="BẢNG KÊ CHI TIẾT TỪNG KHOẢN CHI PHÍ VẬN HÀNH (ĐỐI SOÁT ĐẾN TỪNG PHIẾU DỊCH VỤ &amp; ĐIỂM THAM QUAN)" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Liệt kê từng phiếu đặt phòng KS, bữa ăn nhà hàng, lượt phân công HDV, xe vận chuyển và vé từng điểm tham quan kèm đơn giá, quy cách và tỷ trọng" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                                 </StackPanel>
-                                <TextBlock x:Name="lblTongKhoanPhiCount" Grid.Column="1" Text="Hiển thị: 0 khoản phí" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="lblTongKhoanPhiCount" Grid.Column="1" Text="Hiển thị: 0 khoản phí" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             </Grid>
 
                             <!-- Filter bar inside Tab 2 -->
-                            <Border Grid.Row="1" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,14">
+                            <Border Grid.Row="1" Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,14">
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="220"/>
@@ -605,7 +605,7 @@
 
                                     <ComboBox x:Name="cboLocNhomPhi" Grid.Column="0" Style="{StaticResource ModernComboBoxStyle}" Height="36"/>
                                     <TextBox x:Name="txtTimKiemPhi" Grid.Column="2" Style="{StaticResource ModernTextBoxStyle}" Height="36" Tag="Lọc theo đối tác, mã phiếu, tên khách sạn, nhà hàng, HDV, điểm tham quan..."/>
-                                    <CheckBox x:Name="chkAnPhiKhongDong" Grid.Column="4" Content="Ẩn khoản 0 đ (miễn phí / đã hủy)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                    <CheckBox x:Name="chkAnPhiKhongDong" Grid.Column="4" Content="Ẩn khoản 0 đ (miễn phí / đã hủy)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                 </Grid>
                             </Border>
 
@@ -695,12 +695,12 @@
                             </DataGrid>
 
                             <!-- Footer Summary Bar Tab 2 -->
-                            <Border Grid.Row="3" Background="#FFFBEB" BorderBrush="#FDE68A" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,12,0,0">
+                            <Border Grid.Row="3" Background="{DynamicResource BadgeWarnBgBrush}" BorderBrush="{DynamicResource BadgeWarnBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,12,0,0">
                                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="TỔNG BẢNG KÊ ĐANG LỌC:" FontSize="12" FontWeight="Bold" Foreground="#92400E" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="lblSumPhiItemsCount" Text="0 khoản mục" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="TỔNG BẢNG KÊ ĐANG LỌC:" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource BadgeWarnTextBrush}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="lblSumPhiItemsCount" Text="0 khoản mục" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="lblSumPhiGrandTotal" Text="Tổng tiền: 0 đ" FontSize="12.5" FontWeight="Bold" Foreground="#D97706" Margin="0,0,18,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="lblSumPhiBreakdown" Text="KS: 0 đ • NH: 0 đ • HDV: 0 đ • Xe: 0 đ • Vé: 0 đ" FontSize="11.5" FontWeight="SemiBold" Foreground="#475569" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="lblSumPhiBreakdown" Text="KS: 0 đ • NH: 0 đ • HDV: 0 đ • Xe: 0 đ • Vé: 0 đ" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                                 </WrapPanel>
                             </Border>
                         </Grid>
@@ -709,7 +709,7 @@
 
                 <!-- 5C. TAB 3: HIỆU QUẢ THEO CHƯƠNG TRÌNH TOUR -->
                 <Grid x:Name="pnlTabTour" Grid.Row="4" Visibility="Collapsed">
-                    <Border Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
+                    <Border Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto"/>
@@ -723,10 +723,10 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="PHÂN TÍCH HIỆU QUẢ KINH DOANH &amp; CƠ CẤU CHI PHÍ THEO TỪNG CHƯƠNG TRÌNH TOUR" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                    <TextBlock Text="Gom nhóm đầy đủ doanh thu, 5 khoản chi phí và tỷ suất sinh lời theo từng tuyến Tour (nhấp đúp vào 1 Tour để lọc nhanh các đoàn thuộc Tour đó)" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                    <TextBlock Text="PHÂN TÍCH HIỆU QUẢ KINH DOANH &amp; CƠ CẤU CHI PHÍ THEO TỪNG CHƯƠNG TRÌNH TOUR" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                    <TextBlock Text="Gom nhóm đầy đủ doanh thu, 5 khoản chi phí và tỷ suất sinh lời theo từng tuyến Tour (nhấp đúp vào 1 Tour để lọc nhanh các đoàn thuộc Tour đó)" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                                 </StackPanel>
-                                <TextBlock x:Name="lblTongTourCount" Grid.Column="1" Text="Hiển thị: 0 chương trình Tour" FontSize="12.5" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="lblTongTourCount" Grid.Column="1" Text="Hiển thị: 0 chương trình Tour" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             </Grid>
 
                             <DataGrid x:Name="dgvBaoCaoTheoTour" Grid.Row="1" MinHeight="380" MaxHeight="520" ScrollViewer.HorizontalScrollBarVisibility="Visible" CanUserResizeColumns="True" Style="{StaticResource ModernDataGridStyle}">
@@ -769,7 +769,7 @@
                                                         <ColumnDefinition Width="46"/>
                                                     </Grid.ColumnDefinitions>
                                                     <ProgressBar Grid.Column="0" Value="{Binding TyTrongDoanhThu, Mode=OneWay}" Foreground="#0EA5E9" Style="{StaticResource CostProgressBarStyle}" VerticalAlignment="Center"/>
-                                                    <TextBlock Grid.Column="1" Text="{Binding TyTrongFormatted}" FontSize="11.2" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                                    <TextBlock Grid.Column="1" Text="{Binding TyTrongFormatted}" FontSize="11.2" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                                                 </Grid>
                                             </DataTemplate>
                                         </DataGridTemplateColumn.CellTemplate>
@@ -896,10 +896,10 @@
                             </DataGrid>
 
                             <!-- FOOTER SUMMARY BAR TAB 3 -->
-                            <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,12,0,0">
+                            <Border Grid.Row="2" Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="14,10" Margin="0,12,0,0">
                                 <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <TextBlock Text="TỔNG CỘNG TẤT CẢ TOUR:" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                                    <TextBlock x:Name="lblTourSumMeta" Text="0 Tour • 0 đoàn • 0 khách" FontSize="12" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
+                                    <TextBlock Text="TỔNG CỘNG TẤT CẢ TOUR:" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                                    <TextBlock x:Name="lblTourSumMeta" Text="0 Tour • 0 đoàn • 0 khách" FontSize="12" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0,0,16,0" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="lblTourSumDoanhThu" Text="Doanh thu: 0 đ" FontSize="12" FontWeight="Bold" Foreground="#0284C7" Margin="0,0,16,0" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="lblTourSumChiPhi" Text="Tổng CP: 0 đ" FontSize="12" FontWeight="Bold" Foreground="#D97706" Margin="0,0,16,0" VerticalAlignment="Center"/>
                                     <TextBlock x:Name="lblTourSumLoiNhuan" Text="Lợi nhuận: 0 đ (0.0%)" FontSize="12" FontWeight="Bold" Foreground="#059669" VerticalAlignment="Center"/>
@@ -913,7 +913,7 @@
 
         <!-- 6. MODAL DRILL-DOWN XEM BẢNG KÊ CHI TIẾT DỊCH VỤ ĐOÀN -->
         <Grid x:Name="pnlModalChiTiet" Background="#800F172A" Visibility="Collapsed" Panel.ZIndex="1000">
-            <Border Background="#FFFFFF" CornerRadius="16" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" MaxWidth="1120" MaxHeight="720" Margin="28" Padding="24" VerticalAlignment="Center" HorizontalAlignment="Center" Effect="{StaticResource CardHoverDropShadow}">
+            <Border Background="{DynamicResource CardBackgroundBrush}" CornerRadius="16" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" MaxWidth="1120" MaxHeight="720" Margin="28" Padding="24" VerticalAlignment="Center" HorizontalAlignment="Center" Effect="{StaticResource CardHoverDropShadow}">
                 <Grid>
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
@@ -930,8 +930,8 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock x:Name="lblModalTitle" Text="BẢNG KÊ CHI TIẾT CHI PHÍ ĐOÀN" FontSize="17" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock x:Name="lblModalSub" Text="Thông tin tour và thời gian..." FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="lblModalTitle" Text="BẢNG KÊ CHI TIẾT CHI PHÍ ĐOÀN" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock x:Name="lblModalSub" Text="Thông tin tour và thời gian..." FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
                         </StackPanel>
                         <Button x:Name="btnDongModalTop" Grid.Column="1" Content="Đóng" Style="{StaticResource BtnReset}" Height="36" Width="90" Tag="{x:Null}" VerticalAlignment="Top" Margin="14,0,0,0"/>
                     </Grid>
@@ -948,42 +948,42 @@
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
 
-                        <Border Grid.Column="0" Background="#F0F9FF" CornerRadius="10" Padding="12,10">
+                        <Border Grid.Column="0" Background="{DynamicResource BadgeInfoBgBrush}" BorderBrush="{DynamicResource BadgeInfoBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10">
                             <StackPanel>
-                                <TextBlock Text="DOANH THU ĐOÀN" FontSize="10.5" FontWeight="Bold" Foreground="#0369A1"/>
-                                <TextBlock x:Name="lblModalDoanhThu" Text="0 đ" FontSize="15.5" FontWeight="Bold" Foreground="#0284C7" Margin="0,4,0,0"/>
-                                <TextBlock x:Name="lblModalDonGia" Text="Đơn giá vé: 0 đ" FontSize="10.8" Foreground="#64748B"/>
+                                <TextBlock Text="DOANH THU ĐOÀN" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource BadgeInfoTextBrush}"/>
+                                <TextBlock x:Name="lblModalDoanhThu" Text="0 đ" FontSize="15.5" FontWeight="Bold" Foreground="#0EA5E9" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="lblModalDonGia" Text="Đơn giá vé: 0 đ" FontSize="10.8" Foreground="{DynamicResource TextSecondaryBrush}"/>
                             </StackPanel>
                         </Border>
 
-                        <Border Grid.Column="2" Background="#F5F3FF" CornerRadius="10" Padding="12,10">
+                        <Border Grid.Column="2" Background="{DynamicResource BadgePurpleBgBrush}" CornerRadius="10" Padding="12,10">
                             <StackPanel>
-                                <TextBlock Text="ĐÃ THU / CÒN LẠI" FontSize="10.5" FontWeight="Bold" Foreground="#6D28D9"/>
-                                <TextBlock x:Name="lblModalDaThu" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="#7C3AED" Margin="0,4,0,0"/>
-                                <TextBlock x:Name="lblModalConLai" Text="Còn lại: 0 đ" FontSize="10.8" Foreground="#D97706"/>
+                                <TextBlock Text="ĐÃ THU / CÒN LẠI" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource BadgePurpleTextBrush}"/>
+                                <TextBlock x:Name="lblModalDaThu" Text="0 đ" FontSize="15" FontWeight="Bold" Foreground="#8B5CF6" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="lblModalConLai" Text="Còn lại: 0 đ" FontSize="10.8" Foreground="#F59E0B"/>
                             </StackPanel>
                         </Border>
 
-                        <Border Grid.Column="4" Background="#FFFBEB" CornerRadius="10" Padding="12,10">
+                        <Border Grid.Column="4" Background="{DynamicResource BadgeWarnBgBrush}" BorderBrush="{DynamicResource BadgeWarnBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10">
                             <StackPanel>
-                                <TextBlock Text="TỔNG CHI PHÍ DỊCH VỤ" FontSize="10.5" FontWeight="Bold" Foreground="#B45309"/>
-                                <TextBlock x:Name="lblModalChiPhi" Text="0 đ" FontSize="15.5" FontWeight="Bold" Foreground="#D97706" Margin="0,4,0,0"/>
-                                <TextBlock x:Name="lblModalChiPhiKhach" Text="TB: 0 đ / khách" FontSize="10.8" Foreground="#64748B"/>
+                                <TextBlock Text="TỔNG CHI PHÍ DỊCH VỤ" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource BadgeWarnTextBrush}"/>
+                                <TextBlock x:Name="lblModalChiPhi" Text="0 đ" FontSize="15.5" FontWeight="Bold" Foreground="#F59E0B" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="lblModalChiPhiKhach" Text="TB: 0 đ / khách" FontSize="10.8" Foreground="{DynamicResource TextSecondaryBrush}"/>
                             </StackPanel>
                         </Border>
 
-                        <Border Grid.Column="6" Background="#ECFDF5" CornerRadius="10" Padding="12,10">
+                        <Border Grid.Column="6" Background="{DynamicResource BadgeSuccessBgBrush}" BorderBrush="{DynamicResource BadgeSuccessBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="12,10">
                             <StackPanel>
-                                <TextBlock Text="LỢI NHUẬN GỘP" FontSize="10.5" FontWeight="Bold" Foreground="#047857"/>
-                                <TextBlock x:Name="lblModalLoiNhuan" Text="0 đ" FontSize="15.5" FontWeight="Bold" Foreground="#059669" Margin="0,4,0,0"/>
-                                <TextBlock x:Name="lblModalLoiNhuanKhach" Text="TB lãi: 0 đ / khách" FontSize="10.8" Foreground="#64748B"/>
+                                <TextBlock Text="LỢI NHUẬN GỘP" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource BadgeSuccessTextBrush}"/>
+                                <TextBlock x:Name="lblModalLoiNhuan" Text="0 đ" FontSize="15.5" FontWeight="Bold" Foreground="#10B981" Margin="0,4,0,0"/>
+                                <TextBlock x:Name="lblModalLoiNhuanKhach" Text="TB lãi: 0 đ / khách" FontSize="10.8" Foreground="{DynamicResource TextSecondaryBrush}"/>
                             </StackPanel>
                         </Border>
                     </Grid>
 
                     <!-- Modal Mini 5-Cost Strip -->
-                    <Border Grid.Row="2" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
-                        <TextBlock x:Name="lblModal5Costs" Text="Khách sạn: 0 đ  |  Nhà hàng: 0 đ  |  HDV: 0 đ  |  Xe: 0 đ  |  Vé thắng cảnh: 0 đ" FontSize="11.5" FontWeight="SemiBold" Foreground="#334155" TextWrapping="Wrap"/>
+                    <Border Grid.Row="2" Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                        <TextBlock x:Name="lblModal5Costs" Text="Khách sạn: 0 đ  |  Nhà hàng: 0 đ  |  HDV: 0 đ  |  Xe: 0 đ  |  Vé thắng cảnh: 0 đ" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap"/>
                     </Border>
 
                     <!-- Modal Detail Table -->
@@ -1058,7 +1058,7 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Grid.Column="0" Text="* Phiếu dịch vụ 'Đã hủy' hiển thị 0 đ để đối soát; chênh lệch giá vé chốt (nếu có) được tự động ghi rõ để khớp 100% tổng chi phí đoàn." FontSize="11.2" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock Grid.Column="0" Text="* Phiếu dịch vụ 'Đã hủy' hiển thị 0 đ để đối soát; chênh lệch giá vé chốt (nếu có) được tự động ghi rõ để khớp 100% tổng chi phí đoàn." FontSize="11.2" FontStyle="Italic" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap"/>
                         <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="14,0,0,0">
                             <Button x:Name="btnInChiTietDoan" Content="Xem &amp; In PDF đoàn này" Style="{StaticResource SmallActionBtnStyle}" Background="#0F172A" Tag="{StaticResource IconChart}" Margin="0,0,10,0"/>
                             <Button x:Name="btnDongModalBottom" Content="Đóng cửa sổ" Style="{StaticResource BtnReset}" Width="125" Height="38"/>

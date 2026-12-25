@@ -9,7 +9,7 @@ namespace TourManagerPro.Models
         public string HoTen { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
         public string SoDienThoai { get; set; } = string.Empty;
-        public string VaiTro { get; set; } = "DieuHanh";
+        public string VaiTro { get; set; } = "NhanVien";
         public bool TrangThai { get; set; } = true;
         public DateTime NgayTao { get; set; }
 
@@ -20,9 +20,8 @@ namespace TourManagerPro.Models
         public string VaiTroDisplay => VaiTro switch
         {
             "Admin" => "Quản trị viên",
-            "DieuHanh" => "Điều hành tour",
+            "NhanVien" => "Nhân viên",
             "KeToan" => "Kế toán",
-            "KinhDoanh" => "Kinh doanh",
             "HuongDanVien" => "Hướng dẫn viên",
             _ => VaiTro
         };
@@ -30,9 +29,9 @@ namespace TourManagerPro.Models
         public string VaiTroBgColor => VaiTro switch
         {
             "Admin" => "#1D4ED8",
-            "DieuHanh" => "#047857",
+            "NhanVien" => "#047857",
             "KeToan" => "#6D28D9",
-            "KinhDoanh" => "#B45309",
+            "HuongDanVien" => "#0369A1",
             _ => "#334155"
         };
 

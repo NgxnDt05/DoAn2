@@ -94,27 +94,36 @@ namespace TourManagerPro.Views
                     MessageBoxImage.Information);
             };
 
-            // Quick demo pills
+            // Quick demo pills (4 vai trò chính thức)
             btnDemoAdmin.Click += (s, e) => FillDemoAccount("admin", "123456");
-            btnDemoDieuHanh.Click += (s, e) => FillDemoAccount("dieuhanh", "123456");
+            btnDemoNhanVien.Click += (s, e) => FillDemoAccount("nhanvien", "123456");
             btnDemoKeToan.Click += (s, e) => FillDemoAccount("ketoan", "123456");
-            btnDemoKinhDoanh.Click += (s, e) => FillDemoAccount("kinhdoanh", "123456");
+            btnDemoHdv.Click += (s, e) => FillDemoAccount("hdv", "123456");
         }
 
         private void RefreshDbConnectionStatus()
         {
             bool connected = _dbService.TestConnection();
+            if (!connected)
+            {
+                var boot = _dbService.EnsureDatabaseReady();
+                connected = boot.Success;
+            }
+
             if (connected)
             {
                 ellDbStatus.Fill = CreateBrush("#10B981");
-                lblDbStatus.Text = "SQL Server: Đang kết nối (QL_TOUR_BAC_LIEU)";
-                lblDbStatus.Foreground = CreateBrush("#A7F3D0");
+                string srv = _dbService.ActiveServerName;
+                lblDbStatus.Text = _dbService.WasDatabaseAutoCreated
+                    ? $"SQL ({srv}): Đã khởi tạo QL_TOUR_BAC_LIEU"
+                    : $"SQL ({srv}): Đang kết nối (QL_TOUR_BAC_LIEU)";
+                lblDbStatus.SetResourceReference(TextBlock.ForegroundProperty, "BadgeSuccessTextBrush");
             }
             else
             {
                 ellDbStatus.Fill = CreateBrush("#F59E0B");
-                lblDbStatus.Text = "SQL Server: Mất kết nối (Bấm để thử lại)";
-                lblDbStatus.Foreground = CreateBrush("#FDE68A");
+                lblDbStatus.Text = "SQL Server: Chưa kết nối (Bấm để tự dò lại)";
+                lblDbStatus.SetResourceReference(TextBlock.ForegroundProperty, "BadgeWarnTextBrush");
             }
         }
 

@@ -40,7 +40,7 @@ namespace TourManagerPro.Views
         private void ApplyRolePermissions()
         {
             string role = UserSession.CurrentUser?.VaiTro ?? "Admin";
-            bool canEdit = role is "Admin" or "DieuHanh" or "KinhDoanh";
+            bool canEdit = role is "Admin" or "NhanVien";
             if (!canEdit)
             {
                 btnThemLoTrinh.Visibility = Visibility.Collapsed;

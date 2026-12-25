@@ -17,7 +17,7 @@
             </Grid.RowDefinitions>
 
             <!-- THANH CHUYỂN 2 SUB-TABS -->
-            <Border Grid.Row="0" Background="#E2E8F0" CornerRadius="10" Padding="4" HorizontalAlignment="Left" Margin="0,0,0,18">
+            <Border Grid.Row="0" Background="{DynamicResource TabTrackBgBrush}" BorderBrush="{DynamicResource TabTrackBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4" HorizontalAlignment="Left" Margin="0,0,0,18">
                 <StackPanel Orientation="Horizontal">
                     <RadioButton x:Name="tabPhanCong"
                                  Content="📋 Phân công Hướng dẫn viên"
@@ -52,7 +52,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- 1.1 TOP CARD: FORM PHÂN CÔNG -->
-                <Border x:Name="cardInput" Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
+                <Border x:Name="cardInput" Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
                     <Border.RenderTransform>
                         <TranslateTransform x:Name="cardShakeTransform" X="0"/>
                     </Border.RenderTransform>
@@ -66,8 +66,8 @@
 
                         <Grid Grid.Row="0" Margin="0,0,0,18">
                             <StackPanel Orientation="Vertical">
-                                <TextBlock Text="ĐIỀU PHỐI &amp; PHÂN CÔNG HƯỚNG DẪN VIÊN" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Hỗ trợ phân công nhiều HDV cùng dẫn 1 đoàn theo vai trò (1 Trưởng đoàn + nhiều Thuyết minh viên) và tự động chống trùng lịch giữa các tuyến khác nhau." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="ĐIỀU PHỐI &amp; PHÂN CÔNG HƯỚNG DẪN VIÊN" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Hỗ trợ phân công nhiều HDV cùng dẫn 1 đoàn theo vai trò (1 Trưởng đoàn + nhiều Thuyết minh viên) và tự động chống trùng lịch giữa các tuyến khác nhau." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" TextWrapping="Wrap" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Grid>
 
@@ -80,10 +80,10 @@
 
                             <!-- Cột Trái -->
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="MÃ PHÂN CÔNG *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="MÃ PHÂN CÔNG *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <TextBox x:Name="txtMaPhanCong" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: PC004" Margin="0,0,0,14"/>
 
-                                <TextBlock Text="CHỌN ĐOÀN TOUR CẦN DẪN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="CHỌN ĐOÀN TOUR CẦN DẪN *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <ComboBox x:Name="cboDangKyTour" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,8"/>
 
                                 <!-- Thông tin đội ngũ HDV đã phân công cho đoàn đang chọn -->
@@ -91,7 +91,7 @@
                                     <TextBlock x:Name="lblTeamSummary" Text="Chưa có HDV nào được phân công cho đoàn này." FontSize="11.5" Foreground="#0369A1" TextWrapping="Wrap"/>
                                 </Border>
 
-                                <TextBlock Text="CHỌN HƯỚNG DẪN VIÊN PHỤ TRÁCH *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="CHỌN HƯỚNG DẪN VIÊN PHỤ TRÁCH *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <ComboBox x:Name="cboHDV" Style="{StaticResource ModernComboBoxStyle}"/>
                             </StackPanel>
 
@@ -104,11 +104,11 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="NGÀY BẮT ĐẦU *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="NGÀY BẮT ĐẦU *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                         <DatePicker x:Name="dpNgayBatDau" Style="{StaticResource ModernDatePickerStyle}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="NGÀY KẾT THÚC *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="NGÀY KẾT THÚC *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                         <DatePicker x:Name="dpNgayKetThuc" Style="{StaticResource ModernDatePickerStyle}"/>
                                     </StackPanel>
                                 </Grid>
@@ -120,16 +120,16 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="VAI TRÒ TRONG ĐOÀN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="VAI TRÒ TRONG ĐOÀN *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                         <ComboBox x:Name="cboVaiTro" Style="{StaticResource ModernComboBoxStyle}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="THÙ LAO DỰ KIẾN (VNĐ) *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="THÙ LAO DỰ KIẾN (VNĐ) *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                         <TextBox x:Name="txtThuLao" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: 1,500,000"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="GHI CHÚ NHIỆM VỤ THUYẾT MINH" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="GHI CHÚ NHIỆM VỤ THUYẾT MINH" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <TextBox x:Name="txtGhiChu" Style="{StaticResource ModernTextBoxStyle}" Height="64" AcceptsReturn="True" TextWrapping="Wrap" Tag="vd: Thuyết minh Dinh thự Công tử &amp; Chùa Xiêm Cán"/>
                             </StackPanel>
                         </Grid>
@@ -139,7 +139,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="lblModeHint" Text="Gợi ý: Có thể phân công nhiều HDV cho cùng 1 đoàn (1 Trưởng đoàn + Thuyết minh viên)" FontSize="12" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                            <TextBlock x:Name="lblModeHint" Text="Gợi ý: Có thể phân công nhiều HDV cho cùng 1 đoàn (1 Trưởng đoàn + Thuyết minh viên)" FontSize="12" FontStyle="Italic" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
                             <StackPanel x:Name="pnlPhanCongActions" Grid.Column="1" Orientation="Horizontal">
                                 <Button x:Name="btnLamMoi" Content="Làm mới" Style="{StaticResource BtnReset}" Width="96" Margin="0,0,8,0"/>
                                 <Button x:Name="btnXoa" Content="Xóa" Style="{StaticResource BtnDanger}" Width="86" Margin="0,0,8,0"/>
@@ -151,7 +151,7 @@
                 </Border>
 
                 <!-- 1.2 BOTTOM CARD: BẢNG LỊCH SỬ PHÂN CÔNG THỰC ĐỊA -->
-                <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
+                <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -164,9 +164,9 @@
                                 <ColumnDefinition Width="260"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="DANH SÁCH LỊCH TRÌNH PHÂN CÔNG HƯỚNG DẪN VIÊN" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                                <Border Background="#EDE9FE" CornerRadius="10" Padding="10,3" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock x:Name="lblTongPhanCong" Text="Tổng: 0 lượt" FontSize="11.5" FontWeight="Bold" Foreground="#6D28D9"/>
+                                <TextBlock Text="DANH SÁCH LỊCH TRÌNH PHÂN CÔNG HƯỚNG DẪN VIÊN" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                <Border Background="{DynamicResource BadgePurpleBgBrush}" CornerRadius="10" Padding="10,3" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="lblTongPhanCong" Text="Tổng: 0 lượt" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BadgePurpleTextBrush}"/>
                                 </Border>
                             </StackPanel>
                             <TextBox x:Name="txtTimKiemPC" Grid.Column="1" Style="{StaticResource ModernTextBoxStyle}" Tag="Tìm theo mã, đoàn, tên HDV..."/>
@@ -308,7 +308,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- 2.1 TOP CARD: FORM THÊM / SỬA / XÓA HƯỚNG DẪN VIÊN -->
-                <Border x:Name="cardInputHdv" Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
+                <Border x:Name="cardInputHdv" Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
                     <Border.RenderTransform>
                         <TranslateTransform x:Name="cardShakeHdvTransform" X="0"/>
                     </Border.RenderTransform>
@@ -321,8 +321,8 @@
                         </Grid.RowDefinitions>
 
                         <StackPanel Grid.Row="0" Margin="0,0,0,18">
-                            <TextBlock Text="QUẢN LÝ HỒ SƠ ĐỘI NGŨ HƯỚNG DẪN VIÊN DU LỊCH" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                            <TextBlock Text="Thêm mới, cập nhật thông tin hoặc xóa Hướng dẫn viên. Dữ liệu thay đổi sẽ cập nhật tức thời sang Tab Phân công và Chi Tiết Tour." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                            <TextBlock Text="QUẢN LÝ HỒ SƠ ĐỘI NGŨ HƯỚNG DẪN VIÊN DU LỊCH" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                            <TextBlock Text="Thêm mới, cập nhật thông tin hoặc xóa Hướng dẫn viên. Dữ liệu thay đổi sẽ cập nhật tức thời sang Tab Phân công và Chi Tiết Tour." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                         </StackPanel>
 
                         <Grid Grid.Row="1" Margin="0,0,0,20">
@@ -341,25 +341,25 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="MÃ HDV *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="MÃ HDV *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                         <TextBox x:Name="txtMaHDV" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: HDV005"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="SỐ THẺ HDV *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="SỐ THẺ HDV *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                         <TextBox x:Name="txtSoTheHDV" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: HDV-BL-005"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="HỌ VÀ TÊN HƯỚNG DẪN VIÊN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="HỌ VÀ TÊN HƯỚNG DẪN VIÊN *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <TextBox x:Name="txtHoTenHDV" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: Nguyễn Hoàng Nam" Margin="0,0,0,14"/>
 
-                                <TextBlock Text="SỐ ĐIỆN THOẠI LIÊN HỆ (10 SỐ) *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="SỐ ĐIỆN THOẠI LIÊN HỆ (10 SỐ) *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <TextBox x:Name="txtSoDienThoaiHDV" Style="{StaticResource ModernTextBoxStyle}" MaxLength="10" Tag="vd: 0912345678"/>
                             </StackPanel>
 
                             <!-- Cột Phải -->
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="NGÔN NGỮ THUYẾT MINH *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="NGÔN NGỮ THUYẾT MINH *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <ComboBox x:Name="cboNgonNguHDV" IsEditable="True" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,14"/>
 
                                 <Grid Margin="0,0,0,14">
@@ -369,16 +369,16 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="KINH NGHIỆM (NĂM) *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="KINH NGHIỆM (NĂM) *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                         <TextBox x:Name="txtKinhNghiemHDV" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: 3"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="THÙ LAO / NGÀY (VNĐ) *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="THÙ LAO / NGÀY (VNĐ) *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                         <TextBox x:Name="txtThuLaoNgayHDV" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: 650,000"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="TRẠNG THÁI LÀM VIỆC *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="TRẠNG THÁI LÀM VIỆC *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <ComboBox x:Name="cboTrangThaiHDV" Style="{StaticResource ModernComboBoxStyle}"/>
                             </StackPanel>
                         </Grid>
@@ -388,7 +388,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="lblModeHintHdv" Text="Chế độ: Đang thêm mới Hướng dẫn viên (Nhập thông tin rồi bấm Thêm mới HDV)" FontSize="12" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
+                            <TextBlock x:Name="lblModeHintHdv" Text="Chế độ: Đang thêm mới Hướng dẫn viên (Nhập thông tin rồi bấm Thêm mới HDV)" FontSize="12" FontStyle="Italic" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,12,0"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                 <Button x:Name="btnLamMoiHdv" Content="Làm mới" Style="{StaticResource BtnReset}" Width="96" Margin="0,0,8,0"/>
                                 <Button x:Name="btnXoaHdv" Content="Xóa HDV" Style="{StaticResource BtnDanger}" Width="100" Margin="0,0,8,0"/>
@@ -400,7 +400,7 @@
                 </Border>
 
                 <!-- 2.2 BOTTOM CARD: BẢNG DANH SÁCH HƯỚNG DẪN VIÊN -->
-                <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
+                <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -413,9 +413,9 @@
                                 <ColumnDefinition Width="260"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="DANH SÁCH ĐỘI NGŨ HƯỚNG DẪN VIÊN BẠC LIÊU" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}" VerticalAlignment="Center"/>
-                                <Border Background="#DCFCE7" CornerRadius="10" Padding="10,3" Margin="12,0,0,0" VerticalAlignment="Center">
-                                    <TextBlock x:Name="lblTongHdv" Text="Tổng: 0 HDV" FontSize="11.5" FontWeight="Bold" Foreground="#059669"/>
+                                <TextBlock Text="DANH SÁCH ĐỘI NGŨ HƯỚNG DẪN VIÊN BẠC LIÊU" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
+                                <Border Background="{DynamicResource BadgeSuccessBgBrush}" BorderBrush="{DynamicResource BadgeSuccessBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="10,3" Margin="12,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock x:Name="lblTongHdv" Text="Tổng: 0 HDV" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BadgeSuccessTextBrush}"/>
                                 </Border>
                             </StackPanel>
                             <TextBox x:Name="txtTimKiemHdv" Grid.Column="1" Style="{StaticResource ModernTextBoxStyle}" Tag="Tìm tên, mã, SĐT, ngôn ngữ..."/>

@@ -17,7 +17,7 @@
             </Grid.RowDefinitions>
 
             <!-- THANH CHUYỂN SUB-TAB (PHƯƠNG ÁN A) -->
-            <Border Grid.Row="0" Background="#E2E8F0" CornerRadius="10" Padding="4" HorizontalAlignment="Left" Margin="0,0,0,18">
+            <Border Grid.Row="0" Background="{DynamicResource TabTrackBgBrush}" BorderBrush="{DynamicResource TabTrackBorderBrush}" BorderThickness="1" CornerRadius="10" Padding="4" HorizontalAlignment="Left" Margin="0,0,0,18">
                 <StackPanel Orientation="Horizontal">
                     <RadioButton x:Name="tabLoTrinh"
                                  Content="🧭 Điều phối Lộ trình Tour"
@@ -52,7 +52,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- 1.1 CARD NHẬP LỘ TRÌNH -->
-                <Border x:Name="cardInput" Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
+                <Border x:Name="cardInput" Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
                     <Border.RenderTransform>
                         <TranslateTransform x:Name="cardShakeTransform" X="0"/>
                     </Border.RenderTransform>
@@ -66,8 +66,8 @@
 
                         <Grid Grid.Row="0" Margin="0,0,0,18">
                             <StackPanel Orientation="Vertical">
-                                <TextBlock Text="ĐIỀU PHỐI LỘ TRÌNH THAM QUAN THẮNG CẢNH &amp; DI TÍCH BẠC LIÊU" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Phân bổ và sắp xếp thứ tự các điểm dừng chân di tích lịch sử, văn hóa tâm linh và du lịch sinh thái tỉnh Bạc Liêu cho từng chương trình tour." FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                                <TextBlock Text="ĐIỀU PHỐI LỘ TRÌNH THAM QUAN THẮNG CẢNH &amp; DI TÍCH BẠC LIÊU" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Phân bổ và sắp xếp thứ tự các điểm dừng chân di tích lịch sử, văn hóa tâm linh và du lịch sinh thái tỉnh Bạc Liêu cho từng chương trình tour." FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Grid>
 
@@ -80,10 +80,10 @@
 
                             <!-- Cột Trái -->
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="CHỌN CHƯƠNG TRÌNH TOUR *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="CHỌN CHƯƠNG TRÌNH TOUR *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <ComboBox x:Name="cboTour" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,14"/>
 
-                                <TextBlock Text="CHỌN ĐIỂM THẮNG CẢNH / DI TÍCH BẠC LIÊU *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="CHỌN ĐIỂM THẮNG CẢNH / DI TÍCH BẠC LIÊU *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <ComboBox x:Name="cboDiaDiem" Style="{StaticResource ModernComboBoxStyle}" Margin="0,0,0,14"/>
 
                                 <Grid>
@@ -93,11 +93,11 @@
                                         <ColumnDefinition Width="*"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="THỨ TỰ THAM QUAN *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="THỨ TỰ THAM QUAN *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                         <TextBox x:Name="txtThuTu" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: 1, 2, 3..."/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="GIÁ VÉ THAM QUAN" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="GIÁ VÉ THAM QUAN" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                         <TextBox x:Name="txtGiaVe" Style="{StaticResource ModernTextBoxStyle}" IsReadOnly="True" FontWeight="SemiBold" Foreground="#0284C7"/>
                                     </StackPanel>
                                 </Grid>
@@ -105,11 +105,11 @@
 
                             <!-- Cột Phải -->
                             <StackPanel Grid.Column="2">
-                                <TextBlock Text="GHI CHÚ HOẠT ĐỘNG / TRẢI NGHIỆM ĐOÀN" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="GHI CHÚ HOẠT ĐỘNG / TRẢI NGHIỆM ĐOÀN" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <TextBox x:Name="txtGhiChu" Style="{StaticResource ModernTextBoxStyle}" Height="82" AcceptsReturn="True" TextWrapping="Wrap" Tag="Ví dụ: Thuyết minh nghe Đờn ca tài tử, chụp hình check-in quạt gió, viếng Phật Bà..."/>
 
-                                <Border Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,14,0,0">
-                                    <TextBlock Text="💡 Mẹo: Nếu chưa thấy điểm tham quan cần thiết, hãy chuyển sang tab 'Quản lý Thắng cảnh &amp; Di tích' ở trên để thêm mới." FontSize="11.5" Foreground="#15803D" TextWrapping="Wrap"/>
+                                <Border Background="{DynamicResource BadgeSuccessBgBrush}" BorderBrush="{DynamicResource BadgeSuccessBorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12,10" Margin="0,14,0,0">
+                                    <TextBlock Text="💡 Mẹo: Nếu chưa thấy điểm tham quan cần thiết, hãy chuyển sang tab 'Quản lý Thắng cảnh &amp; Di tích' ở trên để thêm mới." FontSize="11.5" Foreground="{DynamicResource BadgeSuccessTextBrush}" TextWrapping="Wrap"/>
                                 </Border>
                             </StackPanel>
                         </Grid>
@@ -119,7 +119,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="Thêm hoặc điều chỉnh thứ tự điểm tham quan trong lộ trình tour" FontSize="12" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                            <TextBlock Text="Thêm hoặc điều chỉnh thứ tự điểm tham quan trong lộ trình tour" FontSize="12" FontStyle="Italic" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                 <Button x:Name="btnLamMoi" Content="Làm mới" Style="{StaticResource BtnReset}" Width="110" Margin="0,0,10,0"/>
                                 <Button x:Name="btnXoaLoTrinh" Content="Xóa khỏi lộ trình" Style="{StaticResource BtnDanger}" Width="140" Margin="0,0,10,0"/>
@@ -130,7 +130,7 @@
                 </Border>
 
                 <!-- 1.2 BẢNG LỘ TRÌNH ĐIỂM THAM QUAN CỦA TOUR -->
-                <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
+                <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -143,11 +143,11 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="LỘ TRÌNH CÁC ĐIỂM THAM QUAN THEO TOUR" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Danh sách chi tiết các điểm đến được thiết kế theo thứ tự tham quan" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                <TextBlock Text="LỘ TRÌNH CÁC ĐIỂM THAM QUAN THEO TOUR" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Danh sách chi tiết các điểm đến được thiết kế theo thứ tự tham quan" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                             </StackPanel>
                             <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="Lọc theo Tour:" FontSize="12" FontWeight="SemiBold" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock Text="Lọc theo Tour:" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <ComboBox x:Name="cboLocTour" Style="{StaticResource ModernComboBoxStyle}" Width="280"/>
                             </StackPanel>
                         </Grid>
@@ -241,7 +241,7 @@
                 </Grid.RowDefinitions>
 
                 <!-- 2.1 CARD NHẬP / CHỈNH SỬA ĐỊA ĐIỂM THAM QUAN (KHÔNG CẦN PHẦN ĐỊA CHỈ) -->
-                <Border x:Name="cardInputDiaDiem" Grid.Row="0" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
+                <Border x:Name="cardInputDiaDiem" Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Margin="0,0,0,20" Effect="{StaticResource CardDropShadow}">
                     <Border.RenderTransform>
                         <TranslateTransform x:Name="cardShakeDiaDiemTransform" X="0"/>
                     </Border.RenderTransform>
@@ -255,8 +255,8 @@
 
                         <Grid Grid.Row="0" Margin="0,0,0,18">
                             <StackPanel Orientation="Vertical">
-                                <TextBlock Text="QUẢN LÝ DANH MỤC THẮNG CẢNH &amp; DI TÍCH BẠC LIÊU" FontSize="16" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Thêm mới, chỉnh sửa giá vé hoặc mô tả các thắng cảnh, di tích lịch sử để sử dụng trong lộ trình tour" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,4,0,0"/>
+                                <TextBlock Text="QUẢN LÝ DANH MỤC THẮNG CẢNH &amp; DI TÍCH BẠC LIÊU" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Thêm mới, chỉnh sửa giá vé hoặc mô tả các thắng cảnh, di tích lịch sử để sử dụng trong lộ trình tour" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,4,0,0"/>
                             </StackPanel>
                         </Grid>
 
@@ -269,14 +269,14 @@
 
                             <!-- Cột Trái: Mã địa điểm & Tên thắng cảnh (ít nhất 10 ký tự) -->
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="MÃ ĐỊA ĐIỂM *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="MÃ ĐỊA ĐIỂM *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <TextBox x:Name="txtMaDiaDiem" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: DD009" Margin="0,0,0,14"/>
 
-                                <TextBlock Text="TÊN THẮNG CẢNH / DI TÍCH * (TỐI THIỂU 10 KÝ TỰ)" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="TÊN THẮNG CẢNH / DI TÍCH * (TỐI THIỂU 10 KÝ TỰ)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <TextBox x:Name="txtTenDiaDiem" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: Nhà Công Tử Bạc Liêu (ít nhất 10 ký tự)" Margin="0,0,0,14"/>
 
                                 <!-- Ảnh minh họa cho Brochure PDF & Chi tiết Tour -->
-                                <TextBlock Text="ẢNH MINH HỌA ĐIỂM ĐẾN (HIỂN THỊ TRONG CHI TIẾT TOUR &amp; PDF)" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="ẢNH MINH HỌA ĐIỂM ĐẾN (HIỂN THỊ TRONG CHI TIẾT TOUR &amp; PDF)" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="78"/>
@@ -285,11 +285,11 @@
                                         <ColumnDefinition Width="8"/>
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Height="46" CornerRadius="7" Background="#F1F5F9" BorderBrush="#CBD5E1" BorderThickness="1" ClipToBounds="True">
+                                    <Border Grid.Column="0" Height="46" CornerRadius="7" Background="{DynamicResource SurfaceSubtleBrush}" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" ClipToBounds="True">
                                         <Image x:Name="imgPreviewDD" Stretch="UniformToFill"/>
                                     </Border>
                                     <TextBox x:Name="txtHinhAnhDD" Grid.Column="2" Style="{StaticResource ModernTextBoxStyle}" IsReadOnly="True" Tag="Chưa chọn ảnh minh họa..." VerticalAlignment="Center"/>
-                                    <Button x:Name="btnChonAnhDD" Grid.Column="4" Content="Chọn ảnh..." Height="38" Padding="12,0" Background="#E0F2FE" Foreground="#0369A1" BorderBrush="#7DD3FC" BorderThickness="1" FontWeight="SemiBold" Cursor="Hand" VerticalAlignment="Center"/>
+                                    <Button x:Name="btnChonAnhDD" Grid.Column="4" Content="Chọn ảnh..." Style="{StaticResource SoftInfoButtonStyle}" VerticalAlignment="Center"/>
                                 </Grid>
                             </StackPanel>
 
@@ -302,16 +302,16 @@
                                         <ColumnDefinition Width="190"/>
                                     </Grid.ColumnDefinitions>
                                     <StackPanel Grid.Column="0">
-                                        <TextBlock Text="CHỦ ĐỀ *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="CHỦ ĐỀ *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                         <ComboBox x:Name="cboChuDe" Style="{StaticResource ModernComboBoxStyle}"/>
                                     </StackPanel>
                                     <StackPanel Grid.Column="2">
-                                        <TextBlock Text="GIÁ VÉ (VNĐ, 0 = MIỄN PHÍ) *" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                        <TextBlock Text="GIÁ VÉ (VNĐ, 0 = MIỄN PHÍ) *" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                         <TextBox x:Name="txtGiaVeDiaDiem" Style="{StaticResource ModernTextBoxStyle}" Tag="vd: 30000"/>
                                     </StackPanel>
                                 </Grid>
 
-                                <TextBlock Text="MÔ TẢ NỔI BẬT" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,0,6"/>
+                                <TextBlock Text="MÔ TẢ NỔI BẬT" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,0,6"/>
                                 <TextBox x:Name="txtMoTaDiaDiem" Style="{StaticResource ModernTextBoxStyle}" Tag="Để trống sẽ tự động điền 'không có'..."/>
                             </StackPanel>
                         </Grid>
@@ -321,7 +321,7 @@
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock x:Name="lblModeHintDiaDiem" Text="Chế độ: Đang thêm mới thắng cảnh / di tích (Tên yêu cầu ít nhất 10 ký tự)" FontSize="12" FontStyle="Italic" Foreground="{StaticResource TextSecondaryBrush}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="lblModeHintDiaDiem" Text="Chế độ: Đang thêm mới thắng cảnh / di tích (Tên yêu cầu ít nhất 10 ký tự)" FontSize="12" FontStyle="Italic" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center"/>
                             <StackPanel Grid.Column="1" Orientation="Horizontal">
                                 <Button x:Name="btnLamMoiDD" Content="Làm mới" Style="{StaticResource BtnReset}" Width="110" Margin="0,0,10,0"/>
                                 <Button x:Name="btnXoaDD" Content="Xóa điểm" Style="{StaticResource BtnDanger}" Width="115" Margin="0,0,10,0"/>
@@ -333,7 +333,7 @@
                 </Border>
 
                 <!-- 2.2 BẢNG DANH MỤC DI TÍCH THẮNG CẢNH TỈNH BẠC LIÊU -->
-                <Border Grid.Row="1" Background="{StaticResource CardBackgroundBrush}" BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
+                <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" BorderBrush="{DynamicResource CardBorderBrush}" BorderThickness="1" CornerRadius="14" Padding="22" Effect="{StaticResource CardDropShadow}">
                     <Grid>
                         <Grid.RowDefinitions>
                             <RowDefinition Height="Auto"/>
@@ -347,11 +347,11 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="DANH MỤC DANH LAM THẮNG CẢNH &amp; DI TÍCH LỊCH SỬ BẠC LIÊU" FontSize="15" FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"/>
-                                <TextBlock Text="Click chọn một địa điểm bên dưới để chỉnh sửa thông tin, giá vé hoặc xóa khỏi danh mục" FontSize="12" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,3,0,0"/>
+                                <TextBlock Text="DANH MỤC DANH LAM THẮNG CẢNH &amp; DI TÍCH LỊCH SỬ BẠC LIÊU" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}"/>
+                                <TextBlock Text="Click chọn một địa điểm bên dưới để chỉnh sửa thông tin, giá vé hoặc xóa khỏi danh mục" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0"/>
                             </StackPanel>
-                            <Border Grid.Column="1" Background="#ECFDF5" BorderBrush="#A7F3D0" BorderThickness="1" CornerRadius="12" Padding="14,6,16,6" VerticalAlignment="Center">
-                                <TextBlock x:Name="lblTongDiaDiem" Text="Tổng: 0 địa điểm" FontSize="12.5" FontWeight="Bold" Foreground="#059669"/>
+                            <Border Grid.Column="1" Background="{DynamicResource BadgeSuccessBgBrush}" BorderBrush="{DynamicResource BadgeSuccessBorderBrush}" BorderThickness="1" CornerRadius="12" Padding="14,6,16,6" VerticalAlignment="Center">
+                                <TextBlock x:Name="lblTongDiaDiem" Text="Tổng: 0 địa điểm" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource BadgeSuccessTextBrush}"/>
                             </Border>
                         </Grid>
 
@@ -361,7 +361,7 @@
                                 <ColumnDefinition Width="340"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="Tìm kiếm nhanh:" VerticalAlignment="Center" FontWeight="Bold" FontSize="12.5" Foreground="{StaticResource TextSecondaryBrush}" Margin="0,0,10,0"/>
+                            <TextBlock Grid.Column="0" Text="Tìm kiếm nhanh:" VerticalAlignment="Center" FontWeight="Bold" FontSize="12.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,0,10,0"/>
                             <TextBox x:Name="txtTimKiemDiaDiem" Grid.Column="1" Style="{StaticResource ModernTextBoxStyle}" Tag="Tìm theo mã, tên thắng cảnh hoặc chủ đề..."/>
                         </Grid>
 
@@ -396,7 +396,7 @@
                                         <Style TargetType="TextBlock">
                                             <Setter Property="VerticalAlignment" Value="Center"/>
                                             <Setter Property="FontWeight" Value="Bold"/>
-                                            <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}"/>
                                             <Setter Property="TextWrapping" Value="Wrap"/>
                                             <Setter Property="Padding" Value="8,6,8,6"/>
                                             <Setter Property="ToolTip" Value="{Binding TenDiaDiem}"/>

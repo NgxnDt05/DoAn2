@@ -66,8 +66,15 @@ namespace TourManagerPro.Services
                 new[] { "MaDanhGia:v", "MaDK:v", "DiemTour:i", "DiemHDV:i", "DiemKhachSan:i", "DiemNhaHang:i", "NhanXet:n", "NgayDanhGia:dt" }, "MaDanhGia"),
         };
 
-        private static string? ResolveSqlScriptPath()
+        private static string? ResolveSqlScriptPath(bool forRepoSync = false)
         {
+            if (!forRepoSync)
+            {
+                // Khi khởi tạo CSDL mới hoặc sao lưu trên máy cài Setup, ưu tiên tệp đi kèm cạnh ứng dụng trước
+                string bundled = Path.Combine(AppContext.BaseDirectory, "Database", "Database_BacLieuTour.sql");
+                if (File.Exists(bundled)) return bundled;
+            }
+
             var starts = new List<string> { AppContext.BaseDirectory, Directory.GetCurrentDirectory() };
             foreach (string start in starts)
             {
@@ -75,7 +82,15 @@ namespace TourManagerPro.Services
                 for (int level = 0; level < 8 && dir != null; level++, dir = dir.Parent)
                 {
                     string candidate = Path.Combine(dir.FullName, "Database", "Database_BacLieuTour.sql");
-                    if (File.Exists(candidate)) return candidate;
+                    if (!File.Exists(candidate)) continue;
+
+                    // Khi tự động đồng bộ mã nguồn, chỉ ghi vào thư mục repo thật (tránh ghi đè file trong Program Files)
+                    if (forRepoSync)
+                    {
+                        bool isSourceRepo = File.Exists(Path.Combine(dir.FullName, "TourManagerPro", "TourManagerPro.csproj"));
+                        if (!isSourceRepo) continue;
+                    }
+                    return candidate;
                 }
             }
             return null;
@@ -110,7 +125,110 @@ namespace TourManagerPro.Services
         }
 
         /// <summary>
-        /// Xuất toàn bộ dữ liệu 17 bảng từ SQL Server ra phần dữ liệu (INSERT) của Database/Database_BacLieuTour.sql.
+        /// Tạo nội dung kịch bản SQL hoàn chỉnh (DDL từ Database_BacLieuTour.sql + toàn bộ dữ liệu thực tế của 20 bảng).
+        /// </summary>
+        private (bool Success, string ScriptContent, int TotalRows, string ErrorMessage) BuildFullDatabaseSqlScript(bool includeBackupHeader)
+        {
+            string? sqlPath = ResolveSqlScriptPath(forRepoSync: !includeBackupHeader);
+            string prefix;
+            if (sqlPath != null)
+            {
+                string current = File.ReadAllText(sqlPath, Encoding.UTF8);
+                int markerIdx = current.IndexOf(SeedMarker, StringComparison.Ordinal);
+                if (markerIdx < 0)
+                    return (false, "", 0, "Không tìm thấy mốc phần dữ liệu mẫu trong tệp .sql.");
+
+                int sepIdx = current.LastIndexOf("-- =====", markerIdx, StringComparison.Ordinal);
+                prefix = sepIdx >= 0 ? current.Substring(0, sepIdx) : current.Substring(0, markerIdx);
+            }
+            else if (includeBackupHeader)
+            {
+                // Nếu ứng dụng chạy độc lập ngoài thư mục mã nguồn (không có Database_BacLieuTour.sql),
+                // vẫn cho phép xuất toàn bộ dữ liệu INSERT 20 bảng kèm chỉ dẫn khôi phục.
+                prefix =
+                    "-- =========================================================================\n" +
+                    "-- BẢN SAO LƯU DỮ LIỆU SQL (QL_TOUR_BAC_LIEU)\n" +
+                    $"-- Thời điểm sao lưu: {DateTime.Now:dd/MM/yyyy HH:mm:ss}\n" +
+                    "-- =========================================================================\n" +
+                    "USE QL_TOUR_BAC_LIEU;\nGO\n\n";
+            }
+            else
+            {
+                return (false, "", 0, "Không tìm thấy tệp Database/Database_BacLieuTour.sql để đồng bộ.");
+            }
+
+            var sb = new StringBuilder();
+            if (includeBackupHeader)
+            {
+                sb.Append("-- =========================================================================\n");
+                sb.Append("-- BẢN SAO LƯU CƠ SỞ DỮ LIỆU HỆ THỐNG QUẢN LÝ TOUR DU LỊCH BẠC LIÊU\n");
+                sb.Append($"-- Cơ sở dữ liệu: QL_TOUR_BAC_LIEU | Thời điểm: {DateTime.Now:dd/MM/yyyy HH:mm:ss}\n");
+                sb.Append("-- =========================================================================\n\n");
+            }
+            sb.Append(prefix);
+            sb.Append("-- =========================================================================\n");
+            sb.Append(SeedMarker).Append('\n');
+            sb.Append("-- =========================================================================\n\n");
+
+            int totalRows = 0;
+            using var conn = new SqlConnection(ConnectionString);
+            conn.Open();
+
+            foreach (var spec in ScriptTables)
+            {
+                var colNames = new string[spec.Columns.Length];
+                var colTypes = new string[spec.Columns.Length];
+                for (int i = 0; i < spec.Columns.Length; i++)
+                {
+                    string[] parts = spec.Columns[i].Split(':');
+                    colNames[i] = parts[0];
+                    colTypes[i] = parts[1];
+                }
+
+                string columnList = string.Join(", ", colNames);
+                var rows = new List<string>();
+
+                using (var cmd = new SqlCommand($"SELECT {columnList} FROM {spec.Table} ORDER BY {spec.OrderBy}", conn))
+                using (var r = cmd.ExecuteReader())
+                {
+                    while (r.Read())
+                    {
+                        var vals = new string[colNames.Length];
+                        for (int i = 0; i < colNames.Length; i++)
+                        {
+                            vals[i] = FormatSqlValue(r.GetValue(i), colTypes[i]);
+                        }
+                        rows.Add("(" + string.Join(", ", vals) + ")");
+                    }
+                }
+
+                totalRows += rows.Count;
+                sb.Append("-- ").Append(spec.Title).Append('\n');
+                if (rows.Count == 0)
+                {
+                    sb.Append("-- (Chưa có dữ liệu)\n\n");
+                    continue;
+                }
+
+                for (int offset = 0; offset < rows.Count; offset += InsertChunkSize)
+                {
+                    int take = Math.Min(InsertChunkSize, rows.Count - offset);
+                    sb.Append("INSERT INTO ").Append(spec.Table).Append(" (").Append(columnList).Append(") VALUES\n");
+                    for (int k = 0; k < take; k++)
+                    {
+                        sb.Append(rows[offset + k]);
+                        sb.Append(k < take - 1 ? ",\n" : ";\n");
+                    }
+                }
+                sb.Append('\n');
+            }
+
+            sb.Append("GO\n");
+            return (true, sb.ToString(), totalRows, "");
+        }
+
+        /// <summary>
+        /// Xuất toàn bộ dữ liệu 20 bảng từ SQL Server ra phần dữ liệu (INSERT) của Database/Database_BacLieuTour.sql.
         /// Không ném lỗi ra ngoài để không làm gián đoạn nghiệp vụ chính của ứng dụng.
         /// </summary>
         public (bool Success, string Message) SyncDatabaseToSqlScript()
@@ -119,79 +237,16 @@ namespace TourManagerPro.Services
             {
                 try
                 {
-                    string? sqlPath = ResolveSqlScriptPath();
+                    string? sqlPath = ResolveSqlScriptPath(forRepoSync: true);
                     if (sqlPath == null)
-                        return (false, "Không tìm thấy tệp Database/Database_BacLieuTour.sql để đồng bộ.");
+                        return (false, "Không tìm thấy tệp Database/Database_BacLieuTour.sql trong thư mục mã nguồn.");
 
-                    string current = File.ReadAllText(sqlPath, Encoding.UTF8);
-                    int markerIdx = current.IndexOf(SeedMarker, StringComparison.Ordinal);
-                    if (markerIdx < 0)
-                        return (false, "Không tìm thấy mốc phần dữ liệu mẫu trong tệp .sql.");
-
-                    int sepIdx = current.LastIndexOf("-- =====", markerIdx, StringComparison.Ordinal);
-                    string prefix = sepIdx >= 0 ? current.Substring(0, sepIdx) : current.Substring(0, markerIdx);
-
-                    var sb = new StringBuilder();
-                    sb.Append(prefix);
-                    sb.Append("-- =========================================================================\n");
-                    sb.Append(SeedMarker).Append('\n');
-                    sb.Append("-- =========================================================================\n\n");
-
-                    using var conn = new SqlConnection(ConnectionString);
-                    conn.Open();
-
-                    foreach (var spec in ScriptTables)
-                    {
-                        var colNames = new string[spec.Columns.Length];
-                        var colTypes = new string[spec.Columns.Length];
-                        for (int i = 0; i < spec.Columns.Length; i++)
-                        {
-                            string[] parts = spec.Columns[i].Split(':');
-                            colNames[i] = parts[0];
-                            colTypes[i] = parts[1];
-                        }
-
-                        string columnList = string.Join(", ", colNames);
-                        var rows = new List<string>();
-
-                        using (var cmd = new SqlCommand($"SELECT {columnList} FROM {spec.Table} ORDER BY {spec.OrderBy}", conn))
-                        using (var r = cmd.ExecuteReader())
-                        {
-                            while (r.Read())
-                            {
-                                var vals = new string[colNames.Length];
-                                for (int i = 0; i < colNames.Length; i++)
-                                {
-                                    vals[i] = FormatSqlValue(r.GetValue(i), colTypes[i]);
-                                }
-                                rows.Add("(" + string.Join(", ", vals) + ")");
-                            }
-                        }
-
-                        sb.Append("-- ").Append(spec.Title).Append('\n');
-                        if (rows.Count == 0)
-                        {
-                            sb.Append("-- (Chưa có dữ liệu)\n\n");
-                            continue;
-                        }
-
-                        for (int offset = 0; offset < rows.Count; offset += InsertChunkSize)
-                        {
-                            int take = Math.Min(InsertChunkSize, rows.Count - offset);
-                            sb.Append("INSERT INTO ").Append(spec.Table).Append(" (").Append(columnList).Append(") VALUES\n");
-                            for (int k = 0; k < take; k++)
-                            {
-                                sb.Append(rows[offset + k]);
-                                sb.Append(k < take - 1 ? ",\n" : ";\n");
-                            }
-                        }
-                        sb.Append('\n');
-                    }
-
-                    sb.Append("GO\n");
+                    var built = BuildFullDatabaseSqlScript(includeBackupHeader: false);
+                    if (!built.Success)
+                        return (false, built.ErrorMessage);
 
                     string tempPath = sqlPath + ".tmp";
-                    File.WriteAllText(tempPath, sb.ToString(), new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+                    File.WriteAllText(tempPath, built.ScriptContent, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
                     File.Move(tempPath, sqlPath, overwrite: true);
 
                     return (true, "Đã đồng bộ dữ liệu ra tệp Database_BacLieuTour.sql");
@@ -200,6 +255,77 @@ namespace TourManagerPro.Services
                 {
                     System.Diagnostics.Debug.WriteLine($"Lỗi SyncDatabaseToSqlScript: {ex.Message}");
                     return (false, ex.Message);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Sao lưu toàn bộ cơ sở dữ liệu QL_TOUR_BAC_LIEU ra tệp do người dùng chọn:
+        /// - Định dạng .sql: Kịch bản SQL hoàn chỉnh (cấu trúc + toàn bộ dữ liệu 20 bảng), không phụ thuộc quyền NTFS của SQL Service.
+        /// - Định dạng .bak: Bản sao lưu nhị phân trực tiếp từ SQL Server (BACKUP DATABASE ... TO DISK).
+        /// </summary>
+        public (bool Success, string Message, string SavedPath) BackupDatabase(string targetFilePath)
+        {
+            if (string.IsNullOrWhiteSpace(targetFilePath))
+                return (false, "Vui lòng chọn đường dẫn lưu tệp sao lưu hợp lệ!", "");
+
+            lock (_sqlScriptSyncLock)
+            {
+                try
+                {
+                    string fullPath = Path.GetFullPath(targetFilePath);
+                    string? dir = Path.GetDirectoryName(fullPath);
+                    if (!string.IsNullOrEmpty(dir))
+                    {
+                        Directory.CreateDirectory(dir);
+                    }
+
+                    string ext = Path.GetExtension(fullPath);
+                    if (ext.Equals(".bak", StringComparison.OrdinalIgnoreCase))
+                    {
+                        using var conn = new SqlConnection(ConnectionString);
+                        conn.Open();
+                        using var cmd = new SqlCommand(
+                            "BACKUP DATABASE [QL_TOUR_BAC_LIEU] TO DISK = @BackupPath WITH FORMAT, INIT, NAME = N'QL_TOUR_BAC_LIEU Full Backup';",
+                            conn)
+                        {
+                            CommandTimeout = 120
+                        };
+                        cmd.Parameters.AddWithValue("@BackupPath", fullPath);
+                        cmd.ExecuteNonQuery();
+
+                        long sizeKb = File.Exists(fullPath) ? Math.Max(1, new FileInfo(fullPath).Length / 1024) : 0;
+                        string sizeText = sizeKb > 0 ? $" ({sizeKb:N0} KB)" : "";
+                        return (true, $"Sao lưu SQL Server (.bak) thành công{sizeText}!", fullPath);
+                    }
+                    else
+                    {
+                        var built = BuildFullDatabaseSqlScript(includeBackupHeader: true);
+                        if (!built.Success)
+                            return (false, built.ErrorMessage, "");
+
+                        string tempPath = fullPath + ".tmp";
+                        File.WriteAllText(tempPath, built.ScriptContent, new UTF8Encoding(encoderShouldEmitUTF8Identifier: true));
+                        File.Move(tempPath, fullPath, overwrite: true);
+
+                        long sizeKb = Math.Max(1, new FileInfo(fullPath).Length / 1024);
+                        return (true, $"Sao lưu thành công {ScriptTables.Length} bảng ({built.TotalRows:N0} dòng • {sizeKb:N0} KB)!", fullPath);
+                    }
+                }
+                catch (SqlException sqlEx)
+                {
+                    if (targetFilePath.EndsWith(".bak", StringComparison.OrdinalIgnoreCase))
+                    {
+                        return (false,
+                            $"SQL Server không có quyền ghi trực tiếp tệp .bak vào thư mục này ({sqlEx.Message}). " +
+                            "Vui lòng chọn thư mục công khai (vd: C:\\Backup) hoặc chọn định dạng kịch bản .sql.",
+                            "");
+                    }
+                    return (false, $"Lỗi SQL Server khi sao lưu: {sqlEx.Message}", "");
+                }
+                catch (Exception ex)
+                {
+                    return (false, $"Không thể sao lưu cơ sở dữ liệu: {ex.Message}", "");
                 }
             }
         }
